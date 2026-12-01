@@ -1,0 +1,45 @@
+from flask import Flask, abort, redirect, render_template, url_for
+from werkzeug.routing import BuildError
+
+from konten import FITUR
+
+
+def alamat_modul(fitur):
+    tujuan = fitur.get("tujuan")
+    if not tujuan:
+        return None
+    try:
+        return url_for(tujuan, _method="GET")
+    except BuildError:
+        return None
+
+
+def create_app():
+    app = Flask(__name__)
+
+    @app.get("/")
+    def beranda():
+        kartu = [{**item, "tersedia": bool(alamat_modul(item))} for item in FITUR]
+        return render_template("beranda.html", kartu=kartu)
+
+    @app.get("/fitur/<slug>", strict_slashes=False)
+    def halaman_fitur(slug):
+        for item in FITUR:
+            if item["slug"] == slug:
+                tujuan = alamat_modul(item)
+                if tujuan:
+                    return redirect(tujuan)
+                return render_template("pengantar.html", fitur=item)
+        abort(404)
+
+    @app.errorhandler(404)
+    def tidak_ditemukan(_error):
+        return render_template("404.html"), 404
+
+    return app
+
+
+app = create_app()
+
+if __name__ == "__main__":
+    app.run()

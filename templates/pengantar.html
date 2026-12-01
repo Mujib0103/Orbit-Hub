@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block judul %}{{ fitur.judul }} · Orbit Hub{% endblock %}
+{% block isi %}
+<section class="detail" data-jenis="{{ fitur.get('ilustrasi', 'umum') }}"><div class="langit" aria-hidden="true"></div><div class="kabut" aria-hidden="true"></div><div class="wadah isi-detail">
+  <p class="konteks">Fitur akademik</p><div class="identitas">{% include "_gambar_fitur.html" %}<span class="status">Pratinjau</span></div>
+  <h1>{{ fitur.judul }}</h1><p class="pengantar">{{ fitur.pengantar }}</p>
+</div></section>
+{% endblock %}

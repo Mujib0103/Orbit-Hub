@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block isi %}
+<section class="hero" aria-labelledby="judul-utama">
+  <div class="langit" aria-hidden="true"></div><div class="kabut" aria-hidden="true"></div>
+  <div class="wadah sampul"><p class="konteks">Pusat akademik mahasiswa</p>
+    <h1 id="judul-utama">Alat bantu <em>kuliahmu</em></h1>
+    <p class="ringkas">Rencanakan nilai, telusuri mata kuliah, dan kenali agenda penilaianmu dalam satu tempat.</p>
+    <a class="utama" href="{{ url_for('beranda', _anchor='fitur') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3Z"/></svg>Jelajahi fitur</a>
+  </div>
+</section>
+<section id="fitur" class="katalog" tabindex="-1" aria-labelledby="judul-fitur"><div class="wadah">
+  <div class="judul-katalog"><h2 id="judul-fitur">Fitur akademik</h2>
+  {% if kartu %}<div class="filter dengan-js" role="group" aria-label="Tampilkan fitur"><button type="button" data-filter="semua" aria-pressed="true">Semua <b>{{ kartu|length }}</b></button><button type="button" data-filter="tersimpan" aria-pressed="false">Tersimpan <b id="jumlah">0</b></button></div>{% endif %}</div>
+  {% if kartu %}<div class="daftar">{% for fitur in kartu %}{% include "_kartu.html" %}{% endfor %}</div>
+  <div class="kosong" id="kosong" hidden><h3>Belum ada fitur tersimpan</h3><p>Gunakan penanda pada kartu untuk menyimpan fitur di browser ini.</p><button type="button" class="teks-aksi" id="lihat-semua">Lihat semua fitur</button></div>
+  <p class="sr" id="kabar" role="status"></p>
+  {% else %}<p class="kosong">Belum ada fitur yang ditampilkan</p>{% endif %}
+</div></section>
+{% endblock %}

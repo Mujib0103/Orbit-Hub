@@ -1,0 +1,8 @@
+<article class="kartu" data-slug="{{ fitur.slug }}" data-judul="{{ fitur.judul }}" data-jenis="{{ fitur.get('ilustrasi', 'umum') }}">
+  <div class="baris-ikon">{% include "_gambar_fitur.html" %}
+    <button type="button" class="tanda dengan-js" aria-pressed="false" aria-label="Simpan {{ fitur.judul }}" title="Simpan {{ fitur.judul }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4.5A1.5 1.5 0 0 1 8 3h8a1.5 1.5 0 0 1 1.5 1.5V21L12 17l-5.5 4Z"/></svg></button>
+  </div>
+  <span class="status{% if fitur.tersedia %} siap{% endif %}">{{ "Tersedia" if fitur.tersedia else "Pratinjau" }}</span>
+  <h3>{{ fitur.judul }}</h3><p>{{ fitur.ringkasan }}</p>
+  <a class="teks-aksi" href="{{ url_for('halaman_fitur', slug=fitur.slug) }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5Q8 4 3 5v13q5-1 9 1.5 4-2.5 9-1.5V5q-5-1-9 1.5Zm0 0v13"/></svg>{{ "Buka fitur" if fitur.tersedia else "Lihat pengantar" }}<span class="sr"> {{ fitur.judul }}</span></a>
+</article>
