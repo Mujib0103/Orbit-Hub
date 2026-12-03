@@ -39,7 +39,9 @@
         <ul class="site-nav__list" role="list">
           {%- block navigasi %}
           {{ nav_link(url_for('beranda'), "Beranda", current=request.endpoint == 'beranda') }}
-          {{ nav_link(url_for('beranda', _anchor='fitur'), "Jelajahi fitur") }}
+          {{ nav_link(url_for('beranda', _anchor='fitur'), "Fitur") }}
+          {{ nav_link(url_for('beranda', _anchor='orbit'), "Cara kerja") }}
+          {{ nav_link(url_for('beranda', _anchor='faq'), "FAQ") }}
           {%- endblock %}
         </ul>
       </nav>
@@ -63,8 +65,22 @@
 {% block kaki %}
 <footer class="site-footer">
   <div class="container site-footer__inner">
-    {{ brand(id="kaki") }}
-    <p class="site-footer__note">Proyek akhir DDP1 oleh mahasiswa. Orbit Hub bukan layanan resmi Universitas Indonesia dan tidak terhubung dengan SIAK-NG, SLCM, atau SCELE.</p>
+    <div class="site-footer__brand">
+      {{ brand(id="kaki") }}
+      <p class="site-footer__note">Proyek akhir DDP1 oleh mahasiswa. Orbit Hub bukan layanan resmi Universitas Indonesia dan tidak terhubung dengan SIAK-NG, SLCM, atau SCELE.</p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Tautan kaki halaman">
+      <ul role="list">
+        <li><a href="{{ url_for('beranda', _anchor='fitur') }}">Fitur akademik</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='orbit') }}">Cara kerja</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='ruang') }}">Ruang pribadi</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='faq') }}">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container site-footer__base">
+    <p>Tanpa akun dan tanpa pelacak. Data pribadimu tetap di browser ini.</p>
+    <p>Dibuat untuk Dasar-Dasar Pemrograman 1.</p>
   </div>
 </footer>
 {% endblock %}
