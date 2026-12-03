@@ -1,7 +1,9 @@
 .venv/
 __pycache__/
+instance/
 *.py[cod]
 .env
 .DS_Store
 Thumbs.db
 /dist/
+.venv-1/
