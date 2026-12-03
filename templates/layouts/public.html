@@ -1,0 +1,89 @@
+{#-
+  Orbit Hub — public layout: floating pill header, main, footer.
+  templates/base.html extends this, so every existing page uses it.
+
+  Blocks added here (all optional):
+    kepala     the whole <header>; override only for special pages
+    navigasi   <li> items of the main navigation (use nav_link())
+    isi        page content (legacy block name, unchanged)
+    kembali    back link under the content; shown on every page except the
+               catalog. Empty it with {% block kembali %}{% endblock %}.
+    kaki       the whole <footer>
+
+  Navigation shows only destinations that really exist. When the workspace
+  ships (Stage 04) it gets its own layout; module links come from FITUR.
+-#}
+{% extends "layouts/document.html" %}
+{% from "components/brand.html" import brand %}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import nav_link, theme_switch %}
+
+{% block gaya_tata_letak %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='galaksi.css') }}">
+{%- endblock %}
+
+{% block skrip_tata_letak %}
+  <script src="{{ url_for('static', filename='galaksi.js') }}" defer></script>
+{%- endblock %}
+
+{% block badan %}
+<a class="skip-link" href="#utama">Langsung ke konten</a>
+
+{% block kepala %}
+<header class="site-header" data-menu-root>
+  <div class="site-header__bar">
+    {{ brand(href=url_for('beranda'), id="kepala") }}
+    <button type="button" class="icon-button site-header__menu js-only" data-menu-toggle aria-controls="panel-situs" aria-expanded="false" aria-label="Buka menu">{{ icon("menu") }}</button>
+    <div class="site-header__panel" id="panel-situs">
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <ul class="site-nav__list" role="list">
+          {%- block navigasi %}
+          {{ nav_link(url_for('beranda'), "Beranda", current=request.endpoint == 'beranda') }}
+          {{ nav_link(url_for('beranda', _anchor='fitur'), "Fitur") }}
+          {{ nav_link(url_for('beranda', _anchor='orbit'), "Cara kerja") }}
+          {{ nav_link(url_for('beranda', _anchor='faq'), "FAQ") }}
+          {%- endblock %}
+        </ul>
+      </nav>
+      {{ theme_switch() }}
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+<main id="utama" tabindex="-1">
+  {% block isi %}{% endblock %}
+  {% block kembali %}
+  {%- if request.endpoint != 'beranda' %}
+  <div class="container back-row">
+    <a class="button button--secondary button--pill" href="{{ url_for('beranda', _anchor='fitur') }}">{{ icon("arrow-left") }}<span>Kembali ke daftar fitur</span></a>
+  </div>
+  {%- endif %}
+  {% endblock %}
+</main>
+
+{% block kaki %}
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <div class="site-footer__brand">
+      {{ brand(id="kaki") }}
+      <p class="site-footer__note">Proyek akhir DDP1 oleh mahasiswa. Orbit Hub bukan layanan resmi Universitas Indonesia dan tidak terhubung dengan SIAK-NG, SLCM, atau SCELE.</p>
+    </div>
+    <nav class="site-footer__nav" aria-label="Tautan kaki halaman">
+      <ul role="list">
+        <li><a href="{{ url_for('beranda', _anchor='fitur') }}">Fitur akademik</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='orbit') }}">Cara kerja</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='ruang') }}">Ruang pribadi</a></li>
+        <li><a href="{{ url_for('beranda', _anchor='faq') }}">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container site-footer__base">
+    <p>Tanpa akun dan tanpa pelacak. Data pribadimu tetap di browser ini.</p>
+    <p>Dibuat untuk Dasar-Dasar Pemrograman 1.</p>
+  </div>
+</footer>
+{% endblock %}
+
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+{% endblock %}

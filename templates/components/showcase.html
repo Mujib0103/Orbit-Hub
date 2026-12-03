@@ -1,0 +1,264 @@
+{#-
+  Component gallery — developer reference, not a product page.
+  No route is registered for it in app.py. To view it locally see
+  docs/FRONTEND_FOUNDATION.md ("Viewing the component gallery").
+  All numbers on this page are labelled synthetic examples.
+-#}
+{% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import button, link_button, icon_button, field, select_field, textarea_field, checkbox, tag, alert, stat, empty_state, page_header, breadcrumbs, dialog %}
+
+{% block judul %}Galeri komponen · Orbit Hub{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block kembali %}{% endblock %}
+
+{% block gaya %}
+<style>
+  .gallery-section { padding-block: var(--space-7); border-block-start: 1px solid var(--color-border-subtle); }
+  .gallery-section > h2 { margin-block-end: var(--space-2); }
+  .gallery-section > .gallery-note { margin-block-end: var(--space-6); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .swatch { display: grid; gap: var(--space-2); font-size: var(--text-xs); }
+  .swatch__chip { block-size: 3.5rem; border-radius: var(--radius-md); background: var(--chip); box-shadow: inset 0 0 0 1px var(--color-border); }
+  .swatch code { font-family: var(--font-mono); color: var(--color-text-secondary); overflow-wrap: anywhere; }
+  .type-specimen { display: grid; gap: var(--space-5); }
+  .type-specimen__row { display: grid; gap: var(--space-2); padding-block-end: var(--space-5); border-block-end: 1px dashed var(--color-border); }
+  .type-specimen__row:last-child { border: 0; }
+  .type-specimen code { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--color-text-muted); }
+  .form-demo { display: grid; gap: var(--space-5); align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+</style>
+{% endblock %}
+
+{% block isi %}
+<div class="container">
+  {{ breadcrumbs([("Beranda", url_for("beranda")), ("Galeri komponen", None)]) }}
+  {% call page_header("Fondasi", eyebrow="Stage 02 · Untuk pengembang", keyword="desain Orbit", lead="Token, tipografi dan komponen bersama yang dipakai setiap modul. Ganti tema dari kepala halaman untuk memeriksa terang, malam dan ikuti sistem.") %}
+    {{ link_button("Kembali ke beranda", url_for("beranda"), icon_start="arrow-left") }}
+  {% endcall %}
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-tipografi">
+    <h2 class="heading-2" id="g-tipografi">Tipografi</h2>
+    <p class="gallery-note">Instrument Serif untuk momen editorial, Inter untuk antarmuka, JetBrains Mono untuk metadata.</p>
+    <div class="type-specimen">
+      <div class="type-specimen__row"><code>.display + .keyword</code><p class="display">Setiap semester punya <em class="keyword">lintasan.</em></p></div>
+      <div class="type-specimen__row"><code>.heading-1</code><p class="heading-1">Ruang akademik pribadimu</p></div>
+      <div class="type-specimen__row"><code>.heading-2</code><p class="heading-2">Rencana minggu ini</p></div>
+      <div class="type-specimen__row"><code>.heading-3</code><p class="heading-3">Prasyarat yang belum terpenuhi</p></div>
+      <div class="type-specimen__row"><code>.eyebrow</code><p class="eyebrow">Your Personal Academic Operating System</p></div>
+      <div class="type-specimen__row"><code>.lead</code><p class="lead">Orbit menghubungkan nilai, prasyarat, tenggat dan rencana studimu dalam satu ruang pribadi.</p></div>
+      <div class="type-specimen__row"><code>body · .text-secondary · .link · kbd</code>
+        <p>Teks isi 16 px dengan angka tabular: 3,60 · 18 / 5 SKS.</p>
+        <p class="text-secondary">Teks sekunder untuk penjelasan. <a class="link" href="#g-tipografi">Tautan dalam kalimat</a>. Tekan <kbd>Tab</kbd> untuk berpindah.</p>
+      </div>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-warna">
+    <h2 class="heading-2" id="g-warna">Warna semantik</h2>
+    <p class="gallery-note">Komponen memakai nama semantik, bukan kode hex. Batas kontrol esensial memakai <code>--color-border-control</code> (≥ 3:1).</p>
+    <ul class="swatches" role="list">
+      {%- for name in ["canvas", "surface", "raised", "sunken", "text", "text-secondary", "text-muted", "border", "border-control", "accent", "action", "cyan", "success", "warning", "danger", "focus"] %}
+      <li class="swatch"><span class="swatch__chip" style="--chip: var(--color-{{ name }})"></span><code>--color-{{ name }}</code></li>
+      {%- endfor %}
+    </ul>
+    <h3 class="surface__title" style="margin-block: var(--space-6) var(--space-3)">Palet grafik</h3>
+    <ul class="swatches" role="list">
+      {%- for n in range(1, 7) %}
+      <li class="swatch"><span class="swatch__chip" style="--chip: var(--chart-{{ n }})"></span><code>--chart-{{ n }}</code></li>
+      {%- endfor %}
+    </ul>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-tombol">
+    <h2 class="heading-2" id="g-tombol">Tombol</h2>
+    <p class="gallery-note">Tinggi 44 px. Satu tombol utama per area. Tombol di sini menampilkan notifikasi contoh.</p>
+    <div class="stack">
+      <div class="cluster">
+        {{ button("Simpan nilai", variant="primary", icon_start="check", attrs={"data-toast": "Contoh: nilai tersimpan.", "data-toast-tone": "success"}) }}
+        {{ button("Tambah mata kuliah", icon_start="plus", attrs={"data-toast": "Contoh: formulir akan dibuka oleh modul."}) }}
+        {{ button("Lewati", variant="ghost", attrs={"data-toast": "Contoh: langkah dilewati."}) }}
+        {{ button("Hapus tugas", variant="danger", icon_start="trash", attrs={"data-dialog-open": "contoh-hapus"}) }}
+      </div>
+      <div class="cluster">
+        {{ button("Mulai ruang personal", variant="primary", icon_end="arrow-right", pill=True, size="lg", attrs={"data-toast": "Contoh: tombol utama halaman publik."}) }}
+        {{ button("Kecil", size="sm", attrs={"data-toast": "Contoh: tombol kecil untuk tabel padat."}) }}
+        {{ button("Menyimpan", variant="primary", busy=True) }}
+        {{ button("Tidak tersedia", disabled=True) }}
+      </div>
+      <div class="cluster">
+        {{ icon_button("edit", "Ubah contoh", attrs={"data-toast": "Contoh: ubah."}) }}
+        {{ icon_button("trash", "Hapus contoh", bordered=True, attrs={"data-dialog-open": "contoh-hapus"}) }}
+        {{ icon_button("calendar", "Buka panel contoh", bordered=True, attrs={"data-dialog-open": "contoh-laci"}) }}
+      </div>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-form">
+    <h2 class="heading-2" id="g-form">Formulir</h2>
+    <p class="gallery-note">Label selalu terlihat, bantuan dan galat terhubung lewat aria-describedby. Kolom opsional diberi tanda.</p>
+    <form class="form-demo" onsubmit="return false" aria-label="Contoh formulir">
+      {{ field("nama", "Nama panggilan", hint="Hanya disimpan di browser ini.", placeholder="Misalnya Dita") }}
+      {{ field("sks", "SKS", type="number", value="0", unit="SKS", required=True, error="SKS harus lebih dari 0.", attrs={"min": "1", "max": "24", "inputmode": "numeric"}) }}
+      {{ select_field("program", "Program studi", [("ilkom", "Ilmu Komputer"), ("si", "Sistem Informasi")], placeholder="Pilih program", hint="Daftar contoh; kurikulum resmi belum tersedia.") }}
+      {{ field("tenggat", "Tenggat", type="datetime-local", required=True, hint="Waktu Indonesia Barat (WIB).") }}
+      {{ textarea_field("catatan", "Catatan", rows=3) }}
+      <fieldset class="fieldset stack stack--xs">
+        <legend class="fieldset__legend">Status mata kuliah</legend>
+        {{ checkbox("status", "Lulus", type="radio", value="passed", checked=True) }}
+        {{ checkbox("status", "Sedang diambil", type="radio", value="in_progress") }}
+        {{ checkbox("status", "Direncanakan", type="radio", value="planned") }}
+      </fieldset>
+      <div class="stack stack--xs">
+        {{ checkbox("pengingat", "Tampilkan tugas selesai") }}
+        {{ checkbox("tanpa-tenggat", "Sertakan tugas tanpa tenggat", checked=True) }}
+      </div>
+    </form>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-status">
+    <h2 class="heading-2" id="g-status">Status dan umpan balik</h2>
+    <p class="gallery-note">Status selalu berupa teks plus bentuk, tidak hanya warna.</p>
+    <div class="stack stack--lg">
+      <div class="cluster">
+        {{ tag("Belum diketahui") }}
+        {{ tag("Direncanakan", "accent") }}
+        {{ tag("Sedang diambil", "info") }}
+        {{ tag("Lulus", "success") }}
+        {{ tag("Tenggat dekat", "warning") }}
+        {{ tag("Terlambat", "danger") }}
+      </div>
+      <div class="grid" style="--grid-min: 20rem">
+        {{ alert("Skala nilai belum diverifikasi", "Perhitungan memakai skala yang kamu isi sendiri dan diberi label tidak resmi.", tone="warning") }}
+        {{ alert("Data tersimpan di browser ini", "Ekspor berkala jika ingin memindahkannya ke perangkat lain.", tone="info") }}
+        {{ alert("Impor berhasil", "12 tugas baru ditambahkan, 2 sudah ada.", tone="success") }}
+        {% call alert("Data lama tidak bisa dibaca", "Data tidak ditimpa. Ekspor salinannya atau atur ulang.", tone="danger") %}{{ button("Ekspor salinan", size="sm", icon_start="download", attrs={"data-toast": "Contoh: ekspor."}) }}{% endcall %}
+      </div>
+      <div class="cluster">
+        {{ button("Notifikasi info", size="sm", attrs={"data-toast": "Kapasitas minggu ini memakai nilai bawaan 3 jam per hari.", "data-toast-tone": "info"}) }}
+        {{ button("Notifikasi berhasil", size="sm", attrs={"data-toast": "Tugas ditandai selesai.", "data-toast-tone": "success"}) }}
+        {{ button("Notifikasi peringatan", size="sm", attrs={"data-toast": "Dua tugas belum punya estimasi waktu.", "data-toast-tone": "warning"}) }}
+        {{ button("Notifikasi galat", size="sm", attrs={"data-toast": "Penyimpanan browser penuh. Perubahan belum tersimpan.", "data-toast-tone": "danger"}) }}
+      </div>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-permukaan">
+    <h2 class="heading-2" id="g-permukaan">Permukaan</h2>
+    <p class="gallery-note">Angka di bawah adalah contoh sintetis untuk menunjukkan tata letak.</p>
+    <div class="grid">
+      <article class="surface surface--focal">
+        <div class="surface__header"><h3 class="surface__title">Ringkasan semester</h3>{{ tag("Contoh", "accent") }}</div>
+        <div class="cluster" style="--cluster-gap: var(--space-6)">
+          {{ stat("IP semester", "3,60", "18 mutu / 5 SKS") }}
+          {{ stat("Cakupan", "5 / 5", "SKS bernilai") }}
+        </div>
+      </article>
+      <article class="surface surface--raised">
+        <div class="surface__header"><div><h3 class="surface__title">Tugas berikutnya</h3><p class="surface__meta">Data contoh</p></div>{{ tag("Tenggat dekat", "warning") }}</div>
+        <p class="text-secondary">Laporan praktikum · tenggat Kamis 23.59 WIB · estimasi 3 jam, sisa 2 jam.</p>
+        <progress class="progress" max="100" value="35" aria-label="Kemajuan laporan praktikum" style="margin-top: var(--space-4)">35%</progress>
+      </article>
+      <article class="surface surface--interactive">
+        <h3 class="surface__title"><a class="surface__link" href="#g-permukaan">Permukaan dapat diklik</a></h3>
+        <p class="surface__meta">Seluruh kartu menjadi satu tautan, fokus terlihat pada kartu.</p>
+      </article>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-kosong">
+    <h2 class="heading-2" id="g-kosong">Keadaan kosong, memuat</h2>
+    <p class="gallery-note">Kosong menjelaskan apa yang belum ada dan satu langkah berikutnya. Kerangka hanya saat benar-benar memuat.</p>
+    <div class="stack stack--lg">
+      {% call empty_state("Belum ada tugas", "Tambahkan satu tugas dengan tenggat dan estimasi waktu. Urutan prioritas dan beban mingguan dihitung dari data yang sama.") %}
+        {{ button("Tambah tugas", variant="primary", icon_start="plus", attrs={"data-toast": "Contoh: modul Planner akan membuka formulir."}) }}
+      {% endcall %}
+      <div class="surface" aria-busy="true" aria-label="Contoh kerangka memuat">
+        <div class="stack stack--sm">
+          <span class="skeleton" style="--skeleton-h: 1.25rem; inline-size: 40%"></span>
+          <span class="skeleton" style="inline-size: 90%"></span>
+          <span class="skeleton" style="inline-size: 70%"></span>
+        </div>
+      </div>
+      <p class="cluster text-secondary"><span class="spinner" role="status" aria-label="Memuat"></span> Menghitung…</p>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-tabel">
+    <h2 class="heading-2" id="g-tabel">Tabel dan tab</h2>
+    <p class="gallery-note">Tabel bergulir di dalam wilayahnya sendiri, bukan seluruh halaman. Tab memakai panah kiri/kanan, Home dan End.</p>
+    <div class="stack stack--lg">
+      <div class="table-wrap" role="region" aria-labelledby="judul-tabel" tabindex="0">
+        <table class="table">
+          <caption id="judul-tabel">Nilai semester (data contoh sintetis)</caption>
+          <thead><tr><th scope="col">Kode</th><th scope="col">Mata kuliah</th><th scope="col" class="numeric">SKS</th><th scope="col">Nilai</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">CONTOH-101</td><td>Mata kuliah contoh A</td><td class="numeric">3</td><td>A</td><td>{{ tag("Lulus", "success") }}</td></tr>
+            <tr><td class="mono">CONTOH-102</td><td>Mata kuliah contoh B</td><td class="numeric">2</td><td>B</td><td>{{ tag("Lulus", "success") }}</td></tr>
+            <tr><td class="mono">CONTOH-201</td><td>Mata kuliah contoh C</td><td class="numeric">4</td><td>—</td><td>{{ tag("Sedang diambil", "info") }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="tabs" data-tabs>
+        <div class="tabs__list" role="tablist" aria-label="Tampilan planner (contoh)" hidden>
+          <button type="button" class="tabs__tab" role="tab" id="tab-daftar" aria-controls="panel-daftar" aria-selected="true">Daftar</button>
+          <button type="button" class="tabs__tab" role="tab" id="tab-kalender" aria-controls="panel-kalender" aria-selected="false" tabindex="-1">Kalender</button>
+          <button type="button" class="tabs__tab" role="tab" id="tab-radar" aria-controls="panel-radar" aria-selected="false" tabindex="-1">Radar beban</button>
+        </div>
+        <div class="tabs__panel" role="tabpanel" id="panel-daftar" aria-labelledby="tab-daftar" tabindex="0"><p class="text-secondary">Panel daftar tugas. Tanpa JavaScript semua panel tampil berurutan.</p></div>
+        <div class="tabs__panel" role="tabpanel" id="panel-kalender" aria-labelledby="tab-kalender" tabindex="0"><p class="text-secondary">Panel kalender memakai catatan tugas yang sama.</p></div>
+        <div class="tabs__panel" role="tabpanel" id="panel-radar" aria-labelledby="tab-radar" tabindex="0">
+          <figure class="chart">
+            <div class="bar-track" aria-hidden="true">
+              {%- for value, color in [(45, 1), (80, 2), (100, 5), (30, 1), (60, 3)] %}<span class="bar" style="--value: {{ value }}%; --swatch: var(--chart-{{ color }})"></span>{% endfor %}
+            </div>
+            <figcaption class="chart__caption">Beban mingguan, data contoh sintetis: 9, 16, 20, 6 dan 12 jam terhadap kapasitas 21 jam.</figcaption>
+            <ul class="legend" role="list">
+              <li class="legend__item"><span class="legend__swatch" style="--swatch: var(--chart-1)"></span>Teralokasi</li>
+              <li class="legend__item"><span class="legend__swatch" data-marker="square" style="--swatch: var(--chart-5)"></span>Melebihi kapasitas</li>
+              <li class="legend__item"><span class="legend__swatch" data-marker="dashed"></span>Kapasitas</li>
+            </ul>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ----------------------------------------------------------------- #}
+  <section class="gallery-section" aria-labelledby="g-dialog">
+    <h2 class="heading-2" id="g-dialog">Dialog dan laci</h2>
+    <p class="gallery-note">Native &lt;dialog&gt;: fokus terkunci di dalam, Escape menutup, fokus kembali ke tombol pembuka.</p>
+    <div class="cluster">
+      {{ button("Buka dialog konfirmasi", attrs={"data-dialog-open": "contoh-hapus"}) }}
+      {{ button("Buka laci detail", attrs={"data-dialog-open": "contoh-laci"}) }}
+    </div>
+  </section>
+</div>
+
+{% call dialog("contoh-hapus", "Hapus tugas ini?", description="Tugas contoh akan dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.") %}
+  <div class="dialog__footer">
+    {{ button("Batal", attrs={"data-dialog-close": "cancel"}) }}
+    {{ button("Hapus", variant="danger-solid", icon_start="trash", attrs={"data-dialog-close": "confirm", "data-toast": "Contoh: tugas dihapus.", "data-toast-tone": "success"}) }}
+  </div>
+{% endcall %}
+
+{% call dialog("contoh-laci", "Detail tugas", drawer=True) %}
+  <div class="dialog__body stack">
+    {{ field("judul-tugas", "Judul", value="Laporan praktikum", required=True, id="laci-judul") }}
+    {{ field("estimasi", "Estimasi total", type="number", value="3", unit="jam", id="laci-estimasi", hint="Perkiraanmu sendiri, bukan data resmi.") }}
+    {{ select_field("kesulitan", "Kesulitan", [("1", "1 · Ringan"), ("2", "2"), ("3", "3 · Sedang"), ("4", "4"), ("5", "5 · Berat")], placeholder="Belum diisi", id="laci-kesulitan") }}
+  </div>
+  <div class="dialog__footer">
+    {{ button("Tutup", attrs={"data-dialog-close": "cancel"}) }}
+    {{ button("Simpan", variant="primary", attrs={"data-dialog-close": "save", "data-toast": "Contoh: perubahan disimpan.", "data-toast-tone": "success"}) }}
+  </div>
+{% endcall %}
+{% endblock %}

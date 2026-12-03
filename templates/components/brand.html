@@ -1,0 +1,35 @@
+{#-
+  Orbit Hub brand: planet mark + serif wordmark "Orbit Hub".
+
+    {% from "components/brand.html" import brand, brand_mark %}
+    {{ brand(href=url_for("beranda"), id="kepala") }}
+
+  `id` keeps SVG gradient ids unique when the mark appears more than once.
+  The orbit's far half passes behind the planet and the near half in front,
+  so the mark reads as one object even at 20px.
+-#}
+{%- macro brand_mark(id="mark", class="brand__mark") -%}
+<svg class="{{ class }}" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="planet-{{ id }}" cx="0.34" cy="0.28" r="0.85">
+      <stop offset="0" style="stop-color: var(--mark-light, #efe9ff)"/>
+      <stop offset="0.55" style="stop-color: var(--mark-mid, #a994ff)"/>
+      <stop offset="1" style="stop-color: var(--mark-deep, #3f3292)"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(16 16) rotate(-24)">
+    <path d="M14 0A14 4.6 0 0 0 -14 0" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5"/>
+    <circle r="7.6" fill="url(#planet-{{ id }})"/>
+    <path d="M-14 0A14 4.6 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="13.2" cy="-1.6" r="1.7" style="fill: var(--color-cyan)"/>
+  </g>
+</svg>
+{%- endmacro %}
+
+{%- macro brand(href=None, id="kepala", label="Orbit Hub, beranda") -%}
+{%- if href -%}
+<a class="brand" href="{{ href }}" aria-label="{{ label }}">{{ brand_mark(id=id) }}<span class="brand__name" aria-hidden="true">Orbit <span>Hub</span></span></a>
+{%- else -%}
+<span class="brand">{{ brand_mark(id=id) }}<span class="brand__name">Orbit <span>Hub</span></span></span>
+{%- endif -%}
+{%- endmacro %}

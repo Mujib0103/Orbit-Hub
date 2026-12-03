@@ -1,0 +1,499 @@
+/* ==========================================================================
+   Orbit Hub — personal entry and onboarding (templates/personal/mulai.html)
+   Split layout: orbital artwork on the left, a quiet form on the right.
+   Below 56rem the artwork becomes a short band and the form leads.
+   ========================================================================== */
+
+.page-entry {
+  min-block-size: 100vh;
+  background: var(--color-canvas);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  min-block-size: 100vh;
+  min-block-size: 100svh;
+}
+
+/* ---------- Artwork ------------------------------------------------------ */
+.entry__art {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: hidden;
+  block-size: 100vh;
+  block-size: 100svh;
+  border-inline-end: var(--border-width) solid var(--color-border-subtle);
+}
+
+/* The planet sits a little above centre so the tagline has its own ground. */
+.entry__art .scene--sphere .scene__orbits {
+  inset: 0 0 18%;
+  block-size: auto;
+}
+
+.entry__tagline {
+  position: absolute;
+  inset-inline: clamp(1.5rem, 4vw, 3.5rem);
+  inset-block-end: clamp(1.5rem, 6vh, 3.5rem);
+  z-index: 2;
+  max-inline-size: 34rem;
+}
+
+.entry__tagline .eyebrow {
+  color: var(--color-text-secondary);
+  letter-spacing: 0.08em;
+  text-transform: none;
+}
+
+.entry__tagline-title {
+  margin-block: var(--space-3) var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.2rem + 3.2vw, 4.75rem);
+  line-height: 0.98;
+  letter-spacing: var(--tracking-display);
+}
+
+.entry__tagline-text {
+  max-inline-size: 28rem;
+  color: var(--color-text-secondary);
+}
+
+.entry__toggle {
+  position: absolute;
+  inset-block-start: clamp(1rem, 3vh, 1.75rem);
+  inset-inline-end: clamp(1rem, 3vw, 1.75rem);
+  z-index: 3;
+}
+
+/* ---------- Form side ---------------------------------------------------- */
+.entry__side {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-inline-size: 0;
+  padding: clamp(1rem, 2.5vw, 2rem) clamp(1.25rem, 5vw, 5rem);
+}
+
+.entry__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.entry__main {
+  display: grid;
+  align-items: center;
+  padding-block: var(--space-6);
+}
+
+.entry__main:focus {
+  outline: none;
+}
+
+.entry__panel {
+  inline-size: 100%;
+  max-inline-size: 31rem;
+  margin-inline: auto;
+}
+
+.entry__title {
+  margin-block: var(--space-4) var(--space-3);
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.7rem + 1.8vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: var(--tracking-display);
+}
+
+.entry__lead {
+  color: var(--color-text-secondary);
+}
+
+.entry__nojs,
+.entry__alert {
+  margin-block-start: var(--space-5);
+}
+
+.entry__nojs {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Stepper ------------------------------------------------------ */
+.entry__panel .langkah {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-6);
+  counter-reset: none;
+}
+
+.langkah__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block-start: var(--space-3);
+  border-block-start: 2px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.langkah__no {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+}
+
+.langkah__item[aria-current="step"] {
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.langkah__item[aria-current="step"] .langkah__no {
+  background: var(--color-action);
+  box-shadow: none;
+  color: var(--color-on-action);
+}
+
+.langkah__item[data-done] {
+  border-color: var(--color-accent-line);
+  color: var(--color-text-secondary);
+}
+
+.langkah__item[data-done] .langkah__no {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+/* ---------- Steps -------------------------------------------------------- */
+.entry__form {
+  margin-block-start: var(--space-5);
+}
+
+.step {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.step__title {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.step__title:focus {
+  outline: none;
+}
+
+.step__title:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.step__hint {
+  margin-block-start: calc(-1 * var(--space-2));
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.step__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.step__note {
+  display: flex;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.step__note .icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+  color: var(--color-info);
+}
+
+.pilihan {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pilihan__opsi {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.pilihan__opsi:hover {
+  border-color: var(--color-border-control-hover);
+}
+
+.pilihan__opsi:has(input:checked) {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 8%, var(--color-surface));
+}
+
+.pilihan__opsi:has(input:focus-visible) {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.pilihan__opsi input {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.15rem;
+  accent-color: var(--color-action);
+}
+
+.pilihan__opsi input:focus-visible {
+  outline: none;
+}
+
+.pilihan__opsi b {
+  display: block;
+  font-weight: 600;
+}
+
+.pilihan__opsi b + span {
+  display: block;
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.kapasitas {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.kapasitas__total {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Review / summary --------------------------------------------- */
+.ringkasan {
+  display: grid;
+  border-block-start: var(--border-width) solid var(--color-border-subtle);
+}
+
+.ringkasan__row {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  min-block-size: var(--hit-min);
+  padding-block: var(--space-2);
+  border-block-end: var(--border-width) solid var(--color-border-subtle);
+  font-size: var(--text-sm);
+}
+
+.ringkasan dt {
+  color: var(--color-text-muted);
+}
+
+.ringkasan dd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ringkasan__kosong {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.ringkasan__ubah {
+  flex: none;
+  min-block-size: var(--hit-min);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---------- Actions ------------------------------------------------------ */
+.entry__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-start: var(--space-6);
+  padding-block-start: var(--space-5);
+  border-block-start: var(--border-width) solid var(--color-border-subtle);
+}
+
+.entry__actions-end {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.selesai {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+.selesai__mark {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-success) 16%, transparent);
+  color: var(--color-success);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 40%, transparent);
+}
+
+.selesai__mark .icon {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
+
+.selesai__next {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Footer ------------------------------------------------------- */
+.entry__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.entry__foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--hit-min);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.entry__foot a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.entry__foot .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* ---------- Narrow screens: header, short art band, form ----------------- */
+@media (max-width: 55.99rem) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    min-block-size: auto;
+  }
+
+  .entry__side {
+    display: contents;
+  }
+
+  .entry__top {
+    order: -1;
+    padding: var(--space-3) var(--gutter);
+  }
+
+  .entry__art {
+    position: relative;
+    block-size: clamp(10rem, 28vh, 15rem);
+    margin-inline: var(--gutter);
+    border: var(--border-width) solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+  }
+
+  .entry__art .scene--sphere .scene__orbits {
+    inset: 0;
+  }
+
+  .entry__tagline {
+    display: none;
+  }
+
+  .entry__main {
+    align-items: start;
+    padding: var(--space-5) var(--gutter) var(--space-7);
+  }
+
+  .entry__foot {
+    padding: var(--space-4) var(--gutter) var(--space-6);
+    border-block-start: var(--border-width) solid var(--color-border-subtle);
+  }
+}
+
+@media (max-width: 30rem) {
+  .step__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .entry__actions-end {
+    inline-size: 100%;
+  }
+
+  .entry__actions-end > * {
+    flex: 1 1 auto;
+  }
+
+  .ringkasan__row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .langkah__item span:last-child {
+    font-size: var(--text-2xs);
+  }
+}
