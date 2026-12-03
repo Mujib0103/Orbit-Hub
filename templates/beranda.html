@@ -1,19 +1,456 @@
+{#-
+  Orbit Hub — landing (Stage 03).
+
+  Narrative: 01 hero · 02 satu orbit · 03 Grade Simulator · 04 Course Roadmap ·
+  05 Planner, tenggat dan beban · 06 katalog (#fitur, unchanged contract) ·
+  07 ruang pribadi · 08 FAQ · 09 penutup.
+
+  Catalog contract kept from the original page (tests/test_hub.py,
+  static/galaksi.js): section#fitur, .judul-katalog, .filter[data-filter],
+  #jumlah, .daftar of _kartu.html, #kosong, #lihat-semua, #kabar and the
+  "Belum ada fitur yang ditampilkan" empty text. "Buka fitur" is only ever
+  written by _kartu.html.
+
+  Every number in sections 03–05 is an illustration and says so. Links go to
+  anchors on this page or to /fitur/<slug>; nothing points at a route that
+  does not exist.
+-#}
 {% extends "base.html" %}
+{% from "components/icons.html" import icon %}
+{% from "components/scene.html" import scene %}
+{% from "components/ui.html" import link_button, tag %}
+
+{% block judul %}Orbit Hub · Setiap semester punya lintasan{% endblock %}
+{% block kelas_badan %}page-landing{% endblock %}
+{% block gaya %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{%- endblock %}
+{% block skrip %}
+  <script type="module" src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{%- endblock %}
+
+{%- set PRODUK = {
+  "kalkulator-ip": {"nama": "Grade Simulator", "jangkar": "nilai", "rona": "nilai"},
+  "roadmap": {"nama": "Course Roadmap", "jangkar": "roadmap", "rona": "roadmap"},
+  "agenda": {"nama": "Orbit Planner", "jangkar": "planner", "rona": "agenda"},
+} -%}
+{%- set modul = {} -%}
+{%- for f in kartu %}{% set _ = modul.update({f.slug: f}) %}{% endfor -%}
+{%- set jumlah_siap = kartu|selectattr("tersedia")|list|length -%}
+
+{%- macro tautan_modul(slug) -%}
+{%- set f = modul.get(slug) -%}
+{%- if f -%}
+<a class="tautan-modul" href="{{ url_for('halaman_fitur', slug=f.slug) }}">
+  <span>{{ "Buka modul" if f.tersedia else "Lihat pengantar" }}<span class="visually-hidden"> {{ f.judul }}</span></span>{{ icon("arrow-right", class="icon--trail") }}
+</a>
+{%- endif -%}
+{%- endmacro -%}
+
+{%- macro status_modul(slug) -%}
+{%- set f = modul.get(slug) -%}
+{%- if f %}{{ tag("Tersedia", "success") if f.tersedia else tag("Pratinjau", "neutral") }}{% endif -%}
+{%- endmacro -%}
+
 {% block isi %}
-<section class="hero" aria-labelledby="judul-utama">
-  <div class="langit" aria-hidden="true"></div><div class="kabut" aria-hidden="true"></div>
-  <div class="wadah sampul"><p class="konteks">Pusat akademik mahasiswa</p>
-    <h1 id="judul-utama">Alat bantu <em>kuliahmu</em></h1>
-    <p class="ringkas">Rencanakan nilai, telusuri mata kuliah, dan kenali agenda penilaianmu dalam satu tempat.</p>
-    <a class="utama" href="{{ url_for('beranda', _anchor='fitur') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.3 5.3-5.3 2.3 2.3-5.3Z"/></svg>Jelajahi fitur</a>
+{# ===================================================================== 01 #}
+<section class="landing-hero" aria-labelledby="judul-utama">
+  {{ scene("horizon", id="langit-utama", seed=7) }}
+  <div class="container landing-hero__inner">
+    <div class="landing-hero__copy">
+      <p class="eyebrow landing-hero__eyebrow">Your Personal Academic Operating System</p>
+      <h1 id="judul-utama" class="landing-hero__title">
+        <span class="landing-hero__line">Setiap semester</span>
+        <span class="landing-hero__line">punya <em class="keyword">lintasan.</em></span>
+      </h1>
+      <p class="landing-hero__lead">Orbit menghubungkan nilai, prasyarat, tenggat, dan rencana studimu dalam satu ruang pribadi—supaya kamu tahu posisimu hari ini dan langkah terbaik berikutnya.</p>
+      <div class="landing-hero__actions cluster">
+        {{ link_button("Jelajahi fitur", url_for('beranda', _anchor='fitur'), variant="primary", icon_end="arrow-right", size="lg", pill=True) }}
+        {{ link_button("Lihat cara kerjanya", url_for('beranda', _anchor='orbit'), variant="secondary", size="lg", pill=True, class="landing-hero__ghost") }}
+      </div>
+      <p class="landing-hero__status">
+        {%- if kartu %}
+        <span>{{ kartu|length }} modul di katalog · {% if jumlah_siap %}{{ jumlah_siap }} siap dipakai{% else %}semua masih pratinjau{% endif %}</span>
+        {%- endif %}
+        <span>Tanpa akun</span>
+        <span>Independen, bukan SIAK-NG/SLCM</span>
+      </p>
+    </div>
+  </div>
+  <div class="landing-hero__foot container">
+    <button type="button" class="scene-toggle js-only" data-scene-toggle aria-controls="langit-utama" hidden>
+      <span class="scene-toggle__icon scene-toggle__icon--pause">{{ icon("pause") }}</span>
+      <span class="scene-toggle__icon scene-toggle__icon--play">{{ icon("play") }}</span>
+      <span data-scene-toggle-label>Jeda animasi</span>
+    </button>
+    <p class="landing-hero__cue" aria-hidden="true">{{ icon("arrow-down") }}<span>Gulir untuk menjelajah</span></p>
   </div>
 </section>
-<section id="fitur" class="katalog" tabindex="-1" aria-labelledby="judul-fitur"><div class="wadah">
-  <div class="judul-katalog"><h2 id="judul-fitur">Fitur akademik</h2>
-  {% if kartu %}<div class="filter dengan-js" role="group" aria-label="Tampilkan fitur"><button type="button" data-filter="semua" aria-pressed="true">Semua <b>{{ kartu|length }}</b></button><button type="button" data-filter="tersimpan" aria-pressed="false">Tersimpan <b id="jumlah">0</b></button></div>{% endif %}</div>
+
+{# ===================================================================== 02 #}
+<section class="landing-section orbit-section" id="orbit" aria-labelledby="judul-orbit" tabindex="-1">
+  <div class="container orbit-section__grid">
+    <header class="orbit-section__intro reveal">
+      <p class="eyebrow">Satu orbit</p>
+      <h2 class="landing-title" id="judul-orbit">Semua yang menentukan semestermu, <em class="keyword">dalam satu orbit.</em></h2>
+      <p class="lead">Nilai memengaruhi target, prasyarat menentukan urutan, dan tenggat menentukan minggu yang berat. Orbit menaruh ketiganya di sekitar satu pusat: rencanamu sendiri.</p>
+    </header>
+
+    <figure class="orrery reveal" data-orrery>
+      <svg class="orrery__art" viewBox="-300 -180 600 360" aria-hidden="true" focusable="false">
+        <defs>
+          <radialGradient id="orrery-inti" cx="0.38" cy="0.32" r="0.75">
+            <stop offset="0" style="stop-color:var(--orrery-core-hi)"/>
+            <stop offset="1" style="stop-color:var(--orrery-core-lo)"/>
+          </radialGradient>
+        </defs>
+        <g class="orrery__tilt" transform="rotate(-12) scale(1 0.46)">
+          {%- set jari = [136, 200, 268] %}
+          {%- for f in kartu[:3] %}
+          {%- set rona = PRODUK.get(f.slug, {}).get("rona", "umum") %}
+          <circle class="orrery__ring" data-ring="{{ f.slug }}" data-rona="{{ rona }}" r="{{ jari[loop.index0] }}"/>
+          {%- endfor %}
+          {%- for f in kartu[:3] %}
+          {%- set rona = PRODUK.get(f.slug, {}).get("rona", "umum") %}
+          <g class="orrery__spin ambient" style="--period: {{ [34, 48, 62][loop.index0] }}s; --delay: -{{ [9, 31, 18][loop.index0] }}s">
+            <g transform="translate({{ jari[loop.index0] }} 0)">
+              <g class="orrery__spin orrery__spin--counter ambient" style="--period: {{ [34, 48, 62][loop.index0] }}s; --delay: -{{ [9, 31, 18][loop.index0] }}s">
+                <g transform="scale(1 2.174) rotate(12)">
+                  <circle class="orrery__halo" data-rona="{{ rona }}" data-body="{{ f.slug }}" r="22"/>
+                  <circle class="orrery__body" data-rona="{{ rona }}" data-body="{{ f.slug }}" r="{{ [9, 11, 8][loop.index0] }}"/>
+                </g>
+              </g>
+            </g>
+          </g>
+          {%- endfor %}
+        </g>
+        <circle class="orrery__glow" r="84"/>
+        <circle class="orrery__core" r="46" fill="url(#orrery-inti)"/>
+      </svg>
+      <figcaption class="orrery__caption"><span>Pusat</span> rencana pribadimu — tiap lintasan satu alat.</figcaption>
+    </figure>
+
+    {%- if kartu %}
+    <ol class="lintasan-list" role="list">
+      {%- for f in kartu %}
+      {%- set p = PRODUK.get(f.slug) %}
+      <li class="lintasan reveal" data-rona="{{ p.rona if p else 'umum' }}" data-orbit-item="{{ f.slug }}">
+        <span class="lintasan__index" aria-hidden="true">{{ "%02d"|format(loop.index) }}</span>
+        <div class="lintasan__body">
+          {%- if p %}<p class="lintasan__product">{{ p.nama }}</p>{% endif %}
+          <h3 class="lintasan__title">{{ f.judul }}</h3>
+          <p class="lintasan__text">{{ f.ringkasan }}</p>
+          <div class="lintasan__meta cluster">
+            {{ status_modul(f.slug) }}
+            {%- if p %}<a class="tautan-sekunder" href="#{{ p.jangkar }}">Lihat contoh<span class="visually-hidden"> {{ f.judul }}</span></a>{% endif %}
+            {{ tautan_modul(f.slug) }}
+          </div>
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+    {%- endif %}
+  </div>
+</section>
+
+{# ===================================================================== 03 #}
+<section class="landing-section showcase showcase--nilai" id="nilai" aria-labelledby="judul-nilai" tabindex="-1">
+  <div class="container showcase__grid">
+    <div class="showcase__copy reveal">
+      <p class="eyebrow">Grade Simulator</p>
+      <h2 class="landing-title" id="judul-nilai">Tahu posisimu <em class="keyword">sebelum</em> nilai akhir keluar.</h2>
+      <p class="lead">Masukkan SKS dan nilai, lihat IP dihitung langkah demi langkah, lalu uji skenario: rata-rata berapa yang perlu dikejar untuk mencapai target.</p>
+      <ul class="poin" role="list">
+        <li>{{ icon("check") }}<span>Rumusnya terlihat, bukan kotak hitam.</span></li>
+        <li>{{ icon("check") }}<span>Skenario target tidak mengubah data aslimu.</span></li>
+        <li>{{ icon("check") }}<span>Target yang mustahil dikatakan terus terang.</span></li>
+      </ul>
+      <div class="showcase__links cluster">{{ status_modul("kalkulator-ip") }}{{ tautan_modul("kalkulator-ip") }}</div>
+    </div>
+
+    <figure class="instrumen reveal" aria-labelledby="instrumen-judul">
+      <div class="instrumen__head">
+        <p class="instrumen__label" id="instrumen-judul">Contoh simulasi IP</p>
+        <span class="instrumen__badge">Ilustrasi · skala contoh 0–4</span>
+      </div>
+      <div class="instrumen__body">
+        <table class="instrumen__table">
+          <caption class="visually-hidden">Dua mata kuliah contoh dengan SKS, nilai huruf, dan bobot</caption>
+          <thead><tr><th scope="col">Mata kuliah</th><th scope="col">SKS</th><th scope="col">Nilai</th><th scope="col">Bobot</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Mata kuliah A</th><td>3</td><td>A</td><td>4,00</td></tr>
+            <tr><th scope="row">Mata kuliah B</th><td>2</td><td>B</td><td>3,00</td></tr>
+          </tbody>
+        </table>
+        <div class="gauge" role="img" aria-label="IP contoh 3,60 dari skala 4,00; target 3,75 ditandai garis">
+          <svg class="gauge__art" viewBox="0 0 200 116" aria-hidden="true" focusable="false">
+            <path class="gauge__track" d="M 16 104 A 84 84 0 0 1 184 104" pathLength="100"/>
+            <path class="gauge__value" d="M 16 104 A 84 84 0 0 1 184 104" pathLength="100" style="--value: 90"/>
+            <path class="gauge__target" d="M 172.6 89.6 L 192.2 85.7"/>
+          </svg>
+          <p class="gauge__number" aria-hidden="true">3,60</p>
+          <p class="gauge__caption" aria-hidden="true">IP contoh · garis = target 3,75</p>
+        </div>
+      </div>
+      <p class="instrumen__formula"><span class="visually-hidden">Rumus: </span>(3 × 4,00 + 2 × 3,00) ÷ 5 SKS = <b>3,60</b></p>
+      <div class="instrumen__scenario">
+        <p class="instrumen__scenario-title">{{ icon("orbit") }}<span>Skenario</span></p>
+        <p>Target <b>3,75</b> setelah 3 SKS lagi → rata-rata yang dibutuhkan <b>4,00</b>, tepat di batas atas skala.</p>
+        <div class="meter" aria-hidden="true"><span class="meter__fill" style="--fill: 100%"></span></div>
+        <p class="meter__scale" aria-hidden="true"><span>0</span><span>rata-rata dibutuhkan</span><span>4,00</span></p>
+      </div>
+      <figcaption class="instrumen__note">Angka contoh. Skala dan bobot resmi mengikuti aturan programmu; Orbit tidak menebaknya.</figcaption>
+    </figure>
+  </div>
+</section>
+
+{# ===================================================================== 04 #}
+<section class="landing-section showcase showcase--roadmap" id="roadmap" aria-labelledby="judul-roadmap" tabindex="-1">
+  <div class="container showcase__grid showcase__grid--flip">
+    <div class="showcase__copy reveal">
+      <p class="eyebrow">Course Roadmap</p>
+      <h2 class="landing-title" id="judul-roadmap">Lihat jalur prasyarat <em class="keyword">sebelum</em> menyusun rencana.</h2>
+      <p class="lead">Pilih satu mata kuliah untuk menyorot apa yang dibutuhkannya dan apa yang dibukanya. Status setiap mata kuliah kamu tandai sendiri.</p>
+      <ul class="legenda-status" role="list" aria-label="Status mata kuliah">
+        <li data-status="passed">Lulus</li>
+        <li data-status="in_progress">Sedang diambil</li>
+        <li data-status="planned">Direncanakan</li>
+        <li data-status="not_started">Belum diambil</li>
+        <li data-status="unknown">Belum diketahui</li>
+      </ul>
+      <div class="showcase__links cluster">{{ status_modul("roadmap") }}{{ tautan_modul("roadmap") }}</div>
+    </div>
+
+    {%- set MK = [
+      {"id": "A", "smt": 1, "status": "passed", "label": "Lulus", "up": [], "down": ["B", "D"]},
+      {"id": "E", "smt": 1, "status": "passed", "label": "Lulus", "up": [], "down": []},
+      {"id": "B", "smt": 2, "status": "in_progress", "label": "Sedang diambil", "up": ["A"], "down": ["C"]},
+      {"id": "D", "smt": 2, "status": "planned", "label": "Direncanakan", "up": ["A"], "down": []},
+      {"id": "C", "smt": 3, "status": "not_started", "label": "Belum diambil", "up": ["B"], "down": ["F"]},
+      {"id": "F", "smt": 4, "status": "unknown", "label": "Belum diketahui", "up": ["C"], "down": []},
+    ] %}
+    <figure class="peta reveal" data-roadmap aria-labelledby="peta-judul">
+      <div class="peta__head">
+        <p class="instrumen__label" id="peta-judul">Contoh jalur prasyarat</p>
+        <span class="instrumen__badge">Data sintetis · bukan kurikulum resmi</span>
+      </div>
+      <div class="peta__scroll">
+      <div class="peta__board">
+        <svg class="peta__edges" aria-hidden="true" focusable="false" data-roadmap-edges></svg>
+        {%- for smt in [1, 2, 3, 4] %}
+        <div class="peta__col">
+          <p class="peta__smt">Semester {{ smt }}</p>
+          <ul class="peta__list" role="list">
+            {%- for mk in MK if mk.smt == smt %}
+            <li>
+              <button type="button" class="simpul" data-node="{{ mk.id }}" data-up="{{ mk.up|join(' ') }}" data-down="{{ mk.down|join(' ') }}" data-status="{{ mk.status }}" aria-pressed="{{ 'true' if mk.id == 'B' else 'false' }}">
+                <span class="simpul__kode" aria-hidden="true">{{ mk.id }}</span>
+                <span class="simpul__nama">Mata kuliah {{ mk.id }}</span>
+                <span class="simpul__status">{{ mk.label }}</span>
+              </button>
+            </li>
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endfor %}
+      </div>
+      </div>
+      <div class="peta__detail" data-roadmap-detail aria-live="polite">
+        <p><b>Mata kuliah B</b> · Sedang diambil</p>
+        <p>Butuh <b>A</b> (Lulus). Membuka <b>C</b>.</p>
+      </div>
+      <noscript><p class="peta__noscript">Relasi: A membuka B dan D; B membuka C; C membuka F; E tidak punya prasyarat.</p></noscript>
+    </figure>
+  </div>
+</section>
+
+{# ===================================================================== 05 #}
+<section class="landing-section planner" id="planner" aria-labelledby="judul-planner" tabindex="-1">
+  <div class="container">
+    <header class="planner__intro reveal">
+      <p class="eyebrow">Orbit Planner · Smart Deadline Tracker · Stress Radar</p>
+      <h2 class="landing-title" id="judul-planner">Tenggat, beban, dan minggu yang berat—<em class="keyword">terlihat lebih awal.</em></h2>
+      <p class="lead">Tugas diurutkan dari tenggat, estimasi waktu, dan bobotnya. Beban mingguan dibandingkan dengan kapasitas belajar yang kamu tentukan sendiri.</p>
+      <div class="showcase__links cluster">{{ status_modul("agenda") }}{{ tautan_modul("agenda") }}</div>
+    </header>
+
+    <div class="planner__board reveal">
+      <section class="planner__panel planner__tasks" aria-labelledby="tugas-judul">
+        <div class="planner__panel-head">
+          <h3 class="planner__panel-title" id="tugas-judul">Urutan tugas</h3>
+          <span class="instrumen__badge">Contoh</span>
+        </div>
+        <ol class="tugas-list" role="list">
+          <li class="tugas" data-level="tinggi">
+            <span class="tugas__rank" aria-hidden="true">1</span>
+            <div><p class="tugas__nama">Laporan praktikum 3</p><p class="tugas__meta">2 hari lagi · 4 jam · bobot 15%</p></div>
+            {{ tag("Tinggi", "warning") }}
+          </li>
+          <li class="tugas" data-level="sedang">
+            <span class="tugas__rank" aria-hidden="true">2</span>
+            <div><p class="tugas__nama">Kuis bab 5</p><p class="tugas__meta">4 hari lagi · 2 jam · bobot 5%</p></div>
+            {{ tag("Sedang", "accent") }}
+          </li>
+          <li class="tugas" data-level="sedang">
+            <span class="tugas__rank" aria-hidden="true">3</span>
+            <div><p class="tugas__nama">Esai kelompok</p><p class="tugas__meta">9 hari lagi · 8 jam · bobot 20%</p></div>
+            {{ tag("Sedang", "accent") }}
+          </li>
+          <li class="tugas" data-level="rendah">
+            <span class="tugas__rank" aria-hidden="true">4</span>
+            <div><p class="tugas__nama">Membaca bab 6</p><p class="tugas__meta">Tanpa tenggat · 1,5 jam</p></div>
+            {{ tag("Rendah", "neutral") }}
+          </li>
+          <li class="tugas tugas--selesai">
+            <span class="tugas__rank" aria-hidden="true">{{ icon("check") }}</span>
+            <div><p class="tugas__nama"><s>Latihan soal 4</s></p><p class="tugas__meta">Selesai · tidak dihitung lagi</p></div>
+            {{ tag("Selesai", "success") }}
+          </li>
+        </ol>
+        <p class="planner__note">Tugas tanpa tenggat tidak pernah dianggap mendesak.</p>
+      </section>
+
+      <section class="planner__panel planner__load" aria-labelledby="beban-judul">
+        <div class="planner__panel-head">
+          <h3 class="planner__panel-title" id="beban-judul">Beban 4 minggu</h3>
+          <span class="legend-cap"><span class="legend-cap__line" aria-hidden="true"></span>Kapasitas 21 jam/minggu</span>
+        </div>
+        {%- set MINGGU = [(1, 14), (2, 28), (3, 12), (4, 9)] %}
+        <ol class="beban" role="list" style="--cap: 21; --max: 30">
+          {%- for no, jam in MINGGU %}
+          <li class="beban__minggu{% if jam > 21 %} beban__minggu--lebih{% endif %}" style="--jam: {{ jam }}">
+            <span class="beban__nilai">{{ jam }} jam{% if jam > 21 %}<span class="visually-hidden">, melewati kapasitas 21 jam ({{ (jam * 100 / 21)|round|int }}%)</span>{% endif %}</span>
+            <span class="beban__bar" aria-hidden="true"><span class="beban__isi"></span>{% if jam > 21 %}<span class="beban__lebih"></span>{% endif %}</span>
+            <span class="beban__label">Minggu {{ no }}</span>
+          </li>
+          {%- endfor %}
+                  </ol>
+      </section>
+
+      <section class="planner__panel planner__radar" aria-labelledby="radar-judul">
+        <div class="radar" aria-hidden="true">
+          <svg viewBox="-60 -60 120 120" focusable="false">
+            <circle r="52" class="radar__ring"/><circle r="34" class="radar__ring"/><circle r="16" class="radar__ring"/>
+            <path class="radar__sweep ambient" d="M0 0 L0 -52 A52 52 0 0 1 36.8 -36.8 Z"/>
+            <circle class="radar__blip" cx="22" cy="-30" r="4"/>
+          </svg>
+        </div>
+        <div class="radar__text">
+          <h3 class="planner__panel-title" id="radar-judul">Stress Radar <span class="radar__kind">sinyal beban jadwal</span></h3>
+          <p><b>Minggu 2: 28 dari 21 jam (133%).</b> Kurang 7 jam. Pertimbangkan mencicil <i>Esai kelompok</i> mulai minggu 1.</p>
+          <p class="planner__note">Sinyal ini hanya membaca jadwal dan estimasi waktu, bukan penilaian kesehatan mental.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+{# ===================================================================== 06 — catalog contract #}
+<section id="fitur" class="katalog landing-katalog" tabindex="-1" aria-labelledby="judul-fitur"><div class="wadah">
+  <div class="judul-katalog">
+    <div class="judul-katalog__teks">
+      <p class="eyebrow">Katalog</p>
+      <h2 id="judul-fitur">Fitur akademik</h2>
+      <p class="judul-katalog__lead">Modul yang sedang dibangun tim. Simpan yang ingin kamu pantau—penanda hanya tersimpan di browser ini.</p>
+    </div>
+    {% if kartu %}<div class="filter dengan-js" role="group" aria-label="Tampilkan fitur"><button type="button" data-filter="semua" aria-pressed="true">Semua <b>{{ kartu|length }}</b></button><button type="button" data-filter="tersimpan" aria-pressed="false">Tersimpan <b id="jumlah">0</b></button></div>{% endif %}
+  </div>
   {% if kartu %}<div class="daftar">{% for fitur in kartu %}{% include "_kartu.html" %}{% endfor %}</div>
   <div class="kosong" id="kosong" hidden><h3>Belum ada fitur tersimpan</h3><p>Gunakan penanda pada kartu untuk menyimpan fitur di browser ini.</p><button type="button" class="teks-aksi" id="lihat-semua">Lihat semua fitur</button></div>
   <p class="sr" id="kabar" role="status"></p>
   {% else %}<p class="kosong">Belum ada fitur yang ditampilkan</p>{% endif %}
 </div></section>
+
+{# ===================================================================== 07 #}
+<section class="landing-section ruang" id="ruang" aria-labelledby="judul-ruang" tabindex="-1">
+  <div class="container ruang__grid">
+    <div class="ruang__copy reveal">
+      <p class="eyebrow">Ruang pribadi</p>
+      <h2 class="landing-title" id="judul-ruang">Ruang akademik yang <em class="keyword">milikmu sendiri.</em></h2>
+      <ul class="prinsip" role="list">
+        <li><span class="prinsip__ikon">{{ icon("orbit") }}</span><div><h3>Tanpa akun</h3><p>Mode pribadi bekerja di browser ini, tanpa pendaftaran dan tanpa email.</p></div></li>
+        <li><span class="prinsip__ikon">{{ icon("download") }}</span><div><h3>Data tetap di perangkatmu</h3><p>Disimpan di penyimpanan lokal browser. Menghapus data browser juga menghapusnya.</p></div></li>
+        <li><span class="prinsip__ikon">{{ icon("lock") }}</span><div><h3>Tidak meminta kata sandi kampus</h3><p>Orbit tidak pernah meminta kata sandi SSO UI-mu, di halaman mana pun.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="papan reveal">
+      <div class="papan__head">
+        <h3 class="papan__title">Yang sudah ada, dan yang belum</h3>
+        <p class="papan__sub">Diperbarui bersama kode, bukan janji pemasaran.</p>
+      </div>
+      <div class="table-wrap papan__table-wrap">
+        <table class="papan__table">
+          <caption class="visually-hidden">Status kemampuan Orbit Hub</caption>
+          <thead><tr><th scope="col">Kemampuan</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Katalog modul dan halaman pengantar</th><td>{{ tag("Tersedia", "success") }}</td></tr>
+            <tr><th scope="row">Tema malam, terang, dan ikuti sistem</th><td>{{ tag("Tersedia", "success") }}</td></tr>
+            <tr><th scope="row">Penanda fitur di browser ini</th><td>{{ tag("Tersedia", "success") }}</td></tr>
+            {%- for f in kartu %}
+            <tr><th scope="row">{{ f.judul }}</th><td>{{ tag("Tersedia", "success") if f.tersedia else tag("Pratinjau", "neutral") }}</td></tr>
+            {%- endfor %}
+            <tr><th scope="row">Ruang pribadi dan onboarding<span class="papan__catatan">Halaman dirancang; belum terhubung ke rute aplikasi.</span></th><td>{{ tag("Disiapkan", "info") }}</td></tr>
+            <tr><th scope="row">Cadangan ekspor dan impor JSON</th><td>{{ tag("Direncanakan", "neutral") }}</td></tr>
+            <tr><th scope="row">Masuk dengan SSO UI<span class="papan__catatan">Hanya lewat jalur resmi bila diizinkan.</span></th><td>{{ tag("Riset", "warning") }}</td></tr>
+            <tr><th scope="row">Impor dari SCELE<span class="papan__catatan">Akses langsung belum diuji; impor berkas manual sebagai cadangan.</span></th><td>{{ tag("Riset", "warning") }}</td></tr>
+            <tr><th scope="row">Data SLCM</th><td>{{ tag("Belum dikonfirmasi", "neutral") }}</td></tr>
+            <tr><th scope="row">Ulasan komunitas per angkatan<span class="papan__catatan">Agregat opt-in, minimal 5 pengulas.</span></th><td>{{ tag("Bersyarat", "info") }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ===================================================================== 08 #}
+<section class="landing-section faq" id="faq" aria-labelledby="judul-faq" tabindex="-1">
+  <div class="container faq__grid">
+    <header class="faq__intro reveal">
+      <p class="eyebrow">Transparansi</p>
+      <h2 class="landing-title" id="judul-faq">Pertanyaan yang <em class="keyword">wajar ditanyakan.</em></h2>
+      <p class="lead">Jawaban singkat tentang data, batasan, dan siapa yang membuat Orbit Hub.</p>
+    </header>
+    <div class="faq__list reveal">
+      <details class="faq__item" name="faq">
+        <summary>Apakah Orbit Hub layanan resmi Universitas Indonesia?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Bukan. Orbit Hub adalah proyek akhir mata kuliah Dasar-Dasar Pemrograman 1 yang dibuat mahasiswa. Orbit tidak terhubung dengan SIAK-NG, SLCM, atau SCELE.</p>
+      </details>
+      <details class="faq__item" name="faq">
+        <summary>Apakah aku perlu membuat akun?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Tidak. Mode pribadi berjalan tanpa akun. Belum ada pendaftaran, sinkronisasi awan, atau mode demo.</p>
+      </details>
+      <details class="faq__item" name="faq">
+        <summary>Di mana dataku disimpan?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Di penyimpanan lokal browser pada perangkat yang kamu pakai. Data tidak dikirim ke server. Menghapus data browser akan menghapusnya; fitur cadangan berkas sedang direncanakan.</p>
+      </details>
+      <details class="faq__item" name="faq">
+        <summary>Apakah hasil simulasi nilai itu resmi?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Tidak. Simulasi membantu merencanakan. Nilai dan IP resmi tetap yang tercatat di sistem akademik kampusmu.</p>
+      </details>
+      <details class="faq__item" name="faq">
+        <summary>Apakah Orbit akan meminta kata sandi SSO-ku?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Tidak pernah. Jika suatu saat ada masuk dengan SSO UI, itu hanya lewat pengalihan resmi yang diizinkan—bukan formulir kata sandi di Orbit.</p>
+      </details>
+      <details class="faq__item" name="faq">
+        <summary>Apakah Stress Radar mendiagnosis stres?{{ icon("chevron-down", class="faq__chevron") }}</summary>
+        <p>Tidak. Stress Radar hanya membandingkan estimasi waktu tugas dengan kapasitas yang kamu tentukan. Ia bukan alat kesehatan mental. Jika kamu merasa kewalahan, bicarakan dengan orang yang kamu percaya atau layanan konseling kampus.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+{# ===================================================================== 09 #}
+<section class="penutup" aria-labelledby="judul-penutup">
+  <div class="penutup__art" aria-hidden="true"><span class="penutup__planet"></span><span class="penutup__ring"></span></div>
+  <div class="container penutup__inner reveal">
+    <p class="eyebrow">Mulai dari sini</p>
+    <h2 class="penutup__title" id="judul-penutup">Semester berikutnya dimulai dari <em class="keyword">satu langkah.</em></h2>
+    <div class="cluster penutup__actions">
+      {{ link_button("Jelajahi fitur", url_for('beranda', _anchor='fitur'), variant="primary", icon_end="arrow-right", size="lg", pill=True) }}
+      {{ link_button("Baca FAQ", url_for('beranda', _anchor='faq'), variant="ghost", size="lg", pill=True) }}
+    </div>
+  </div>
+</section>
 {% endblock %}

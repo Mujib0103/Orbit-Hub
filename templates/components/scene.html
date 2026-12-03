@@ -1,0 +1,88 @@
+{#-
+  Orbit Hub — cinematic orbital scene (Stage 03).
+
+  Usage:
+    {% from "components/scene.html" import scene %}
+    {{ scene("horizon", id="langit-utama", seed=7) }}   landing hero: planet horizon at the bottom
+    {{ scene("sphere", id="langit-masuk", seed=11) }}   entry page: whole planet with orbits around it
+
+  The markup is a complete static picture on its own (CSS sky, CSS star dots,
+  SVG orbits, CSS/SVG planet). static/js/cosmos.js (mountScene) upgrades it
+  in place: deterministic canvas starfield, a procedurally shaded planet and
+  satellites moving along the SVG orbits. If JavaScript, canvas or motion is
+  unavailable the static picture stays. The whole scene is decorative:
+  aria-hidden, pointer-events none, never carries text content.
+
+  Orbit attributes read by cosmos.js (all on <ellipse data-orbit>):
+    data-period  seconds per revolution (18–45 s, ambient range)
+    data-phase   start position, 0–1 of a revolution
+    data-tone    accent | cyan
+    data-depth   behind (planet always covers it) | around (front half,
+                 sin θ > 0 in the ellipse's own frame, passes in front)
+-#}
+{%- macro _orbit(cx, cy, rx, ry, rot, period, phase, tone, depth="behind", dash=None, cls="") -%}
+<ellipse class="scene__orbit scene__orbit--{{ tone }}{% if cls %} {{ cls }}{% endif %}" data-orbit cx="{{ cx }}" cy="{{ cy }}" rx="{{ rx }}" ry="{{ ry }}" transform="rotate({{ rot }} {{ cx }} {{ cy }})" data-period="{{ period }}" data-phase="{{ phase }}" data-tone="{{ tone }}" data-depth="{{ depth }}"{% if dash %} stroke-dasharray="{{ dash }}"{% endif %}/>
+{%- endmacro -%}
+
+{%- macro scene(kind="horizon", id="langit", seed=7) -%}
+<div class="scene scene--{{ kind }}" id="{{ id }}" data-scene="{{ kind }}" data-seed="{{ seed }}" aria-hidden="true">
+  <div class="scene__sky"></div>
+  <div class="scene__stars"></div>
+  <div class="scene__starfield" data-starfield></div>
+{%- if kind == "horizon" %}
+  <svg class="scene__orbits scene__orbits--wide" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <defs>
+      <linearGradient id="{{ id }}-garis-a" gradientUnits="userSpaceOnUse" x1="540" y1="520" x2="1460" y2="250">
+        <stop offset="0" style="stop-color:var(--orbit-a);stop-opacity:0.05"/>
+        <stop offset="0.42" style="stop-color:var(--orbit-a);stop-opacity:0.55"/>
+        <stop offset="1" style="stop-color:var(--orbit-a);stop-opacity:0.32"/>
+      </linearGradient>
+    </defs>
+    {{ _orbit(1060, 400, 640, 214, -11, 45, 0.7, "cyan", dash="1.5 8", cls="scene__orbit--faint") }}
+    <g stroke="url(#{{ id }}-garis-a)">{{ _orbit(1000, 372, 452, 118, -16, 38, 0.58, "accent") }}</g>
+    <circle class="scene__moon scene__moon--accent" cx="603.6" cy="426.5" r="3.2"/>
+    <circle class="scene__moon scene__moon--cyan" cx="827" cy="238" r="2.4"/>
+  </svg>
+  <svg class="scene__orbits scene__orbits--tall" viewBox="0 0 390 844" preserveAspectRatio="xMidYMin slice" focusable="false">
+    {{ _orbit(286, 128, 290, 84, -9, 45, 0.7, "cyan", dash="1.5 7", cls="scene__orbit--faint") }}
+    {{ _orbit(258, 104, 200, 44, -12, 38, 0.58, "accent") }}
+    <circle class="scene__moon scene__moon--accent" cx="82.2" cy="119.7" r="2.6"/>
+    <circle class="scene__moon scene__moon--cyan" cx="185" cy="63.1" r="2"/>
+  </svg>
+  <div class="scene__planet-fallback" data-planet-geom></div>
+{%- else %}
+  <svg class="scene__orbits scene__orbits--sphere" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet" focusable="false">
+    <defs>
+      <radialGradient id="{{ id }}-bola" cx="0.36" cy="0.3" r="0.82">
+        <stop offset="0" style="stop-color:var(--planet-hi)"/>
+        <stop offset="0.45" style="stop-color:var(--planet-mid)"/>
+        <stop offset="1" style="stop-color:var(--planet-low)"/>
+      </radialGradient>
+      <radialGradient id="{{ id }}-halo" r="0.5">
+        <stop offset="0.66" style="stop-color:var(--planet-glow);stop-opacity:0.9"/>
+        <stop offset="1" style="stop-color:var(--planet-glow);stop-opacity:0"/>
+      </radialGradient>
+    </defs>
+    <g transform="rotate(-26)">{{ _orbit(0, 0, 430, 150, 0, 44, 0.62, "cyan", depth="around", dash="1.5 8", cls="scene__orbit--faint") }}</g>
+    <g transform="rotate(-18)">{{ _orbit(0, 0, 330, 96, 0, 30, 0.18, "accent", depth="around") }}</g>
+    <g transform="rotate(14)">{{ _orbit(0, 0, 262, 62, 0, 22, 0.3, "accent", depth="around", cls="scene__orbit--faint") }}</g>
+    <g class="scene__planet-svg">
+      <circle r="290" fill="url(#{{ id }}-halo)"/>
+      <circle data-planet-geom r="190" fill="url(#{{ id }}-bola)"/>
+    </g>
+  </svg>
+  {#- Front halves of the same orbits: clipped to the half nearer the viewer. -#}
+  <svg class="scene__orbits scene__orbits--front" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid meet" focusable="false">
+    <defs><clipPath id="{{ id }}-depan" clipPathUnits="userSpaceOnUse"><rect x="-600" y="0" width="1200" height="600"/></clipPath></defs>
+    <g transform="rotate(-26)"><ellipse class="scene__orbit scene__orbit--cyan scene__orbit--faint" rx="430" ry="150" stroke-dasharray="1.5 8" clip-path="url(#{{ id }}-depan)"/></g>
+    <g transform="rotate(-18)"><ellipse class="scene__orbit scene__orbit--accent" rx="330" ry="96" clip-path="url(#{{ id }}-depan)"/></g>
+    <g transform="rotate(14)"><ellipse class="scene__orbit scene__orbit--accent scene__orbit--faint" rx="262" ry="62" clip-path="url(#{{ id }}-depan)"/></g>
+    <circle class="scene__moon scene__moon--accent" cx="160.5" cy="39.2" r="5"/>
+    <circle class="scene__moon scene__moon--cyan" cx="-326.7" cy="45.1" r="4"/>
+  </svg>
+{%- endif %}
+  <canvas class="scene__planet" data-planet width="0" height="0"></canvas>
+  <canvas class="scene__fx" data-fx width="0" height="0"></canvas>
+  <div class="scene__veil"></div>
+</div>
+{%- endmacro %}

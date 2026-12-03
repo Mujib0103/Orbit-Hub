@@ -1,0 +1,286 @@
+/* ==========================================================================
+   Orbit Hub — design tokens
+   --------------------------------------------------------------------------
+   One file holds every value a component may use. Components never use raw
+   hex colors; they use the semantic names below so that both themes work.
+
+   Theme selection: <html data-tema="malam|terang"> (resolved theme, set by
+   static/js/theme-boot.js before first paint). "malam" (dark) is the default
+   when JavaScript is off or no preference is stored.
+
+   Contrast (WCAG 2.x, checked with a script during Stage 02):
+   - text, text-secondary, text-muted, accent and status colors >= 4.5:1 on
+     canvas, surface, raised and sunken in both themes;
+   - --color-border-control (essential control boundaries) >= 3:1 on every
+     background; --color-border / --color-border-subtle are DECORATIVE only.
+   ========================================================================== */
+
+:root {
+  /* ---------- Typography ---------------------------------------------- */
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Inter", "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, "SF Mono", monospace;
+
+  /* Interface scale (rem = 16px by default; respects user font size). */
+  --text-2xs: 0.6875rem;  /* 11px — mono metadata only */
+  --text-xs: 0.75rem;     /* 12px */
+  --text-sm: 0.875rem;    /* 14px — dense controls, captions */
+  --text-base: 1rem;      /* 16px — body */
+  --text-md: 1.125rem;    /* 18px — lead */
+  --text-lg: 1.25rem;     /* 20px */
+  --text-xl: 1.5rem;      /* 24px — section heading */
+  /* Editorial scale (serif). Fluid, never clipped on small screens. */
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.4vw, 2.25rem);
+  --text-3xl: clamp(2.125rem, 1.5rem + 2.4vw, 2.75rem);
+  --text-4xl: clamp(2.625rem, 1.6rem + 4vw, 4.25rem);
+  --text-display: clamp(3rem, 1.2rem + 6.5vw, 7rem);
+
+  --leading-tight: 1.04;
+  --leading-snug: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+  --tracking-display: -0.012em;
+  --tracking-tight: -0.02em;
+  --tracking-eyebrow: 0.14em;
+
+  /* ---------- Spacing (4 / 8 rhythm) ---------------------------------- */
+  --space-1: 0.25rem;  /* 4  */
+  --space-2: 0.5rem;   /* 8  */
+  --space-3: 0.75rem;  /* 12 */
+  --space-4: 1rem;     /* 16 */
+  --space-5: 1.5rem;   /* 24 */
+  --space-6: 2rem;     /* 32 */
+  --space-7: 3rem;     /* 48 */
+  --space-8: 4rem;     /* 64 */
+  --space-9: 6rem;     /* 96 */
+  --space-section: clamp(3rem, 2rem + 4vw, 6rem);
+
+  /* ---------- Layout -------------------------------------------------- */
+  --page-max: 90rem;          /* 1440 — public pages */
+  --content-max: 76rem;       /* 1216 — default container */
+  --prose-max: 40rem;         /* readable text measure */
+  --gutter: clamp(1rem, 0.4rem + 2.6vw, 2.5rem);
+  --sidebar-w: 15.5rem;       /* 248 — workspace sidebar (Stage 04) */
+  --sidebar-w-compact: 4.25rem;
+  --header-h: 4.25rem;        /* floating header incl. top offset */
+  --header-space: 5.25rem;    /* space reserved above page content */
+
+  /* ---------- Controls ------------------------------------------------ */
+  --control-h: 2.75rem;       /* 44px — primary touch target */
+  --control-h-sm: 2.25rem;    /* 36px — dense desktop only; grows on coarse pointers */
+  --control-pad-x: 1.125rem;
+  --hit-min: 2.75rem;         /* minimum hit area for primary interactive controls */
+
+  /* ---------- Shape --------------------------------------------------- */
+  --radius-xs: 0.375rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 999px;
+  --border-width: 1px;
+  --focus-width: 2px;
+  --focus-offset: 3px;
+
+  /* ---------- Layering ------------------------------------------------ */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-header: 50;
+  --z-popover: 60;
+  --z-overlay: 80;
+  --z-dialog: 90;
+  --z-toast: 100;
+  --z-skip: 110;
+
+  /* ---------- Motion -------------------------------------------------- */
+  --duration-instant: 90ms;   /* press / focus */
+  --duration-fast: 160ms;     /* hover */
+  --duration-base: 220ms;     /* theme, small state changes */
+  --duration-moderate: 300ms; /* dialog / drawer */
+  --duration-slow: 450ms;     /* charts */
+  --duration-reveal: 600ms;   /* section reveal */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* ======================================================================
+   Dark — "deep space": ink-blue void, lavender light, rare cyan glints.
+   ====================================================================== */
+:root,
+:root[data-tema="malam"] {
+  color-scheme: dark;
+
+  --color-canvas: #080912;
+  --color-surface: #0f111d;
+  --color-raised: #161827;
+  --color-sunken: #05060d;
+  --color-overlay: rgb(5 6 13 / 0.72);
+  --color-glass: rgb(15 17 29 / 0.72);   /* floating header / popovers */
+
+  --color-text: #f3f1ff;
+  --color-text-secondary: #bebdd4;
+  --color-text-muted: #9c9dba;
+  --color-text-inverse: #120f24;
+
+  --color-border-subtle: #1d1f31;   /* decorative dividers */
+  --color-border: #282a3f;          /* decorative surface edges */
+  --color-border-strong: #3a3c56;   /* decorative emphasis */
+  --color-border-control: #6b6c8c;  /* ESSENTIAL control boundary, 3.7:1 */
+  --color-border-control-hover: #8a8bad;
+
+  --color-accent: #c7b8ff;          /* lavender — text/icons on dark */
+  --color-accent-soft: rgb(167 145 255 / 0.14);
+  --color-accent-line: rgb(199 184 255 / 0.38);
+  --color-action: #b7a6ff;          /* primary button fill */
+  --color-action-hover: #c8baff;
+  --color-action-active: #a693f5;
+  --color-on-action: #120f24;
+  --color-cyan: #80dbf7;
+  --color-focus: #8fe0fa;           /* cyan ring reads on every surface */
+  --color-selection: rgb(167 145 255 / 0.35);
+
+  --color-success: #7ddbb6;
+  --color-warning: #f2c07e;
+  --color-danger: #f7a1b2;
+  --color-info: #80dbf7;
+  --tone-mix: 13%;                  /* status background tint strength */
+
+  /* Editorial gradient — hero keyword, CTA highlight. Text-safe both ends. */
+  --gradient-keyword: linear-gradient(100deg, #d9ceff 0%, #b5a3ff 46%, #86dcf6 100%);
+  --gradient-action: linear-gradient(180deg, #c9bcff 0%, #ac98fb 100%);
+  --gradient-orbit: linear-gradient(90deg, transparent, rgb(199 184 255 / 0.65), rgb(128 219 247 / 0.8), transparent);
+  /* Atmosphere for public/entry surfaces (not dense workspace). */
+  --atmosphere:
+    radial-gradient(60rem 36rem at 78% -8%, rgb(108 84 214 / 0.22), transparent 70%),
+    radial-gradient(40rem 30rem at 6% 0%, rgb(60 120 190 / 0.1), transparent 70%);
+  --planet-rim: #b8a6ff;
+  --planet-glow: rgb(140 112 255 / 0.45);
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.55), 0 1px 0 rgb(255 255 255 / 0.03) inset;
+  --shadow-lg: 0 24px 60px -18px rgb(0 0 0 / 0.7), 0 1px 0 rgb(255 255 255 / 0.04) inset;
+  --shadow-glow: 0 0 0 1px rgb(199 184 255 / 0.18), 0 10px 32px -10px rgb(140 112 255 / 0.55);
+  --highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.05);
+
+  /* Data visualisation — categorical (>= 3:1 vs surface), then sequential. */
+  --chart-1: #b9a8ff;
+  --chart-2: #6fd3f2;
+  --chart-3: #74d6ae;
+  --chart-4: #edb872;
+  --chart-5: #f29ab0;
+  --chart-6: #8c9bf2;
+  --chart-grid: #23253a;
+  --chart-axis: #9c9dba;
+  --chart-capacity: #f3f1ff;   /* capacity / target reference line */
+  --chart-seq-1: #2a2550;
+  --chart-seq-2: #43399a;
+  --chart-seq-3: #6c5bd6;
+  --chart-seq-4: #a593ff;
+  --chart-seq-5: #d9d0ff;
+
+  --theme-color: #080912;      /* mirrored into <meta name="theme-color"> */
+}
+
+/* ======================================================================
+   Light — "porcelain observatory": pearl canvas, lilac haze, ink type.
+   Designed separately; it is not an inversion of the dark theme.
+   ====================================================================== */
+:root[data-tema="terang"] {
+  color-scheme: light;
+
+  --color-canvas: #f6f4fa;
+  --color-surface: #ffffff;
+  --color-raised: #efecf6;
+  --color-sunken: #e9e6f2;
+  --color-overlay: rgb(36 30 70 / 0.32);
+  --color-glass: rgb(255 255 255 / 0.74);
+
+  --color-text: #1a1930;
+  --color-text-secondary: #4a4b64;
+  --color-text-muted: #5e6079;
+  --color-text-inverse: #ffffff;
+
+  --color-border-subtle: #ebe8f3;
+  --color-border: #dedbea;
+  --color-border-strong: #c9c5db;
+  --color-border-control: #787693;  /* ESSENTIAL control boundary, >=3.3:1 */
+  --color-border-control-hover: #5e5c7c;
+
+  --color-accent: #5640ae;
+  --color-accent-soft: rgb(86 64 174 / 0.09);
+  --color-accent-line: rgb(86 64 174 / 0.32);
+  --color-action: #4f3aa8;
+  --color-action-hover: #44309a;
+  --color-action-active: #3a2889;
+  --color-on-action: #ffffff;
+  --color-cyan: #156c86;
+  --color-focus: #4f3aa8;
+  --color-selection: rgb(86 64 174 / 0.18);
+
+  --color-success: #16704c;
+  --color-warning: #87490b;
+  --color-danger: #a3294a;
+  --color-info: #156c86;
+  --tone-mix: 9%;
+
+  --gradient-keyword: linear-gradient(100deg, #4b35a6 0%, #6a4cc4 48%, #156c86 100%);
+  --gradient-action: linear-gradient(180deg, #5a45b4 0%, #4b36a3 100%);
+  --gradient-orbit: linear-gradient(90deg, transparent, rgb(86 64 174 / 0.5), rgb(21 108 134 / 0.55), transparent);
+  --atmosphere:
+    radial-gradient(56rem 34rem at 82% -10%, rgb(184 168 246 / 0.38), transparent 70%),
+    radial-gradient(36rem 26rem at 0% 4%, rgb(170 220 236 / 0.3), transparent 70%);
+  --planet-rim: #6a52c8;
+  --planet-glow: rgb(140 120 230 / 0.28);
+
+  --shadow-sm: 0 1px 2px rgb(40 30 90 / 0.06);
+  --shadow-md: 0 10px 28px -14px rgb(52 38 120 / 0.22), 0 1px 2px rgb(40 30 90 / 0.05);
+  --shadow-lg: 0 28px 64px -26px rgb(52 38 120 / 0.32), 0 2px 6px rgb(40 30 90 / 0.05);
+  --shadow-glow: 0 0 0 1px rgb(86 64 174 / 0.16), 0 12px 30px -14px rgb(86 64 174 / 0.45);
+  --highlight-top: inset 0 1px 0 rgb(255 255 255 / 0.9);
+
+  --chart-1: #5a43b5;
+  --chart-2: #137391;
+  --chart-3: #1b7a53;
+  --chart-4: #94560f;
+  --chart-5: #a8324f;
+  --chart-6: #3c55b8;
+  --chart-grid: #e4e1ee;
+  --chart-axis: #5e6079;
+  --chart-capacity: #1a1930;
+  --chart-seq-1: #ece8fb;
+  --chart-seq-2: #c9bdf4;
+  --chart-seq-3: #9580e0;
+  --chart-seq-4: #6248c0;
+  --chart-seq-5: #35237f;
+
+  --theme-color: #f6f4fa;
+}
+
+/* Users who ask the OS for less motion get near-instant transitions everywhere
+   tokens are used; ambient loops must also check this in JavaScript. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-instant: 1ms;
+    --duration-fast: 1ms;
+    --duration-base: 1ms;
+    --duration-moderate: 1ms;
+    --duration-slow: 1ms;
+    --duration-reveal: 1ms;
+  }
+}
+
+/* Touch devices: dense controls grow to the full touch target. */
+@media (pointer: coarse) {
+  :root {
+    --control-h-sm: 2.75rem;
+  }
+}
+
+/* Windows High Contrast / forced colors: let the system palette win. */
+@media (forced-colors: active) {
+  :root {
+    --color-border-control: CanvasText;
+    --color-focus: Highlight;
+  }
+}

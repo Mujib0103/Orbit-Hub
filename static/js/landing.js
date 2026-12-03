@@ -1,0 +1,204 @@
+/**
+ * Orbit Hub — landing.js: behaviour for templates/beranda.html (Stage 03).
+ *
+ *   - mounts the hero scene (cosmos.js) and its pause control;
+ *   - reveals sections on scroll (content stays visible if this file fails:
+ *     the hiding CSS only applies after "reveal-ready" is set here);
+ *   - pauses decorative CSS loops (.ambient) offscreen or on user request;
+ *   - links the orbit list to the orrery rings;
+ *   - drives the synthetic prerequisite map in #roadmap.
+ *
+ * The catalog (#fitur) keeps its own script, static/galaksi.js.
+ * Nothing here reads or writes browser storage.
+ */
+import { mountScene } from "./cosmos.js";
+
+const root = document.documentElement;
+const body = document.body;
+
+/* ------------------------------------------------------------- hero scene */
+function initScene() {
+  const sceneEl = document.querySelector(".landing-hero [data-scene]");
+  const toggle = document.querySelector("[data-scene-toggle]");
+  if (!sceneEl) return;
+  let scene = null;
+  const label = toggle?.querySelector("[data-scene-toggle-label]");
+  const render = (state) => {
+    if (!toggle) return;
+    // The control only exists while there is motion to pause.
+    toggle.hidden = state === "static" || state === "reduced";
+    const paused = state === "paused";
+    toggle.toggleAttribute("data-paused", paused);
+    if (label) label.textContent = paused ? "Putar animasi" : "Jeda animasi";
+  };
+  try {
+    scene = mountScene(sceneEl, { onState: render, quiet: ".landing-hero__copy" });
+  } catch (error) {
+    console.warn("[orbit] adegan tetap statis:", error);
+    sceneEl.dataset.motion = "static";
+  }
+  if (!scene || !toggle) return;
+  render(scene.state);
+  toggle.addEventListener("click", () => {
+    const paused = scene.toggle();
+    if (paused) body.dataset.ambient = "paused";
+    else delete body.dataset.ambient;
+  });
+}
+
+/* ------------------------------------------------------- reveal on scroll */
+function initReveal() {
+  const items = document.querySelectorAll(".reveal");
+  if (!items.length) return;
+  if (!("IntersectionObserver" in window)) return;
+  root.classList.add("reveal-ready");
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      }
+    }
+  }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+  items.forEach((el) => io.observe(el));
+  // Jumping to an anchor or printing must never leave content hidden.
+  const showAll = () => items.forEach((el) => el.classList.add("is-visible"));
+  window.addEventListener("beforeprint", showAll);
+  window.addEventListener("hashchange", () => {
+    const target = document.getElementById(location.hash.slice(1));
+    target?.querySelectorAll(".reveal").forEach((el) => el.classList.add("is-visible"));
+  });
+}
+
+/* ------------------------------------------- decorative loops offscreen */
+function initAmbient() {
+  const hosts = new Set([...document.querySelectorAll(".ambient")].map((el) => el.closest("svg") || el));
+  if (!hosts.size || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      entry.target.querySelectorAll(".ambient").forEach((el) => el.classList.toggle("is-offscreen", !entry.isIntersecting));
+    }
+  });
+  hosts.forEach((host) => io.observe(host));
+}
+
+/* ------------------------------------------------------ orbit ↔ orrery */
+function initOrrery() {
+  const orrery = document.querySelector("[data-orrery]");
+  if (!orrery) return;
+  const setActive = (slug) => {
+    orrery.querySelectorAll("[data-ring], [data-body]").forEach((el) => {
+      const own = el.dataset.ring || el.dataset.body;
+      el.classList.toggle("is-active", own === slug);
+    });
+  };
+  document.querySelectorAll("[data-orbit-item]").forEach((item) => {
+    const slug = item.dataset.orbitItem;
+    item.addEventListener("pointerenter", () => setActive(slug));
+    item.addEventListener("pointerleave", () => setActive(null));
+    item.addEventListener("focusin", () => setActive(slug));
+    item.addEventListener("focusout", () => setActive(null));
+  });
+}
+
+/* ------------------------------------------------- synthetic roadmap */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function initRoadmap() {
+  const map = document.querySelector("[data-roadmap]");
+  if (!map) return;
+  const board = map.querySelector(".peta__board");
+  const svg = map.querySelector("[data-roadmap-edges]");
+  const detail = map.querySelector("[data-roadmap-detail]");
+  const nodes = new Map();
+  map.querySelectorAll("[data-node]").forEach((btn) => {
+    nodes.set(btn.dataset.node, {
+      el: btn,
+      up: btn.dataset.up.split(" ").filter(Boolean),
+      down: btn.dataset.down.split(" ").filter(Boolean),
+      status: btn.querySelector(".simpul__status").textContent.trim(),
+    });
+  });
+  const edges = [];
+  for (const [id, node] of nodes) for (const next of node.down) edges.push({ from: id, to: next, el: null });
+
+  const chain = (start, key) => {
+    const seen = new Set();
+    const walk = (id) => nodes.get(id)?.[key].forEach((n) => { if (!seen.has(n)) { seen.add(n); walk(n); } });
+    walk(start);
+    return seen;
+  };
+
+  function draw() {
+    const box = board.getBoundingClientRect();
+    svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+    for (const edge of edges) {
+      const a = nodes.get(edge.from).el.getBoundingClientRect();
+      const b = nodes.get(edge.to).el.getBoundingClientRect();
+      const x1 = a.right - box.left;
+      const y1 = a.top + a.height / 2 - box.top;
+      const x2 = b.left - box.left;
+      const y2 = b.top + b.height / 2 - box.top;
+      const bend = Math.max(12, (x2 - x1) * 0.5);
+      if (!edge.el) {
+        edge.el = document.createElementNS(SVG_NS, "path");
+        edge.el.setAttribute("class", "peta__edge");
+        svg.append(edge.el);
+      }
+      edge.el.setAttribute("d", `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
+    }
+  }
+
+  function select(id) {
+    const node = nodes.get(id);
+    if (!node) return;
+    const ups = chain(id, "up");
+    const downs = chain(id, "down");
+    for (const [other, n] of nodes) {
+      n.el.setAttribute("aria-pressed", String(other === id));
+      if (ups.has(other)) n.el.dataset.rel = "up";
+      else if (downs.has(other)) n.el.dataset.rel = "down";
+      else delete n.el.dataset.rel;
+    }
+    for (const edge of edges) {
+      if (!edge.el) continue;
+      // Edges inside the prerequisite chain (into the selection) or the chain it opens.
+      const upEdge = ups.has(edge.from) && (ups.has(edge.to) || edge.to === id);
+      const downEdge = (edge.from === id || downs.has(edge.from)) && downs.has(edge.to);
+      edge.el.classList.toggle("is-up", upEdge);
+      edge.el.classList.toggle("is-down", downEdge);
+    }
+    map.dataset.selected = id;
+    const list = (ids) => ids.map((x) => `<b>${x}</b> (${nodes.get(x).status})`).join(", ");
+    const needs = node.up.length ? `Butuh ${list(node.up)}.` : "Tidak punya prasyarat.";
+    const opens = node.down.length ? ` Membuka ${node.down.map((x) => `<b>${x}</b>`).join(", ")}.` : " Belum membuka mata kuliah lain di contoh ini.";
+    detail.innerHTML = `<p><b>Mata kuliah ${id}</b> · ${node.status}</p><p>${needs}${opens}</p>`;
+  }
+
+  map.addEventListener("click", (event) => {
+    const btn = event.target.closest("[data-node]");
+    if (btn) select(btn.dataset.node);
+  });
+  draw();
+  const pressed = map.querySelector('[data-node][aria-pressed="true"]');
+  select(pressed ? pressed.dataset.node : nodes.keys().next().value);
+  let frame = 0;
+  new ResizeObserver(() => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(draw);
+  }).observe(board);
+}
+
+function run(name, fn) {
+  try {
+    fn();
+  } catch (error) {
+    console.error(`[orbit] ${name} gagal`, error);
+  }
+}
+
+run("adegan", initScene);
+run("reveal", initReveal);
+run("ambient", initAmbient);
+run("orrery", initOrrery);
+run("roadmap", initRoadmap);

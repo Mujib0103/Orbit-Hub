@@ -1,36 +1,35 @@
+/*
+ * galaksi.js — katalog fitur di beranda (simpan kartu, filter Tersimpan) dan
+ * paralaks halus pada langit hero.
+ *
+ * Sejak Stage 02 tema diatur oleh static/js/theme-boot.js dan theme.js.
+ * Skrip ini dimuat dengan `defer` di setiap halaman, jadi setiap bagian
+ * memeriksa dulu apakah markup yang dibutuhkan ada; jika tidak, ia diam.
+ */
 (() => {
   "use strict";
-  const root = document.documentElement;
-  const KUNCI_TEMA = "orbit-hub.tema";
   const KUNCI_SIMPAN = "orbit-hub.tersimpan";
 
   function baca(kunci) {
     try { return localStorage.getItem(kunci); } catch { return null; }
   }
   function tulis(kunci, nilai) {
-    try { localStorage.setItem(kunci, nilai); } catch { /* Pilihan tetap bekerja di halaman ini. */ }
-  }
-  function terapkanTema(nilai) {
-    const tema = nilai === "terang" ? "terang" : "malam";
-    root.dataset.tema = tema;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", tema === "terang" ? "#f6f5fb" : "#0a0c19");
-    document.querySelectorAll("[data-mode]").forEach(tombol => {
-      tombol.setAttribute("aria-pressed", String(tombol.dataset.mode === tema));
-    });
+    try { localStorage.setItem(kunci, nilai); return true; } catch { return false; }
   }
   function bacaSimpanan() {
     try {
       const nilai = JSON.parse(baca(KUNCI_SIMPAN));
-      return new Set(Array.isArray(nilai) ? nilai.filter(x => typeof x === "string") : []);
+      return new Set(Array.isArray(nilai) ? nilai.filter((x) => typeof x === "string") : []);
     } catch { return new Set(); }
   }
 
-  root.classList.add("con-js");
-  terapkanTema(baca(KUNCI_TEMA)); // Sebelum CSS dilukis.
-  document.addEventListener("DOMContentLoaded", () => {
-    terapkanTema(root.dataset.tema);
+  function siapkanKatalog() {
     const kartu = [...document.querySelectorAll(".kartu[data-slug]")];
+    if (!kartu.length) return;
     const filter = [...document.querySelectorAll("[data-filter]")];
+    const angka = document.getElementById("jumlah");
+    const kosong = document.getElementById("kosong");
+    const kabar = document.getElementById("kabar");
     let simpanan = bacaSimpanan();
     let pilihan = "semua";
 
@@ -40,36 +39,41 @@
         const ada = simpanan.has(item.dataset.slug);
         if (ada) jumlah++;
         const tombol = item.querySelector(".tanda");
-        tombol.setAttribute("aria-pressed", String(ada));
-        tombol.title = (ada ? "Hapus dari simpanan: " : "Simpan: ") + item.dataset.judul;
+        if (tombol) {
+          const judul = item.dataset.judul || item.dataset.slug;
+          tombol.setAttribute("aria-pressed", String(ada));
+          // aria-label stays "Simpan …"; aria-pressed carries the state (toggle-button pattern).
+          tombol.title = (ada ? "Hapus dari simpanan: " : "Simpan: ") + judul;
+        }
         item.hidden = pilihan === "tersimpan" && !ada;
       }
-      filter.forEach(tombol => tombol.setAttribute("aria-pressed", String(tombol.dataset.filter === pilihan)));
-      const angka = document.getElementById("jumlah");
-      const kosong = document.getElementById("kosong");
+      filter.forEach((tombol) => tombol.setAttribute("aria-pressed", String(tombol.dataset.filter === pilihan)));
       if (angka) angka.textContent = jumlah;
       if (kosong) kosong.hidden = pilihan !== "tersimpan" || jumlah !== 0;
     }
 
-    document.querySelectorAll("[data-mode]").forEach(tombol => {
-      tombol.addEventListener("click", () => {
-        terapkanTema(tombol.dataset.mode);
-        tulis(KUNCI_TEMA, root.dataset.tema);
-      });
-    });
     for (const item of kartu) {
-      item.querySelector(".tanda").addEventListener("click", () => {
+      const tombol = item.querySelector(".tanda");
+      if (!tombol) continue;
+      tombol.addEventListener("click", () => {
         const slug = item.dataset.slug;
         const hapus = simpanan.has(slug);
         if (hapus) simpanan.delete(slug); else simpanan.add(slug);
-        tulis(KUNCI_SIMPAN, JSON.stringify([...simpanan]));
+        const tersimpan = tulis(KUNCI_SIMPAN, JSON.stringify([...simpanan]));
         tampilkanKartu();
-        document.getElementById("kabar").textContent = item.dataset.judul + (hapus ? " dihapus dari simpanan." : " disimpan.");
-        if (item.hidden) (kartu.find(k => !k.hidden)?.querySelector(".tanda") || document.getElementById("lihat-semua"))?.focus();
+        if (kabar) {
+          const judul = item.dataset.judul || slug;
+          kabar.textContent = judul + (hapus ? " dihapus dari simpanan." : " disimpan.") + (tersimpan ? "" : " Browser menolak menyimpan, pilihan hanya berlaku di halaman ini.");
+        }
+        // Jika kartu ini baru saja tersembunyi, pindahkan fokus ke tempat yang masuk akal.
+        if (item.hidden) {
+          const berikutnya = kartu.find((k) => !k.hidden)?.querySelector(".tanda") || document.getElementById("lihat-semua");
+          berikutnya?.focus();
+        }
       });
     }
-    filter.forEach(tombol => tombol.addEventListener("click", () => {
-      pilihan = tombol.dataset.filter;
+    filter.forEach((tombol) => tombol.addEventListener("click", () => {
+      pilihan = tombol.dataset.filter === "tersimpan" ? "tersimpan" : "semua";
       tampilkanKartu();
     }));
     document.getElementById("lihat-semua")?.addEventListener("click", () => {
@@ -77,30 +81,52 @@
       tampilkanKartu();
       filter[0]?.focus();
     });
-    tampilkanKartu();
+
     function sinkronkan() {
-      terapkanTema(baca(KUNCI_TEMA));
       simpanan = bacaSimpanan();
       tampilkanKartu();
     }
-    window.addEventListener("storage", e => {
-      if ([null, KUNCI_TEMA, KUNCI_SIMPAN].includes(e.key)) sinkronkan();
+    window.addEventListener("storage", (e) => {
+      if (e.key === null || e.key === KUNCI_SIMPAN) sinkronkan();
     });
-    window.addEventListener("pageshow", e => { if (e.persisted) sinkronkan(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) sinkronkan(); });
+    tampilkanKartu();
+  }
 
+  // Paralaks: hanya pointer halus, tanpa permintaan kurangi gerakan, satu frame per gerakan.
+  function siapkanParalaks() {
     const hero = document.querySelector(".hero");
+    if (!hero) return;
     const gerak = window.matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)");
-    if (hero) {
-      hero.addEventListener("pointermove", e => {
-        if (!gerak.matches) return;
-        const batas = hero.getBoundingClientRect();
-        hero.style.setProperty("--dx", (6 * ((e.clientX - batas.left) / batas.width - .5)).toFixed(2) + "px");
-        hero.style.setProperty("--dy", (4 * ((e.clientY - batas.top) / batas.height - .5)).toFixed(2) + "px");
+    let bingkai = 0;
+    let x = 0;
+    let y = 0;
+    hero.addEventListener("pointermove", (e) => {
+      if (!gerak.matches) return;
+      const batas = hero.getBoundingClientRect();
+      x = 8 * ((e.clientX - batas.left) / batas.width - 0.5);
+      y = 5 * ((e.clientY - batas.top) / batas.height - 0.5);
+      if (bingkai) return;
+      bingkai = requestAnimationFrame(() => {
+        bingkai = 0;
+        hero.style.setProperty("--dx", x.toFixed(2) + "px");
+        hero.style.setProperty("--dy", y.toFixed(2) + "px");
       });
-      hero.addEventListener("pointerleave", () => {
-        hero.style.removeProperty("--dx");
-        hero.style.removeProperty("--dy");
-      });
+    });
+    hero.addEventListener("pointerleave", () => {
+      cancelAnimationFrame(bingkai);
+      bingkai = 0;
+      hero.style.removeProperty("--dx");
+      hero.style.removeProperty("--dy");
+    });
+  }
+
+  function mulai() {
+    for (const langkah of [siapkanKatalog, siapkanParalaks]) {
+      try { langkah(); } catch (galat) { console.error("[galaksi]", galat); }
     }
-  });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mulai);
+  else mulai();
 })();

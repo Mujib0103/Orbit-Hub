@@ -1,0 +1,165 @@
+{#-
+  Orbit Hub — personal entry and onboarding (Stage 03, isolated).
+
+  NOT ROUTED YET. app.py is owned by the routing owner; the route contract is
+  documented in docs/FRONTEND_FOUNDATION.md ("Entry and onboarding"):
+
+      GET /mulai  →  render_template("personal/mulai.html")   (no context needed)
+
+  Until that route exists nothing links here. Behaviour lives in
+  static/js/onboarding.js, which reads and writes only through
+  static/js/storage.js (key orbit-hub.personal.v1). There is no account,
+  password, email or SSO field on this page by design.
+-#}
+{% extends "layouts/document.html" %}
+{% from "components/brand.html" import brand %}
+{% from "components/icons.html" import icon %}
+{% from "components/scene.html" import scene %}
+{% from "components/ui.html" import field, button, link_button, theme_switch %}
+
+{% block judul %}Mulai ruang pribadi · Orbit Hub{% endblock %}
+{% block meta %}
+  <meta name="description" content="Siapkan ruang akademik pribadimu di Orbit Hub. Tanpa akun; data tersimpan di browser ini.">
+{%- endblock %}
+{% block kelas_badan %}page-entry{% endblock %}
+{% block gaya %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/entry.css') }}">
+{%- endblock %}
+{% block skrip %}
+  <script type="module" src="{{ url_for('static', filename='js/onboarding.js') }}"></script>
+{%- endblock %}
+
+{% block badan %}
+<a class="skip-link" href="#utama">Langsung ke konten</a>
+<div class="entry">
+  <div class="entry__art">
+    {{ scene("sphere", id="langit-masuk", seed=11) }}
+    <div class="entry__tagline">
+      <p class="eyebrow">Your Personal Academic Operating System</p>
+      <p class="entry__tagline-title">Mulai dari <em class="keyword">lintasanmu.</em></p>
+      <p class="entry__tagline-text">Nilai, prasyarat, tenggat, dan rencana studi—terhubung dalam satu ruang pribadi.</p>
+    </div>
+    <button type="button" class="scene-toggle entry__toggle js-only" data-scene-toggle aria-controls="langit-masuk" hidden>
+      <span class="scene-toggle__icon scene-toggle__icon--pause">{{ icon("pause") }}</span>
+      <span class="scene-toggle__icon scene-toggle__icon--play">{{ icon("play") }}</span>
+      <span data-scene-toggle-label>Jeda animasi</span>
+    </button>
+  </div>
+
+  <div class="entry__side">
+    <header class="entry__top">
+      {{ brand(href=url_for('beranda'), id="masuk") }}
+      <div class="entry__top-actions">
+        {{ theme_switch() }}
+      </div>
+    </header>
+
+    <main id="utama" class="entry__main" tabindex="-1">
+      <div class="entry__panel" data-onboarding>
+        <p class="eyebrow">Ruang pribadi</p>
+        <h1 class="entry__title" id="judul-masuk">Siapkan ruang <em class="keyword">pribadimu.</em></h1>
+        <p class="entry__lead">Tiga langkah singkat, semuanya boleh dilewati. Tanpa akun dan tanpa kata sandi—jawabanmu tersimpan di browser ini saja.</p>
+
+        <div class="no-js-only entry__nojs">
+          <p><b>Halaman ini membutuhkan JavaScript.</b> Ruang pribadi menyimpan data di browser, jadi tanpa JavaScript tidak ada yang bisa disimpan.</p>
+        </div>
+
+        <div class="entry__alert" data-alert hidden></div>
+
+        {# ------------------------------------------------ wizard #}
+        <div class="js-only" data-view="wizard" hidden>
+          <ol class="langkah" role="list" aria-label="Langkah onboarding">
+            <li class="langkah__item" data-step-marker="1"><span class="langkah__no" aria-hidden="true">1</span><span>Profil</span></li>
+            <li class="langkah__item" data-step-marker="2"><span class="langkah__no" aria-hidden="true">2</span><span>Ritme belajar</span></li>
+            <li class="langkah__item" data-step-marker="3"><span class="langkah__no" aria-hidden="true">3</span><span>Tinjau</span></li>
+          </ol>
+
+          <form class="entry__form" data-form novalidate>
+            <fieldset class="step" data-step="1">
+              <legend class="visually-hidden">Langkah 1 dari 3: Profil</legend>
+              <h2 class="step__title" tabindex="-1">Tentang kamu</h2>
+              <p class="step__hint">Dipakai untuk menyapamu dan menyesuaikan contoh. Tidak ada yang dikirim ke server.</p>
+              {{ field("display_name", "Nama panggilan", placeholder="mis. Dita", attrs={"maxlength": "120", "autocomplete": "nickname"}) }}
+              {{ field("program", "Program studi", placeholder="mis. Ilmu Komputer", hint="Tulis bebas. Orbit tidak memakai daftar program resmi.", attrs={"maxlength": "120"}) }}
+              <div class="step__row">
+                {{ field("cohort", "Angkatan", placeholder="mis. 2025", hint="Tahun masuk, 4 digit.", attrs={"inputmode": "numeric", "maxlength": "4", "autocomplete": "off"}) }}
+                <div class="field">
+                  <label class="field__label" for="medan-term">Semester saat ini <span class="field__optional">(opsional)</span></label>
+                  <div class="select-wrap">
+                    <select class="select" id="medan-term" name="term">
+                      <option value="">Belum dipilih</option>
+                      {%- for n in range(1, 15) %}<option value="{{ n }}">Semester {{ n }}</option>{% endfor %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <p class="step__note">{{ icon("info") }}<span>Kurikulum belum ditanyakan: Orbit belum punya data kurikulum resmi, jadi tidak menebaknya.</span></p>
+            </fieldset>
+
+            <fieldset class="step" data-step="2" hidden>
+              <legend class="visually-hidden">Langkah 2 dari 3: Ritme belajar</legend>
+              <h2 class="step__title" tabindex="-1">Ritme belajar</h2>
+              <p class="step__hint">Berapa jam per hari yang realistis untuk belajar di luar kelas? Planner memakainya untuk membaca beban mingguan.</p>
+              <fieldset class="pilihan">
+                <legend class="visually-hidden">Kapasitas belajar</legend>
+                <label class="pilihan__opsi">
+                  <input type="radio" name="capacity_mode" value="nanti" checked>
+                  <span><b>Atur nanti</b><span>Modul memakai nilai bawaan yang tertulis jelas di layar.</span></span>
+                </label>
+                <label class="pilihan__opsi">
+                  <input type="radio" name="capacity_mode" value="atur">
+                  <span><b>Atur sekarang</b><span>Tentukan jam hari kerja dan akhir pekan.</span></span>
+                </label>
+              </fieldset>
+              <div class="kapasitas" data-capacity hidden>
+                <div class="step__row">
+                  {{ field("weekday_hours", "Senin–Jumat", type="number", value="3", unit="jam/hari", attrs={"min": "0", "max": "24", "step": "0.5", "inputmode": "decimal"}) }}
+                  {{ field("weekend_hours", "Sabtu–Minggu", type="number", value="3", unit="jam/hari", attrs={"min": "0", "max": "24", "step": "0.5", "inputmode": "decimal"}) }}
+                </div>
+                <p class="kapasitas__total" aria-live="polite" data-capacity-total>Total 21 jam per minggu.</p>
+              </div>
+            </fieldset>
+
+            <fieldset class="step" data-step="3" hidden>
+              <legend class="visually-hidden">Langkah 3 dari 3: Tinjau</legend>
+              <h2 class="step__title" tabindex="-1">Tinjau dan mulai</h2>
+              <p class="step__hint">Semua bisa diubah lagi nanti.</p>
+              <dl class="ringkasan" data-review></dl>
+            </fieldset>
+
+            <div class="entry__actions">
+              {{ button("Kembali", variant="ghost", icon_start="arrow-left", attrs={"data-action": "back"}) }}
+              <div class="entry__actions-end">
+                {{ button("Lewati dulu", variant="ghost", attrs={"data-action": "skip"}) }}
+                {{ button("Lanjut", variant="primary", type="submit", icon_end="arrow-right", pill=True, attrs={"data-action": "next"}) }}
+              </div>
+            </div>
+          </form>
+        </div>
+
+        {# ------------------------------------------------ done / skipped #}
+        <section class="js-only selesai" data-view="done" hidden aria-labelledby="judul-selesai">
+          <div class="selesai__mark" aria-hidden="true">{{ icon("check") }}</div>
+          <h2 class="step__title" id="judul-selesai" tabindex="-1" data-done-title>Ruang pribadimu siap.</h2>
+          <p class="step__hint" data-done-text>Jawabanmu tersimpan di browser ini.</p>
+          <dl class="ringkasan" data-done-review></dl>
+          <p class="selesai__next">Ruang kerja pribadi sedang dibangun. Untuk sekarang, jelajahi modul yang ada di beranda.</p>
+          <div class="cluster">
+            {{ link_button("Jelajahi fitur", url_for('beranda', _anchor='fitur'), variant="primary", icon_end="arrow-right", pill=True) }}
+            {{ button("Ubah jawaban", variant="secondary", pill=True, icon_start="edit", attrs={"data-action": "edit"}) }}
+          </div>
+        </section>
+
+        <p class="visually-hidden" role="status" data-announce></p>
+      </div>
+    </main>
+
+    <footer class="entry__foot">
+      <p>Orbit Hub bukan layanan resmi Universitas Indonesia dan tidak meminta kata sandi SSO-mu.</p>
+      <a href="{{ url_for('beranda') }}">{{ icon("arrow-left") }}<span>Kembali ke beranda</span></a>
+    </footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+{% endblock %}

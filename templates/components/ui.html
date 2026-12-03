@@ -1,0 +1,206 @@
+{#-
+  Orbit Hub — shared UI macros (Stage 02 foundation)
+
+  Import only what a template needs:
+    {% from "components/ui.html" import button, field, alert %}
+
+  Conventions
+  - Visible text is Indonesian; the macro API is English, matching the CSS.
+  - `attrs` takes extra HTML attributes as a dict and is escaped with |xmlattr,
+    e.g. attrs={"data-dialog-open": "hapus-tugas", "aria-describedby": "x"}.
+  - Never pass untrusted HTML; every text argument is auto-escaped by Jinja.
+  - Tones: neutral, accent, info, success, warning, danger.
+  The rendered gallery is templates/components/showcase.html.
+-#}
+{%- from "components/icons.html" import icon -%}
+
+{#- ======================================================================
+    Buttons
+    variant: primary | secondary | ghost | danger | danger-solid
+    size:    sm | md | lg       pill: rounded ends (public CTAs only)
+    ====================================================================== -#}
+{%- macro _button_class(variant, size, pill, block, class) -%}
+button button--{{ variant }}{% if size != "md" %} button--{{ size }}{% endif %}{% if pill %} button--pill{% endif %}{% if block %} button--block{% endif %}{% if class %} {{ class }}{% endif %}
+{%- endmacro -%}
+
+{%- macro button(label, variant="secondary", type="button", icon_start=None, icon_end=None, size="md", pill=False, block=False, disabled=False, busy=False, class="", attrs={}) -%}
+<button type="{{ type }}" class="{{ _button_class(variant, size, pill, block, class) }}"{% if disabled %} disabled{% endif %}{% if busy %} aria-busy="true"{% endif %}{{ attrs|xmlattr }}>
+  {%- if icon_start %}{{ icon(icon_start) }}{% endif -%}
+  <span>{{ label }}</span>
+  {%- if icon_end %}{{ icon(icon_end, class="icon--trail") }}{% endif -%}
+</button>
+{%- endmacro %}
+
+{#- A link that looks like a button. Use for navigation, never for actions. -#}
+{%- macro link_button(label, href, variant="secondary", icon_start=None, icon_end=None, size="md", pill=False, block=False, current=False, class="", attrs={}) -%}
+<a href="{{ href }}" class="{{ _button_class(variant, size, pill, block, class) }}"{% if current %} aria-current="page"{% endif %}{{ attrs|xmlattr }}>
+  {%- if icon_start %}{{ icon(icon_start) }}{% endif -%}
+  <span>{{ label }}</span>
+  {%- if icon_end %}{{ icon(icon_end, class="icon--trail") }}{% endif -%}
+</a>
+{%- endmacro %}
+
+{#- Icon-only button. `label` is REQUIRED and becomes the accessible name. -#}
+{%- macro icon_button(icon_name, label, bordered=False, pressed=None, class="", attrs={}) -%}
+<button type="button" class="icon-button{% if bordered %} icon-button--bordered{% endif %}{% if class %} {{ class }}{% endif %}" aria-label="{{ label }}" title="{{ label }}"{% if pressed is not none %} aria-pressed="{{ 'true' if pressed else 'false' }}"{% endif %}{{ attrs|xmlattr }}>{{ icon(icon_name) }}</button>
+{%- endmacro %}
+
+{#- ======================================================================
+    Form fields — label, control, hint and error are wired with for/id and
+    aria-describedby. Pass `error` to render the invalid state.
+    ====================================================================== -#}
+{%- macro _field_ids(fid, hint, error) -%}
+{{ [hint and fid ~ "-bantuan", error and fid ~ "-galat"]|select|join(" ") }}
+{%- endmacro -%}
+
+{%- macro _field_label(fid, label, required) -%}
+<label class="field__label" for="{{ fid }}">{{ label }}{% if not required %} <span class="field__optional">(opsional)</span>{% endif %}</label>
+{%- endmacro -%}
+
+{%- macro _field_messages(fid, hint, error) -%}
+{%- if hint %}<p class="field__hint" id="{{ fid }}-bantuan">{{ hint }}</p>{% endif -%}
+{%- if error %}<p class="field__error" id="{{ fid }}-galat">{{ icon("danger") }}<span>{{ error }}</span></p>{% endif -%}
+{%- endmacro -%}
+
+{%- macro field(name, label, type="text", value=None, hint=None, error=None, required=False, placeholder=None, unit=None, id=None, attrs={}) -%}
+{%- set fid = id or "medan-" ~ name -%}
+{%- set described = _field_ids(fid, hint, error) -%}
+<div class="field">
+  {{ _field_label(fid, label, required) }}
+  {%- if unit %}<div class="input-affix">{% endif %}
+  <input class="input" id="{{ fid }}" name="{{ name }}" type="{{ type }}"{% if value is not none %} value="{{ value }}"{% endif %}{% if placeholder %} placeholder="{{ placeholder }}"{% endif %}{% if required %} required{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}{{ attrs|xmlattr }}>
+  {%- if unit %}<span class="input-affix__unit" aria-hidden="true">{{ unit }}</span></div>{% endif %}
+  {{ _field_messages(fid, hint, error) }}
+</div>
+{%- endmacro %}
+
+{#- options: list of (value, label) pairs. -#}
+{%- macro select_field(name, label, options, selected=None, hint=None, error=None, required=False, placeholder=None, id=None, attrs={}) -%}
+{%- set fid = id or "medan-" ~ name -%}
+{%- set described = _field_ids(fid, hint, error) -%}
+<div class="field">
+  {{ _field_label(fid, label, required) }}
+  <div class="select-wrap">
+    <select class="select" id="{{ fid }}" name="{{ name }}"{% if required %} required{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}{{ attrs|xmlattr }}>
+      {%- if placeholder %}<option value=""{% if selected is none %} selected{% endif %}>{{ placeholder }}</option>{% endif -%}
+      {%- for value, text in options %}<option value="{{ value }}"{% if value == selected %} selected{% endif %}>{{ text }}</option>{% endfor -%}
+    </select>
+  </div>
+  {{ _field_messages(fid, hint, error) }}
+</div>
+{%- endmacro %}
+
+{%- macro textarea_field(name, label, value="", hint=None, error=None, required=False, rows=4, id=None, attrs={}) -%}
+{%- set fid = id or "medan-" ~ name -%}
+{%- set described = _field_ids(fid, hint, error) -%}
+<div class="field">
+  {{ _field_label(fid, label, required) }}
+  <textarea class="textarea" id="{{ fid }}" name="{{ name }}" rows="{{ rows }}"{% if required %} required{% endif %}{% if error %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}{{ attrs|xmlattr }}>{{ value }}</textarea>
+  {{ _field_messages(fid, hint, error) }}
+</div>
+{%- endmacro %}
+
+{%- macro checkbox(name, label, checked=False, value="ya", type="checkbox", id=None, attrs={}) -%}
+{%- set fid = id or "medan-" ~ name ~ ("-" ~ value if type == "radio" else "") -%}
+<label class="check" for="{{ fid }}"><input type="{{ type }}" id="{{ fid }}" name="{{ name }}" value="{{ value }}"{% if checked %} checked{% endif %}{{ attrs|xmlattr }}><span>{{ label }}</span></label>
+{%- endmacro %}
+
+{#- ======================================================================
+    Status
+    ====================================================================== -#}
+{%- macro tag(label, tone="neutral") -%}
+<span class="tag" data-tone="{{ tone }}">{{ label }}</span>
+{%- endmacro %}
+
+{#- role: "status" for confirmations, "alert" only for errors that need
+    immediate attention, None for static text already on the page. -#}
+{%- macro alert(title, body=None, tone="info", role=None) -%}
+<div class="alert" data-tone="{{ tone }}"{% if role %} role="{{ role }}"{% endif %}>
+  {{ icon(tone if tone in ["info", "success", "warning", "danger"] else "info") }}
+  <p class="alert__title">{{ title }}</p>
+  {%- if body %}<p class="alert__body">{{ body }}</p>{% endif -%}
+  {%- if caller %}<div class="alert__actions">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{#- A real value with its source; never use for decorative numbers. -#}
+{%- macro stat(label, value, detail=None) -%}
+<div class="stat"><span class="stat__label">{{ label }}</span><span class="stat__value">{{ value }}</span>{% if detail %}<span class="stat__detail">{{ detail }}</span>{% endif %}</div>
+{%- endmacro %}
+
+{#- ======================================================================
+    Empty state — tell the user what is missing and the one next step.
+    {% call empty_state("Belum ada tugas", "…") %}{{ button(...) }}{% endcall %}
+    ====================================================================== -#}
+{%- macro empty_state(title, body=None, heading_level=3) -%}
+<section class="empty-state">
+  <svg class="empty-state__art" viewBox="0 0 112 80" aria-hidden="true" focusable="false">
+    <ellipse cx="56" cy="44" rx="50" ry="16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 5" opacity="0.55" transform="rotate(-10 56 44)"/>
+    <circle cx="56" cy="40" r="15" fill="currentColor" opacity="0.14"/>
+    <circle cx="56" cy="40" r="15" fill="none" stroke="currentColor" stroke-width="1.4"/>
+    <path d="M7 52a50 16 -10 0 0 98 -17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" transform="rotate(-10 56 44)" opacity="0.9"/>
+    <circle cx="101" cy="30" r="3" style="fill: var(--color-cyan)"/>
+  </svg>
+  <div>
+    <h{{ heading_level }} class="empty-state__title">{{ title }}</h{{ heading_level }}>
+    {%- if body %}<p class="empty-state__body">{{ body }}</p>{% endif -%}
+    {%- if caller %}<div class="empty-state__actions cluster">{{ caller() }}</div>{% endif %}
+  </div>
+</section>
+{%- endmacro %}
+
+{#- ======================================================================
+    Page header for module and utility pages
+    {% call page_header("Grade Simulator", eyebrow="Modul akademik", lead="…") %}…actions…{% endcall %}
+    ====================================================================== -#}
+{%- macro page_header(title, eyebrow=None, lead=None, keyword=None) -%}
+<header class="page-header">
+  {%- if eyebrow %}<p class="eyebrow">{{ eyebrow }}</p>{% endif %}
+  <h1 class="heading-1">{{ title }}{% if keyword %} <em class="keyword">{{ keyword }}</em>{% endif %}</h1>
+  {%- if lead %}<p class="lead">{{ lead }}</p>{% endif -%}
+  {%- if caller %}<div class="page-header__actions cluster">{{ caller() }}</div>{% endif %}
+</header>
+{%- endmacro %}
+
+{#- ======================================================================
+    Navigation
+    ====================================================================== -#}
+{%- macro nav_link(href, label, current=False) -%}
+<li><a class="site-nav__link" href="{{ href }}"{% if current %} aria-current="page"{% endif %}>{{ label }}</a></li>
+{%- endmacro %}
+
+{#- items: list of (label, href) pairs; the last item is the current page. -#}
+{%- macro breadcrumbs(items) -%}
+<nav class="breadcrumbs" aria-label="Jejak halaman"><ol>
+  {%- for label, href in items %}<li>{% if loop.last %}<span aria-current="page">{{ label }}</span>{% else %}<a href="{{ href }}">{{ label }}</a>{% endif %}</li>{% endfor -%}
+</ol></nav>
+{%- endmacro %}
+
+{#- Theme preference: Terang / Malam / Ikuti sistem. Hidden without JS. -#}
+{%- macro theme_switch() -%}
+<div class="theme-switch js-only cluster cluster--tight cluster--between" role="group" aria-labelledby="label-tema">
+  <span class="theme-switch__label" id="label-tema">Tema</span>
+  <div class="segmented segmented--icons">
+    {%- for value, text, glyph in [("terang", "Terang", "sun"), ("malam", "Malam", "moon"), ("sistem", "Ikuti sistem", "system")] %}
+    <button type="button" class="segmented__option" data-theme-option="{{ value }}" aria-pressed="{{ 'true' if value == 'malam' else 'false' }}" title="{{ text }}">{{ icon(glyph) }}<span class="visually-hidden">{{ text }}</span></button>
+    {%- endfor %}
+  </div>
+</div>
+{%- endmacro %}
+
+{#- ======================================================================
+    Dialog / drawer (native <dialog>). Open with any element carrying
+    data-dialog-open="<id>"; close with data-dialog-close.
+    {% call dialog("hapus-tugas", "Hapus tugas?") %}…body…{% endcall %}
+    Put actions in the body's last element with class "dialog__footer".
+    ====================================================================== -#}
+{%- macro dialog(id, title, drawer=False, description=None) -%}
+<dialog class="dialog{% if drawer %} dialog--drawer{% endif %}" id="{{ id }}" aria-labelledby="{{ id }}-judul"{% if description %} aria-describedby="{{ id }}-deskripsi"{% endif %}>
+  <div class="dialog__header">
+    <h2 class="dialog__title" id="{{ id }}-judul">{{ title }}</h2>
+    <button type="button" class="icon-button" data-dialog-close aria-label="Tutup">{{ icon("close") }}</button>
+  </div>
+  {%- if description %}<p class="dialog__body" id="{{ id }}-deskripsi">{{ description }}</p>{% endif %}
+  {{ caller() if caller }}
+</dialog>
+{%- endmacro %}
