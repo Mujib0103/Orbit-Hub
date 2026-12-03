@@ -1,0 +1,45 @@
+{#-
+  Orbit Hub — HTML document skeleton shared by every layout.
+
+  Blocks (all optional):
+    judul             <title> text
+    meta              extra <meta> tags (description, robots, …)
+    gaya_tata_letak   stylesheets owned by the layout (e.g. galaksi.css)
+    gaya              page/module stylesheets
+    skrip_tata_letak  scripts owned by the layout
+    skrip             page/module scripts (use type="module")
+    kelas_badan       classes on <body>
+    badan             the whole <body> content (layouts fill this)
+
+  Load order matters: theme-boot.js runs before any stylesheet so the first
+  paint already uses the stored theme (no flash).
+-#}
+<!doctype html>
+<html lang="id" data-tema="malam">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#080912">
+  <title>{% block judul %}Orbit Hub · Alat bantu kuliahmu{% endblock %}</title>
+  {%- block meta %}
+  <meta name="description" content="Orbit Hub membantu mahasiswa menghitung nilai, menelusuri prasyarat mata kuliah, dan mengatur tenggat dalam satu ruang pribadi.">
+  {%- endblock %}
+  <script src="{{ url_for('static', filename='js/theme-boot.js') }}"></script>
+  <link rel="preload" href="{{ url_for('static', filename='assets/fonts/inter-latin-wght-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='assets/fonts/instrument-serif-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="{{ url_for('static', filename='gambar/marka-galaksi.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  {%- block gaya_tata_letak %}{% endblock %}
+  {%- block gaya %}{% endblock %}
+  <script type="module" src="{{ url_for('static', filename='js/orbit.js') }}"></script>
+  {%- block skrip_tata_letak %}{% endblock %}
+  {%- block skrip %}{% endblock %}
+</head>
+<body class="{% block kelas_badan %}{% endblock %}">
+{% block badan %}{% endblock %}
+</body>
+</html>
