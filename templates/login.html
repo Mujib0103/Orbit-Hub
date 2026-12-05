@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "components/orbit_akademik.html" import planet %}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import field, button, link_button %}
+{% set pengguna = session.get("akun") %}
+{% block judul %}{{ "Akun saya" if pengguna else "Masuk" }} · Orbit Hub{% endblock %}
+{% block gaya %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/akademik.css') }}">
+{% endblock %}
+{% block skrip %}<script type="module" src="{{ url_for('static', filename='js/akademik.js') }}"></script>{% endblock %}
+{% block kelas_badan %}page-akademik{% endblock %}
+{% block isi %}
+<div class="container sign-shell">
+  <section class="sign-card" aria-labelledby="judul-login">
+    <div class="sign-art">
+      {{ planet("orbit-login", 37) }}
+      <div class="sign-art__mark" aria-hidden="true">{{ icon("orbit") }}</div>
+    </div>
+    <div class="sign-pane">
+      <p class="atlas-kicker"><i></i>Akun SCELE</p>
+      {% if pengguna %}
+      <h1 class="atlas-title" id="judul-login">Halo, <em>{{ pengguna.nama }}.</em></h1>
+      <p class="atlas-lead">Kamu sudah masuk ke Orbit Hub dengan akun SCELE.</p>
+      {% else %}
+      <h1 class="atlas-title" id="judul-login">Masuk ke <em>Orbit Hub.</em></h1>
+      <p class="atlas-lead">Gunakan username dan kata sandi akun lokal SCELE Fasilkom UI.</p>
+      {% endif %}
+      {% for message in get_flashed_messages() %}<p class="sign-note" role="status">{{ message }}</p>{% endfor %}
+      {% if pesan %}<div class="sign-error" role="alert">{{ icon("warning") }}<span>{{ pesan }}</span></div>{% endif %}
+      {% if pengguna %}
+      <div class="sign-actions">
+        {{ link_button("Buka nilai SCELE", url_for('akademik.dashboard'), variant="primary", icon_end="arrow-right", pill=True) }}
+        <form method="post" action="{{ url_for('akun.logout') }}">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}">
+          {{ button("Keluar dari akun", type="submit", variant="secondary", pill=True) }}
+        </form>
+      </div>
+      {% else %}
+      <form class="sign-form" method="post" action="{{ url_for('akun.login') }}" data-login-form>
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        {{ field("username", "Username SCELE", required=True, value=username, attrs={"autocomplete":"username", "maxlength":"128", "autocapitalize":"none", "spellcheck":"false"}) }}
+        <div class="sign-password">
+          {{ field("password", "Kata sandi", type="password", required=True, attrs={"autocomplete":"current-password", "maxlength":"1024"}) }}
+          <button type="button" class="sign-reveal" aria-controls="medan-password" aria-label="Tampilkan kata sandi" aria-pressed="false" data-reveal-password hidden>Lihat</button>
+        </div>
+        {{ button("Masuk dengan SCELE", type="submit", variant="primary", icon_end="arrow-right", pill=True, block=True) }}
+        <p class="sign-note">{{ icon("lock") }}<span>Kata sandi hanya digunakan saat masuk. Token disimpan sementara di memori server untuk membaca data akademikmu.</span></p>
+      </form>
+      <a class="atlas-back" href="{{ url_for('beranda', _anchor='fitur') }}">Lanjut tanpa masuk {{ icon("arrow-right") }}</a>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block kembali %}{% endblock %}

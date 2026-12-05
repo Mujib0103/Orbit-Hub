@@ -36,10 +36,6 @@
   white-space: nowrap;
 }
 
-.con-js .dengan-js {
-  display: inline-flex;
-}
-
 html:not(.con-js) .dengan-js {
   display: none !important;
 }
@@ -354,6 +350,19 @@ html:not(.con-js) .dengan-js {
   text-align: center;
 }
 
+@media (max-width: 40rem) {
+  .judul-katalog .filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    inline-size: 100%;
+  }
+
+  .filter button {
+    justify-content: center;
+    padding-inline: var(--space-2);
+  }
+}
+
 .daftar {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
@@ -402,7 +411,7 @@ html:not(.con-js) .dengan-js {
 
 .baris-ikon {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
   inline-size: 100%;
@@ -436,6 +445,7 @@ html:not(.con-js) .dengan-js {
   place-items: center;
   inline-size: var(--hit-min);
   block-size: var(--hit-min);
+  flex: none;
   padding: 0;
   border: var(--border-width) solid var(--color-border-control);
   border-radius: 50%;
@@ -445,6 +455,7 @@ html:not(.con-js) .dengan-js {
 }
 
 .tanda svg {
+  display: block;
   inline-size: 1.125rem;
   block-size: 1.125rem;
   fill: none;

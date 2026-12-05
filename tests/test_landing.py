@@ -124,7 +124,9 @@ class UjiLanding(unittest.TestCase):
         html = self.html()
         rows = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td></tr>', html, re.S)
         status = {re.sub(r"<span.*", "", name).strip(): cell for name, cell in rows}
-        for name in ("Masuk dengan SSO UI", "Impor dari SCELE", "Data SLCM", "Ulasan komunitas per angkatan",
+        self.assertIn("Tersedia", status["Impor dari SCELE"])
+        self.assertIn("Nilai per komponen", html)
+        for name in ("Masuk dengan SSO UI", "Data SLCM", "Ulasan komunitas per angkatan",
                      "Ruang pribadi dan onboarding", "Cadangan ekspor dan impor JSON"):
             self.assertIn(name, status)
             self.assertNotIn("Tersedia", status[name], name)

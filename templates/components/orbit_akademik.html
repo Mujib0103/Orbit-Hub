@@ -1,0 +1,12 @@
+{% from "components/scene.html" import scene %}
+{% from "components/icons.html" import icon %}
+
+{% macro planet(id, seed=13) -%}
+  {{ scene("sphere", id=id, seed=seed) }}
+  <div class="atlas-grid" aria-hidden="true"></div>
+  <button type="button" class="scene-toggle atlas-toggle js-only" data-scene-toggle aria-controls="{{ id }}" hidden>
+    <span class="scene-toggle__icon scene-toggle__icon--pause">{{ icon("pause") }}</span>
+    <span class="scene-toggle__icon scene-toggle__icon--play">{{ icon("play") }}</span>
+    <span class="visually-hidden" data-scene-toggle-label>Jeda animasi</span>
+  </button>
+{%- endmacro %}

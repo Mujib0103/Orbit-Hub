@@ -1,0 +1,37 @@
+{% extends "akademik_layout.html" %}
+{% block judul %}Nilai SCELE · Orbit Hub{% endblock %}
+{% block workspace %}
+<header class="work-head">
+  <div><h1>Nilai <em>SCELE.</em></h1><p>Lihat nilai tiap kuis, lab, ujian, dan proyek dalam mata kuliahmu.</p></div>
+  {% if session.get('akun') %}
+  <form method="post" action="{{ url_for('akademik.sync') }}" id="sync-form">{{ csrf() }}
+    <button class="action">{{ icon('download') }} Sinkronkan nilai</button>
+  </form>
+  {% else %}<a class="action" href="{{ url_for('akun.login') }}">{{ icon('lock') }} Masuk ke SCELE</a>{% endif %}
+</header>
+{% if not snapshot %}
+<section class="sheet empty"><span class="round-icon">{{ icon('download') }}</span><h2>Belum ada nilai di sini</h2>
+  <p>{{ 'Klik Sinkronkan nilai untuk membaca buku nilai kelasmu.' if session.get('akun') else 'Masuk dengan akun lokal SCELE Fasilkom UI untuk mengambil nilai. Kamu juga bisa mengisi nilai sendiri di kalkulator.' }}</p>
+  <a class="small-link" href="{{ url_for('akademik.index') }}">Buka kalkulator IP {{ icon('arrow-right') }}</a>
+</section>
+{% else %}
+<p class="message" role="status">Terakhir disinkronkan {{ snapshot.when }} · {{ snapshot.courses|length }} mata kuliah</p>
+{% if snapshot.warnings %}<details class="sheet warning"><summary>Nilai {{ snapshot.warnings|length }} kelas belum diperbarui</summary>
+  <div class="inside"><p>Jika tersedia, nilai terakhir yang tersimpan masih ditampilkan.</p><ul>{% for name in snapshot.warnings %}<li>{{ name }}</li>{% endfor %}</ul></div>
+</details>{% endif %}
+<div class="stack">
+{% for id,c in snapshot.courses.items() %}
+<details class="sheet course-detail" {% if loop.first %}open{% endif %}><summary>{{ c.name }}</summary><div class="inside stack">
+  {% if connected.get(id) %}<a class="small-link" href="{{ url_for('akademik.editor',key=connected[id]) }}">Buka di kalkulator {{ icon('arrow-right') }}</a>
+  {% else %}<form method="post" action="{{ url_for('akademik.add') }}">{{ csrf() }}<input type="hidden" name="source" value="{{ id }}"><button class="secondary">Gunakan di kalkulator {{ icon('arrow-right') }}</button></form>{% endif %}
+  {% for jenis, rows in c.grades|groupby('category') %}
+    <section class="data-section"><h3>{{ jenis }}</h3><div class="scroll-table"><table><thead><tr><th>Kegiatan</th><th>Nilai SCELE</th><th>Skala 100</th></tr></thead><tbody>
+    {% for row in rows %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.shown if row.shown and row.shown not in ('-', '–', '—') else ('Belum dinilai' if row.score is none else row.score|angka) }}</td><td>{{ row.score|angka }}</td></tr>{% endfor %}
+    </tbody></table></div></section>
+  {% else %}<p class="muted">Buku nilai belum menampilkan komponen untuk kelas ini. Kamu bisa menambahkannya di kalkulator.</p>{% endfor %}
+</div></details>
+{% else %}<p class="muted">Belum ada mata kuliah yang terdaftar di akun ini.</p>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block skrip %}<script type="module">document.querySelector('#sync-form')?.addEventListener('submit',event=>{const button=event.currentTarget.querySelector('button');button.disabled=true;button.textContent='Mengambil nilai…';});</script>{% endblock %}

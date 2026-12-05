@@ -43,6 +43,7 @@ function initScene() {
     const paused = scene.toggle();
     if (paused) body.dataset.ambient = "paused";
     else delete body.dataset.ambient;
+    document.dispatchEvent(new Event("orbit:ambientchange"));
   });
 }
 
@@ -86,19 +87,73 @@ function initAmbient() {
 function initOrrery() {
   const orrery = document.querySelector("[data-orrery]");
   if (!orrery) return;
-  const setActive = (slug) => {
-    orrery.querySelectorAll("[data-ring], [data-body]").forEach((el) => {
-      const own = el.dataset.ring || el.dataset.body;
-      el.classList.toggle("is-active", own === slug);
-    });
-  };
+  const rings = [...orrery.querySelectorAll("[data-ring]")];
+  if (!rings.length) return;
+  const accents = orrery.querySelectorAll("[data-ring], [data-body]");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let visible = !("IntersectionObserver" in window);
+  let active = 0;
+  let hovered = null;
+  let focused = null;
+  let timer;
+
+  function select(index) {
+    active = index;
+    const { ring, rona } = rings[index].dataset;
+    orrery.dataset.rona = rona;
+    for (const el of accents) {
+      el.classList.toggle("is-active", (el.dataset.ring || el.dataset.body) === ring);
+    }
+  }
+
+  function sync() {
+    window.clearInterval(timer);
+    const selected = focused ?? hovered;
+    if (selected !== null) {
+      select(selected);
+    } else if (visible && !document.hidden && !reducedMotion.matches &&
+               body.dataset.ambient !== "paused" && rings.length > 1) {
+      timer = window.setInterval(() => select((active + 1) % rings.length), 3000);
+    }
+  }
+
+  select(0);
   document.querySelectorAll("[data-orbit-item]").forEach((item) => {
-    const slug = item.dataset.orbitItem;
-    item.addEventListener("pointerenter", () => setActive(slug));
-    item.addEventListener("pointerleave", () => setActive(null));
-    item.addEventListener("focusin", () => setActive(slug));
-    item.addEventListener("focusout", () => setActive(null));
+    const index = rings.findIndex((el) => el.dataset.ring === item.dataset.orbitItem);
+    if (index < 0) return;
+    item.addEventListener("pointerenter", (event) => {
+      if (event.pointerType === "touch") return;
+      hovered = index;
+      sync();
+    });
+    item.addEventListener("pointerleave", () => {
+      hovered = null;
+      sync();
+    });
+    item.addEventListener("focusin", () => {
+      focused = index;
+      sync();
+    });
+    item.addEventListener("focusout", (event) => {
+      if (item.contains(event.relatedTarget)) return;
+      focused = null;
+      sync();
+    });
+    item.addEventListener("click", () => {
+      select(index);
+      sync();
+    });
   });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }).observe(orrery);
+  }
+  reducedMotion.addEventListener("change", sync);
+  document.addEventListener("visibilitychange", sync);
+  document.addEventListener("orbit:ambientchange", sync);
+  sync();
 }
 
 /* ------------------------------------------------- synthetic roadmap */

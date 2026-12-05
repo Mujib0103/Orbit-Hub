@@ -1,6 +1,8 @@
 from flask import Flask, abort, redirect, render_template, url_for
 from werkzeug.routing import BuildError
 
+from akademik import bp as akademik
+from akun_scele import pasang_login
 from konten import FITUR
 
 
@@ -16,6 +18,16 @@ def alamat_modul(fitur):
 
 def create_app():
     app = Flask(__name__)
+    pasang_login(app)
+    app.register_blueprint(akademik)
+
+    @app.template_filter("angka")
+    def angka(nilai):
+        if nilai is None:
+            return "—"
+        if isinstance(nilai, int):
+            return str(nilai)
+        return f"{nilai:.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
     @app.get("/")
     def beranda():
