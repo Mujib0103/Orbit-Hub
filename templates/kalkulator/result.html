@@ -1,0 +1,52 @@
+{% from "akademik_layout.html" import badge %}
+<div class="sheet-title"><h2>Hasil mata kuliah</h2>{{ badge(report.letter) }}</div>
+<div class="inside stack">
+{% if course.mode == 'components' and report.final is none %}
+<section class="interim-score" aria-label="Rata-rata sementara">
+  <span>Rata-rata sementara</span>
+  <div><strong>{{ report.interim|angka }}</strong> <small>/ 100</small> {{ badge(report.interim_letter) }}</div>
+  <p>{% if report.interim is none %}Isi satu nilai dan bobotnya untuk melihat rata-rata.{% else %}Dari {{ report.assessed_weight|angka }}% bobot yang sudah dinilai. Nilai kosong dilewati dan aturan terbaik tetap dipakai.{% endif %}</p>
+</section>
+{% endif %}
+<div class="course-score"><span>{{ 'Nilai akhir' if report.final is not none else ('Rentang jika total bobot 100%' if report.unallocated else 'Rentang nilai akhir') }}</span><strong>{% if report.final is not none %}{{ report.final|angka }}{% elif report.minimum is not none %}{{ report.minimum|angka }}–{{ report.maximum|angka }}{% else %}—{% endif %}</strong></div>
+{% if report.letter %}<p class="result-line">{% if report.points is not none %}{{ 'Lulus' if report.points >= 2 else ('Tidak mengikuti' if report.letter == 'T' else 'Tidak lulus') }} · Bobot {{ report.points|angka }} · Mutu {{ report.quality|angka }}{% else %}{{ 'Belum lengkap' if report.letter == 'I' else 'Belum selesai' }}{% endif %}</p>{% endif %}
+{% if course.mode == 'components' %}<p class="footnote">Total bobot {{ report.weight|angka }}%. {% if report.weight > 100 %}Bobot tambahan tetap dihitung. Nilai akhir maksimal 100.{% elif report.weight < 100 and report.weight > 0 %}Perkiraan hasil akhir memakai bobot yang kamu isi. Tambahkan penilaian lain jika ada di kontrak kuliah.{% endif %}</p>{% endif %}
+{% if report.issues %}<ul class="issue-list">{% for m in report.issues %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+{% if not course.sks %}<p class="muted">Isi SKS agar mata kuliah ini bisa dihitung dalam IP.</p>{% endif %}
+{% if course.mode == 'components' and report.groups %}<details><summary>Rincian perhitungan</summary><div class="scroll-table"><table><thead><tr><th>Jenis</th><th>Rerata terisi</th><th>Poin akhir</th></tr></thead><tbody>{% for g in report.groups %}<tr><th>{{ g.name }}<small>{{ g.count - g.pending }}/{{ g.count }} terisi · ambil {{ g.keep }}</small></th><td>{{ g.mean|angka }}</td><td>{{ g.contribution|angka }}</td></tr>{% endfor %}</tbody></table></div>
+{% for g in report.groups if g.selected %}<details><summary>{{ g.name }} · {{ g.selected|length }} terbaik saat ini</summary><ol class="kept">{% for row in g.selected %}<li>{{ row.name }} · {{ row.score|angka }}</li>{% endfor %}</ol></details>{% endfor %}</details>{% endif %}
+</div>
+{% if course.mode == 'components' %}
+{% set state = report.advice or 'empty' %}
+{% set moods = {'empty':'📝','plan':'🔎','secured':'🌟','impossible':'🧭','complete':('🎉' if report.points is not none and report.points >= 2 else '🧭')} %}
+<div class="advice" data-state="{{ state }}">
+  <h3>Target nilai C</h3>
+  {% if report.unallocated %}<p>Perkiraan ini mengasumsikan total 100%. Masih ada {{ report.unallocated.weight|angka }}% bobot yang belum dirinci. Sesuaikan dengan kontrak kuliahmu.</p>{% endif %}
+  {% if state == 'plan' %}<p>Supaya nilai akhir mencapai 55, usahakan setiap kegiatan yang tersisa mendapat nilai berikut.</p>
+  {% elif state == 'secured' %}<p>Nilai yang sudah terkumpul cukup untuk C. Batas bawahmu sekarang {{ report.minimum|angka }}.</p>
+  {% elif state == 'impossible' %}<p>Walau semua nilai tersisa 100, hasil akhirnya paling tinggi {{ report.maximum|angka }}. Perlu ada perbaikan pada nilai yang sudah masuk untuk mencapai 55.</p>
+  {% elif state == 'complete' %}<p>{{ 'Semua nilai sudah masuk. Target C tercapai.' if report.points >= 2 else 'Semua nilai sudah masuk. Nilai akhir masih di bawah 55.' }}</p>
+  {% else %}<p>Isi bobot dan jumlah kegiatan tiap jenis dulu. Sisakan kolom nilai yang belum diumumkan.</p>{% endif %}
+  {% for g in report.groups if g.target is not none and state == 'plan' %}
+  <div class="target-row"><button class="small-link" type="button" data-open-group="{{ g.id }}">{{ g.name }} ↗</button><small>{{ g.pending }} tersisa</small><b>{{ g.target }}<small>/100</small></b></div>
+  {% endfor %}
+  {% if report.unallocated and state == 'plan' %}<div class="target-row"><span>Rata-rata sisa bobot {{ report.unallocated.weight|angka }}%</span><b>{{ report.unallocated.target }}<small>/100</small></b></div>{% endif %}
+  {% set remaining = report.groups|selectattr('pending')|selectattr('weight')|sort(attribute='weight', reverse=true)|list %}
+  <details class="orbit-guide">
+    <summary><span class="orbit-face" aria-hidden="true">🧑‍🚀<i>{{ moods[state] }}</i></span>
+      <span><strong>Tanya Orbit</strong><small>{{ 'Apa yang perlu kuisi?' if state == 'empty' else 'Lihat saran untuk nilai ini' }}</small></span>
+      <span class="guide-chevron" aria-hidden="true">⌄</span></summary>
+    <div class="guide-bubble">
+      {% if state == 'plan' and remaining %}{% set g = remaining[0] %}
+      <p><strong>{{ g.name }}</strong> punya bobot {{ g.weight|angka }}%. Mulai dari sini: targetkan {{ g.target }} untuk masing-masing dari {{ g.pending }} kegiatan, sambil mengikuti target jenis lain di atas.</p>
+      <button type="button" class="small-link" data-open-group="{{ g.id }}">Lihat nilai {{ g.name }} →</button>
+      {% elif state == 'plan' and report.unallocated %}<p>Untuk sisa bobot {{ report.unallocated.weight|angka }}%, kejar rata-rata {{ report.unallocated.target }}. Tambahkan nama penilaiannya agar kamu bisa melihat target tiap jenis.</p><button type="button" class="small-link" data-open-components>Atur komponen →</button>
+      {% elif state == 'secured' %}<p>Kalau sisa penilaian bernilai 0, hasil akhirnya tetap {{ report.minimum|angka }}. Kalau semuanya 100, kamu bisa mencapai {{ report.maximum|angka }}.</p>
+      {% elif state == 'impossible' %}<p>Masih kurang {{ (55 - report.maximum)|angka }} poin dari hasil terbaik yang mungkin. Cek kembali bobot dan tanyakan ke dosen apakah ada kesempatan perbaikan.</p>
+      {% elif state == 'complete' %}<p>Nilai akhirmu {{ report.final|angka }} ({{ report.letter }}). Buka rincian perhitungan untuk melihat sumbangan tiap komponen.</p>
+      {% else %}<p>{{ report.issues|first if report.issues else 'Mulai dari satu jenis penilaian, misalnya Kuis.' }} Masukkan juga kegiatan yang dijadwalkan supaya targetnya bisa dihitung.</p>
+      <button type="button" class="small-link" data-open-components>Atur komponen →</button>
+      {% endif %}
+    </div>
+  </details>
+</div>{% endif %}

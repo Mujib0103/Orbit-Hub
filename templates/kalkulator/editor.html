@@ -1,0 +1,28 @@
+{% extends "akademik_layout.html" %}
+{% block judul %}{{ course.name }} · Kalkulator IP{% endblock %}
+{% block skrip %}<script type="module" src="{{ url_for('static',filename='js/nilai.js', v='simpan-2') }}"></script>{% endblock %}
+{% block workspace %}
+<a class="small-link back-work" href="{{ url_for('akademik.index') }}">{{ icon("arrow-left") }} Ringkasan semester</a>
+<header class="work-head"><div><p class="eyebrow">Mata kuliah</p><h1 id="course-title">{{ course.name }}</h1><p>{{ ('Nilai terhubung ke ' ~ source.name ~ '.') if source else 'Atur SKS, bobot, dan nilai sesuai kontrak kuliahmu.' }}</p></div><a class="small-link" href="#result">Lihat hasil {{ icon("arrow-down") }}</a></header>
+<div class="edit-grid"><div class="stack">
+<section class="sheet"><div class="sheet-title"><h2>Pengaturan mata kuliah</h2></div>
+<div class="inside stack" id="fields"><div class="settings-row"><label>Nama mata kuliah<input data-field="name" value="{{ course.name }}" maxlength="400"></label>
+<label>SKS<input type="number" min="1" max="100" step="1" data-field="sks" value="{{ course.sks or '' }}" placeholder="Mis. 4"></label></div>
+<fieldset class="mode-picker"><legend>Hitung dari</legend><div class="mode-options">{% for v,n in [('components','Komponen penilaian'),('letter','Nilai transkrip'),('published','Nilai akhir tersimpan')] %}{% if v != 'published' or course.get('saved_final') is not none %}<label><input type="radio" name="mode" data-field="mode" value="{{ v }}" {% if course.mode == v %}checked{% endif %}><span>{{ n }}</span></label>{% endif %}{% endfor %}</div></fieldset>
+<label id="letter-field" {% if course.mode != 'letter' %}hidden{% endif %}>Nilai huruf<select aria-label="Nilai huruf" data-field="letter"><option value="">Pilih nilai</option>{% for l in letters %}<option {% if course.letter == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+<p class="muted" id="published-note" {% if course.mode != 'published' %}hidden{% endif %}>Nilai akhir ini berasal dari semester yang sudah kamu konfirmasi sebelum beralih ke sinkronisasi per komponen.</p>
+</div></section>
+<section class="sheet" id="components" {% if course.mode != 'components' %}hidden{% endif %}><div class="sheet-title"><h2>Komponen penilaian</h2></div><div class="inside stack">
+<p class="muted">Tambahkan satu baris untuk tiap kegiatan dan biarkan nilai yang belum keluar kosong. Bobot boleh melebihi 100%. Kosongkan “Ambil terbaik” untuk menghitung semua nilai.</p>
+<label class="weight-confirm" {% if report.weight >= 100 %}hidden{% endif %}><input data-field="weights_complete" type="checkbox" {% if course.weights_complete %}checked{% endif %}> Seluruh bobot di kontrak sudah masuk, meski totalnya di bawah 100%.</label>
+<div id="group-list" class="stack"></div><button class="secondary" type="button" id="add-group">{{ icon("plus") }} Jenis penilaian</button></div></section>
+<div class="save-line">
+  <span id="saved" role="status" data-state="saved">Tersimpan</span>
+  <button type="button" id="save" class="action">{{ icon("save") }} Simpan nilai</button>
+</div>
+<noscript><p class="message">Aktifkan JavaScript untuk mengedit dan menyimpan nilai.</p></noscript>
+{% if not course.source and snapshot.get('courses') %}<details class="sheet"><summary>Hubungkan ke kelas SCELE</summary><form class="inside stack" method="post" action="{{ url_for('akademik.link',key=course.id) }}">{{ csrf() }}<label>Kelas<select name="source" required>{% for id,c in snapshot.courses.items() %}<option value="{{ id }}">{{ c.name }}</option>{% endfor %}</select></label><button class="secondary">Hubungkan dan ambil nilai</button></form></details>{% endif %}
+<details class="sheet"><summary>Keluarkan mata kuliah</summary><form class="inside stack" method="post" action="{{ url_for('akademik.remove',key=course.id) }}">{{ csrf() }}<p>Hapus {{ course.name }} dan input manualnya dari perhitungan semester ini.</p><button class="secondary danger">Hapus dari semester</button></form></details>
+</div><aside id="result" class="sheet result">{% include "kalkulator/result.html" %}</aside></div>
+<script type="application/json" id="editor-data">{{ {'course':course,'grades':source.get('grades',[]),'csrf':session.csrf,'url':url_for('akademik.save',key=course.id)}|tojson }}</script>
+{% endblock %}

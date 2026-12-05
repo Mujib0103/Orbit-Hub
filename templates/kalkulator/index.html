@@ -1,0 +1,47 @@
+{% extends "akademik_layout.html" %}
+{% block judul %}Kalkulator IP · Orbit Hub{% endblock %}
+{% block workspace %}
+<header class="work-head"><div><p class="eyebrow">Semester saya</p><h1>Kalkulator <em>IP.</em></h1><p>Susun komponen nilai tiap mata kuliah dan pantau IP semestermu.</p></div>
+<a class="small-link" href="#tambah">{{ icon("plus") }} Tambah mata kuliah</a></header>
+{% if can_copy %}<form class="message" method="post" action="{{ url_for('akademik.copy_guest') }}">{{ csrf() }}Ada mata kuliah yang pernah kamu isi sebagai tamu di browser ini. <button class="small-link">Salin ke akun saya</button></form>{% endif %}
+<section class="overview" aria-label="Ringkasan semester">
+  {% set displayed_ip = total.estimate if total.estimate is not none else total.ip %}
+  <div class="orb-stat"><span>{{ 'Perkiraan IP sementara' if total.estimate is not none else ('IP matkul selesai' if total.pending else 'IP semester') }}</span>
+    <b>{{ ('%.2f'|format(displayed_ip)).replace('.', ',') if displayed_ip is not none else '—' }}</b><small>/ 4,00</small></div>
+  <dl class="totals"><div><dt>SKS diambil</dt><dd>{{ total.registered }}</dd></div><div><dt>SKS lulus</dt><dd>{{ total.passed }}</dd></div><div><dt>Jumlah mutu</dt><dd>{{ total.quality|angka }}</dd></div></dl>
+</section>
+{% if total.estimate is not none %}<p class="footnote">Perkiraan memakai {{ total.estimate_credits }} SKS dari mata kuliah yang sudah punya nilai. SKS lulus dan jumlah mutu memakai hasil akhir.</p>{% endif %}
+<div class="work-split"><div class="stack">
+<section class="sheet"><div class="sheet-title"><h2>Mata kuliah</h2><span>{{ courses|length }} matkul</span></div>
+{% if courses %}<div class="scroll-table"><table><thead><tr><th>Mata kuliah</th><th>SKS</th><th>Rata-rata sementara</th><th>Huruf akhir</th><th>Bobot</th><th>Mutu</th><th></th></tr></thead><tbody>
+{% for c,r in rows %}<tr><th><a href="{{ url_for('akademik.editor',key=c.id) }}">{{ c.name }}</a><small>{{ 'Terhubung ke SCELE' if c.source else 'Input manual' }}</small></th><td>{{ c.sks or '—' }}</td><td>{% if not r.letter and r.interim is not none %}{{ r.interim|angka }} {{ badge(r.interim_letter) }}{% else %}—{% endif %}</td><td>{{ badge(r.letter) }}</td><td>{{ r.points|angka }}</td><td>{{ r.quality|angka }}</td><td><a class="small-link" aria-label="Edit {{ c.name }}" href="{{ url_for('akademik.editor',key=c.id) }}">Edit</a></td></tr>{% endfor %}
+</tbody></table></div>
+<p class="footnote">{% if total.credits %}IP matkul selesai = {{ total.quality|angka }} mutu ÷ {{ total.credits }} SKS = {{ total.ip|angka }}.{% endif %}{% if total.pending %} {{ total.pending }} mata kuliah masih menunggu SKS atau nilai akhir.{% endif %}</p>
+{% else %}<div class="empty"><span class="round-icon">{{ icon("orbit") }}</span><h3>Belum ada mata kuliah</h3><p>Tambahkan mata kuliah pertama atau coba tabel semester dari contoh.</p>
+<form method="post" action="{{ url_for('akademik.example') }}">{{ csrf() }}<button class="small-link">Coba contoh 18 SKS {{ icon("arrow-right") }}</button></form></div>{% endif %}
+</section>
+<details class="sheet"><summary>Skala nilai dan bobot IP</summary><div class="inside"><table><thead><tr><th>Rentang</th><th>Huruf</th><th>Bobot</th></tr></thead><tbody>
+{% for threshold,letter,weight in scale %}<tr><td>{{ threshold }} ≤ x {{ '≤ 100' if loop.first else '< ' ~ scale[loop.index0-1][0] }}</td><td>{{ badge(letter) }}</td><td>{{ weight|angka }}</td></tr>{% endfor %}
+</tbody></table><p class="muted">T berbobot 0. I (belum lengkap) dan BS (belum selesai) menunggu bobot untuk masuk IP.</p></div></details>
+</div>
+<section class="sheet tool-form" id="tambah"><div class="sheet-title"><h2>Tambah mata kuliah</h2></div><form method="post" action="{{ url_for('akademik.add') }}" class="inside stack">{{ csrf() }}
+{% if snapshot.get('courses') %}<label>Kelas SCELE<select name="source"><option value="">Input nama sendiri</option>{% for id,c in snapshot.courses.items() %}<option value="{{ id }}">{{ c.name }}</option>{% endfor %}</select></label>{% endif %}
+<label>Nama mata kuliah<input name="name" placeholder="Mis. Statistika" maxlength="400" {% if not snapshot.get('courses') %}required{% endif %}></label>
+<fieldset class="scheme-picker">
+  <legend>Cara menyusun penilaian</legend>
+  {% for value, name, note, symbol in [('manual', 'Susun manual', 'Pakai bobot dari kontrak kuliahmu.', 'edit'), ('rekomendasi', 'Pakai rekomendasi', 'Pilih contoh susunan, lalu sesuaikan bobotnya.', 'orbit')] %}
+  <label class="scheme-option"><input type="radio" name="setup" value="{{ value }}" {% if loop.first %}checked{% endif %}>
+    <span class="scheme-icon">{{ icon(symbol) }}</span><span><strong>{{ name }}</strong><small>{{ note }}</small></span>
+    <span class="scheme-check" aria-hidden="true">{{ icon('check') }}</span>
+  </label>{% endfor %}
+  <div class="scheme-examples"><p>Pilih yang paling mirip dengan cara dosenmu menilai.</p>
+    {% for key,(name, components) in schemes.items() %}
+    <label class="scheme-option"><input type="radio" name="preset" value="{{ key }}" {% if loop.first %}checked{% endif %}>
+      <span class="scheme-icon">{{ icon('calendar') }}</span><span><strong>{{ name }}</strong><small>{% for label, weight, count in components %}{{ label }} {{ weight }}%{{ ' · ' if not loop.last }}{% endfor %}</small></span>
+      <span class="scheme-check" aria-hidden="true">{{ icon('check') }}</span>
+    </label>{% endfor %}
+  </div>
+</fieldset>
+<button class="action">{{ icon("plus") }} Tambahkan</button><a href="{{ url_for('akademik.dashboard') }}" class="small-link">Ambil nilai dari SCELE {{ icon("arrow-right") }}</a></form></section>
+</div>
+{% endblock %}

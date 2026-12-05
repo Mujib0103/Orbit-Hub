@@ -2,16 +2,80 @@
 
 Website alat bantu kuliah untuk tiga mahasiswa DDP1. Katalog, ilustrasi, dan interaksi tersedia secara lokal.
 
-## Jalankan di laptop
+## Jalankan di terminal
 
-Dari folder yang memuat `app.py`, buat lingkungan virtual dengan `python -m venv .venv`. Di Windows Command Prompt, aktifkan dengan `.venv\Scripts\activate.bat`. Di macOS/Linux, gunakan `source .venv/bin/activate`.
+Gunakan Python 3.10 atau lebih baru. Ekstrak ZIP. Di Windows, buka folder yang berisi `app.py` dan `requirements.txt`, klik bilah alamat File Explorer, ketik `cmd`, lalu tekan Enter.
 
-```console
+Untuk pengaturan pertama di Command Prompt, jalankan perintah berikut.
+
+```bat
+py -m venv .venv
+.venv\Scripts\activate.bat
 python -m pip install -r requirements.txt
 python app.py
 ```
 
-Buka http://127.0.0.1:5000. Tekan Ctrl+C untuk menghentikan server.
+Jika sudah ada `(.venv)` di awal baris terminal dan dependensi sudah terpasang, cukup ketik `python app.py`. Pada sesi terminal baru, aktifkan kembali dengan `.venv\Scripts\activate.bat`. Di PowerShell, perintah aktivasinya adalah `.\.venv\Scripts\Activate.ps1`.
+
+Di macOS/Linux gunakan perintah berikut.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
+```
+
+Saat terminal menampilkan `Running on http://127.0.0.1:5000`, buka http://127.0.0.1:5000/kalkulator untuk kalkulator atau http://127.0.0.1:5000/scele untuk nilai SCELE. Biarkan terminal terbuka saat menggunakan website. Tekan Ctrl+C untuk menghentikan server.
+
+## Ambil nilai dari SCELE
+
+1. Masuk dengan akun lokal SCELE Fasilkom UI, buka **Nilai SCELE**, lalu pilih **Sinkronkan nilai**.
+2. Buka salah satu kelas. Nilai ditampilkan per jenis sesuai buku nilai dosen, misalnya kuis, lab, UTS, UAS, presentasi, atau proyek akhir. Angka 0 tetap dihitung. Nilai yang belum terbit ditandai kosong.
+3. Pilih **Gunakan di kalkulator**, isi SKS, lalu periksa bobot dan aturan nilai terbaik di kontrak kuliah. Kamu bisa mengisi nilai kosong secara manual. Saat nilai resmi terbit, sinkronkan kembali.
+4. Buka **Tanya Orbit** di panel target C untuk melihat saran berdasarkan nilai saat ini. Ketika ada target yang bisa dikejar, tombol di bawah saran membuka kelompok penilaian yang dituju.
+
+Setelah login, aplikasi memanggil daftar kelas untuk memperoleh ID dan nama matkul, kemudian meminta buku nilai mahasiswa untuk setiap kelas. Yang disimpan dari laporan adalah nama komponen, jenis, ID pencocokan, nilai yang ditampilkan, nilai skala 100, dan bobot bila tersedia. Tugas, berkas, forum, kalender, serta notifikasi tidak diminta. Jika buku nilai suatu kelas gagal dibaca, Orbit menandai kelas tersebut dan memakai nilai komponen terakhir yang tersedia. Agenda di beranda memakai jadwal contoh.
+
+Alur diuji memakai respons simulasi SCELE. Akses langsung memerlukan akun dan koneksi ke layanan Moodle mobile kampus. Adaptasi login dari `scele-cli` menggunakan lisensi di `docs/LICENSE-scele-cli.md`.
+
+## Pakai kalkulator tanpa akun
+
+Buka **Fitur → Kalkulator IP → Buka fitur**. Tambahkan nama mata kuliah, pilih skema awal, lalu masukkan SKS. Tambahkan jenis penilaian, persentase bobot, dan satu baris untuk tiap kegiatan, termasuk yang belum terbit. Untuk memasukkan banyak kegiatan sekaligus, isi jumlah di samping **+ Baris nilai**.
+
+- **Susun manual** untuk mengisi jenis, bobot, jumlah kegiatan, dan jumlah nilai terbaik sesuai kontrak kuliah.
+- **Pakai rekomendasi** menyediakan contoh **Berbasis ujian**, **Praktikum**, dan **Proyek & presentasi**. Semua nama, jumlah kegiatan, dan bobot bisa diedit. Keduanya mendapat saran target yang sama.
+- Bobot satu jenis maupun totalnya boleh melebihi 100%. Untuk kontrak dengan total di bawah 100%, tandai bahwa seluruh bobot sudah masuk jika ingin menghitung hasil akhir. Sebelum itu, rata-rata sementara sudah bisa dibaca. Selama total belum dirinci, rekomendasi menandai asumsi total 100% dan menunjukkan target untuk sisa bobot.
+- Untuk nilai transkrip, pilih **Nilai transkrip**. Nilai akhir yang pernah kamu konfirmasi di versi sebelumnya tetap bisa dilihat sebagai **Nilai akhir tersimpan**.
+- Perubahan disimpan otomatis. Tombol **Simpan nilai** menyimpan segera. Saat indikator menampilkan **Tersimpan**, hasil perhitungan berasal dari Python. Beberapa tab yang mengedit mata kuliah yang sama menerima pemeriksaan versi agar perubahan tidak saling menimpa.
+
+## Cara hitung dan rekomendasi
+
+Nilai dikonversi ke skala 100. Setiap jenis memakai rata-rata N nilai terbaik atau semua nilai. Kontribusinya adalah rata-rata × bobot / 100. Jumlahkan seluruh kontribusi, batasi pada 100, lalu konversikan ke huruf menggunakan batas sebelum pembulatan. Mata kuliah dengan bobot belum lengkap atau nilai belum terisi ditandai untuk dilengkapi.
+
+Rata-rata sementara = jumlah poin dari slot yang sudah dinilai ÷ bobot slot tersebut × 100. Misalnya, 1 dari 2 kuis berbobot total 20% mendapat 80 dan UTS berbobot 30% mendapat 60. Nilai sementara adalah (80 × 10 + 60 × 30) ÷ 40 = 65. Jika hanya 2 kuis terbaik yang dipakai, tiap slot terbaik membawa separuh bobot kuis. Nilai nol ikut dihitung dan kolom kosong dilewati. Bobot yang belum ditentukan belum masuk rata-rata. Perkiraan IP memakai huruf sementara untuk mata kuliah yang belum selesai dan huruf akhir untuk mata kuliah yang sudah lengkap, dibobot SKS.
+
+Mutu = SKS × bobot huruf. IP = jumlah mutu ÷ jumlah SKS yang memiliki bobot huruf. D dan E tetap masuk penyebut. T berbobot 0. I, BS, dan mata kuliah yang belum lengkap menunggu nilai akhir. Contoh enam mata kuliah pada tombol **Coba contoh 18 SKS** menghasilkan 52,4 mutu, 15 SKS lulus, dan IP 2,91.
+
+Asisten nilai menggunakan regresi lokal sederhana dengan satu parameter per jenis penilaian. Kategori dengan sedikit nilai mendekati rata-rata mata kuliah. Jika seluruh nilai kosong, titik awalnya 55. Pencarian target memakai bobot dan aturan terbaik yang sama dengan kalkulator. Hasilnya adalah satu rencana yang memenuhi batas 55 jika setiap kegiatan tersisa memperoleh setidaknya target yang ditampilkan. Asisten juga menghitung nilai minimum dan maksimum yang mungkin, termasuk ketika C sudah aman atau sudah tidak terjangkau. Model berjalan di Python tanpa kunci API.
+
+## Penyimpanan
+
+Data akun dan ruang tamu berada di `instance/akademik.sqlite3` pada komputer yang menjalankan Flask. Ruang tamu dikenali lewat cookie browser. Setelah login, gunakan **Salin ke akun saya** untuk menyalin mata kuliah tamu. Data akun tersedia kembali setelah login ulang. Untuk membawa rencana ke laptop lain, hentikan server, lalu salin folder proyek beserta `instance`. Ruang tamu tetap memerlukan cookie browser asal.
+
+Kata sandi hanya digunakan untuk permintaan login. Token Moodle disimpan dalam memori proses hingga keluar, server dimulai ulang, atau sesi delapan jam berakhir. Cookie sesi berisi identitas terverifikasi dan ID sesi acak. Konfigurasi ini ditujukan untuk satu proses Flask di laptop. `ORBIT_SECRET_KEY` dapat dipakai sebagai kunci sesi yang stabil. `ORBIT_HTTPS=1` mengaktifkan cookie khusus HTTPS.
+
+## Modul Python
+
+| Berkas | Tanggung jawab |
+| --- | --- |
+| `app.py` | Membuat aplikasi Flask dan memasang modul |
+| `akun_scele.py` | Verifikasi akun dan token sesi |
+| `data_scele.py` | Membaca data dari SCELE dan mengonversi skala nilai |
+| `akademik.py` | Halaman akademik, penyimpanan SQLite dan sinkronisasi |
+| `kalkulator.py` | Pemilihan nilai terbaik, IP semester dan perencana target C |
+
+Jalankan pengujian dari folder proyek dengan `python -m unittest discover -s tests -v`. Tes memakai respons simulasi dan basis data sementara.
 
 ## Tampilan dan interaksi
 
@@ -48,7 +112,7 @@ Contoh untuk memasang Roadmap:
 
 ## Kolaborasi
 
-Jika sudah punya repo tim, ekstrak **pembaruan tampilan** ke folder yang berisi `app.py` di cabang baru. Arsip pembaruan hanya berisi template dan aset tampilan. Tinjau `git diff` sebelum melakukan commit. ZIP proyek lengkap berisi kode sumber untuk menjalankan salinan terpisah.
+Untuk memakai ZIP proyek lengkap ini di repo tim, buat branch baru dari main. Salin isi folder Orbit-Hub hasil ekstrak ke folder repo yang berisi `app.py`. Di VS Code, periksa perubahan di Source Control, commit, lalu pilih Publish Branch.
 
 Setiap anggota bekerja pada modulnya sendiri. Buat cabang seperti `fitur/roadmap`, jalankan tes, lalu buka pull request ke `main` untuk ditinjau satu rekan. Alur GitHub Actions ikut menjalankan perintah yang sama.
 
