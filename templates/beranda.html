@@ -24,10 +24,10 @@
 {% block kelas_badan %}page-landing{% endblock %}
 {% block gaya %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v='orbit-nilai') }}">
 {%- endblock %}
 {% block skrip %}
-  <script type="module" src="{{ url_for('static', filename='js/landing.js') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/landing.js', v='orbit-nilai') }}"></script>
 {%- endblock %}
 
 {%- set PRODUK = {
@@ -59,12 +59,12 @@
   {{ scene("horizon", id="langit-utama", seed=7) }}
   <div class="container landing-hero__inner">
     <div class="landing-hero__copy">
-      <p class="eyebrow landing-hero__eyebrow">Your Personal Academic Operating System</p>
+      <p class="eyebrow landing-hero__eyebrow">Orbit Hub · DDP 1</p>
       <h1 id="judul-utama" class="landing-hero__title">
         <span class="landing-hero__line">Setiap semester</span>
         <span class="landing-hero__line">punya <em class="keyword">lintasan.</em></span>
       </h1>
-      <p class="landing-hero__lead">Orbit menghubungkan nilai, prasyarat, tenggat, dan rencana studimu dalam satu ruang pribadi—supaya kamu tahu posisimu hari ini dan langkah terbaik berikutnya.</p>
+      <p class="landing-hero__lead">Hitung IP dari nilai kuis, lab, dan ujianmu. Kamu juga bisa melihat contoh prasyarat mata kuliah dan jadwal penilaian.</p>
       <div class="landing-hero__actions cluster">
         {{ link_button("Jelajahi fitur", url_for('beranda', _anchor='fitur'), variant="primary", icon_end="arrow-right", size="lg", pill=True) }}
         {{ link_button("Lihat cara kerjanya", url_for('beranda', _anchor='orbit'), variant="secondary", size="lg", pill=True, class="landing-hero__ghost") }}
@@ -73,8 +73,8 @@
         {%- if kartu %}
         <span>{{ kartu|length }} modul di katalog · {% if jumlah_siap %}{{ jumlah_siap }} siap dipakai{% else %}semua masih pratinjau{% endif %}</span>
         {%- endif %}
-        <span>Tanpa akun</span>
-        <span>Independen, bukan SIAK-NG/SLCM</span>
+        <span>Kalkulator bisa dipakai tanpa akun</span>
+        <span>Proyek mahasiswa DDP 1</span>
       </p>
     </div>
   </div>
@@ -93,16 +93,16 @@
   <div class="container orbit-section__grid">
     <header class="orbit-section__intro reveal">
       <p class="eyebrow">Satu orbit</p>
-      <h2 class="landing-title" id="judul-orbit">Semua yang menentukan semestermu, <em class="keyword">dalam satu orbit.</em></h2>
-      <p class="lead">Nilai memengaruhi target, prasyarat menentukan urutan, dan tenggat menentukan minggu yang berat. Orbit menaruh ketiganya di sekitar satu pusat: rencanamu sendiri.</p>
+      <h2 class="landing-title" id="judul-orbit">Tiga alat untuk <em class="keyword">kuliahmu.</em></h2>
+      <p class="lead">Tiap planet mewakili satu fitur. Arahkan kursor ke nama fitur atau pilih tautannya untuk melihat contoh.</p>
     </header>
 
     <figure class="orrery reveal" data-orrery>
       <svg class="orrery__art" viewBox="-300 -180 600 360" aria-hidden="true" focusable="false">
         <defs>
           <radialGradient id="orrery-inti" cx="0.38" cy="0.32" r="0.75">
-            <stop offset="0" style="stop-color:var(--orrery-core-hi)"/>
-            <stop offset="1" style="stop-color:var(--orrery-core-lo)"/>
+            <stop offset="0" stop-color="#b9a8ff"/>
+            <stop offset="1" stop-color="#2c2378"/>
           </radialGradient>
         </defs>
         <g class="orrery__tilt" transform="rotate(-12) scale(1 0.46)">
@@ -128,7 +128,7 @@
         <circle class="orrery__glow" r="84"/>
         <circle class="orrery__core" r="46" fill="url(#orrery-inti)"/>
       </svg>
-      <figcaption class="orrery__caption"><span>Pusat</span> rencana pribadimu — tiap lintasan satu alat.</figcaption>
+      <figcaption class="orrery__caption"><span>Warna planet tengah</span> mengikuti fitur yang disorot.</figcaption>
     </figure>
 
     {%- if kartu %}
@@ -159,14 +159,14 @@
   <div class="container showcase__grid">
     <div class="showcase__copy reveal">
       <p class="eyebrow">Grade Simulator</p>
-      <h2 class="landing-title" id="judul-nilai">Tahu posisimu <em class="keyword">sebelum</em> nilai akhir keluar.</h2>
-      <p class="lead">Masukkan SKS dan nilai, lihat IP dihitung langkah demi langkah, lalu uji skenario: rata-rata berapa yang perlu dikejar untuk mencapai target.</p>
+      <h2 class="landing-title" id="judul-nilai">Berapa <em class="keyword">IP semesterku?</em></h2>
+      <p class="lead">Masukkan mata kuliah dan SKS. Gunakan nilai dari SCELE atau isi sendiri, lalu atur bobotnya sesuai kontrak kuliah.</p>
       <ul class="poin" role="list">
-        <li>{{ icon("check") }}<span>Rumusnya terlihat, bukan kotak hitam.</span></li>
-        <li>{{ icon("check") }}<span>Skenario target tidak mengubah data aslimu.</span></li>
-        <li>{{ icon("check") }}<span>Target yang mustahil dikatakan terus terang.</span></li>
+        <li>{{ icon("check") }}<span>Pilih berapa nilai kuis atau lab terbaik yang dihitung.</span></li>
+        <li>{{ icon("check") }}<span>Lihat rata-rata, nilai huruf, dan mutu tiap mata kuliah.</span></li>
+        <li>{{ icon("check") }}<span>Tanya Orbit berapa nilai yang masih kamu perlukan untuk mencapai C.</span></li>
       </ul>
-      <div class="showcase__links cluster">{{ status_modul("kalkulator-ip") }}{{ tautan_modul("kalkulator-ip") }}</div>
+      <div class="showcase__links cluster">{{ status_modul("kalkulator-ip") }}{{ tautan_modul("kalkulator-ip") }} <a class="tautan-sekunder" href="{{ url_for('akademik.dashboard') }}">Buka Nilai SCELE</a></div>
     </div>
 
     <figure class="instrumen reveal" aria-labelledby="instrumen-judul">
@@ -352,7 +352,7 @@
     <div class="judul-katalog__teks">
       <p class="eyebrow">Katalog</p>
       <h2 id="judul-fitur">Fitur akademik</h2>
-      <p class="judul-katalog__lead">Modul yang sedang dibangun tim. Simpan yang ingin kamu pantau—penanda hanya tersimpan di browser ini.</p>
+      <p class="judul-katalog__lead">Pilih kartu untuk membuka fiturnya. Klik penanda untuk menyimpannya di browser ini.</p>
     </div>
     {% if kartu %}<div class="filter dengan-js" role="group" aria-label="Tampilkan fitur"><button type="button" data-filter="semua" aria-pressed="true">Semua <b>{{ kartu|length }}</b></button><button type="button" data-filter="tersimpan" aria-pressed="false">Tersimpan <b id="jumlah">0</b></button></div>{% endif %}
   </div>
@@ -369,16 +369,16 @@
       <p class="eyebrow">Ruang pribadi</p>
       <h2 class="landing-title" id="judul-ruang">Ruang akademik yang <em class="keyword">milikmu sendiri.</em></h2>
       <ul class="prinsip" role="list">
-        <li><span class="prinsip__ikon">{{ icon("orbit") }}</span><div><h3>Tanpa akun</h3><p>Mode pribadi bekerja di browser ini, tanpa pendaftaran dan tanpa email.</p></div></li>
-        <li><span class="prinsip__ikon">{{ icon("download") }}</span><div><h3>Data tetap di perangkatmu</h3><p>Disimpan di penyimpanan lokal browser. Menghapus data browser juga menghapusnya.</p></div></li>
-        <li><span class="prinsip__ikon">{{ icon("lock") }}</span><div><h3>Tidak meminta kata sandi kampus</h3><p>Orbit tidak pernah meminta kata sandi SSO UI-mu, di halaman mana pun.</p></div></li>
+        <li><span class="prinsip__ikon">{{ icon("orbit") }}</span><div><h3>Tanpa akun</h3><p>Kamu bisa mengisi kalkulator secara manual tanpa mendaftar.</p></div></li>
+        <li><span class="prinsip__ikon">{{ icon("download") }}</span><div><h3>Data tetap di perangkatmu</h3><p>Nilai disimpan di basis data lokal di laptop yang menjalankan Orbit Hub. Tema dan kartu tersimpan ada di browser.</p></div></li>
+        <li><span class="prinsip__ikon">{{ icon("lock") }}</span><div><h3>Akun lokal SCELE</h3><p>Gunakan akun lokal SCELE jika ingin mengambil nilai. Kata sandi dipakai saat login dan tidak disimpan.</p></div></li>
       </ul>
     </div>
 
     <div class="papan reveal">
       <div class="papan__head">
         <h3 class="papan__title">Yang sudah ada, dan yang belum</h3>
-        <p class="papan__sub">Diperbarui bersama kode, bukan janji pemasaran.</p>
+        <p class="papan__sub">Status kalkulator, fitur tim, dan integrasi kampus.</p>
       </div>
       <div class="table-wrap papan__table-wrap">
         <table class="papan__table">
@@ -394,7 +394,7 @@
             <tr><th scope="row">Ruang pribadi dan onboarding<span class="papan__catatan">Halaman dirancang; belum terhubung ke rute aplikasi.</span></th><td>{{ tag("Disiapkan", "info") }}</td></tr>
             <tr><th scope="row">Cadangan ekspor dan impor JSON</th><td>{{ tag("Direncanakan", "neutral") }}</td></tr>
             <tr><th scope="row">Masuk dengan SSO UI<span class="papan__catatan">Hanya lewat jalur resmi bila diizinkan.</span></th><td>{{ tag("Riset", "warning") }}</td></tr>
-            <tr><th scope="row">Impor dari SCELE<span class="papan__catatan">Akses langsung belum diuji; impor berkas manual sebagai cadangan.</span></th><td>{{ tag("Riset", "warning") }}</td></tr>
+            <tr><th scope="row">Impor dari SCELE<span class="papan__catatan">Nilai per komponen dari kelas yang kamu ikuti.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
             <tr><th scope="row">Data SLCM</th><td>{{ tag("Belum dikonfirmasi", "neutral") }}</td></tr>
             <tr><th scope="row">Ulasan komunitas per angkatan<span class="papan__catatan">Agregat opt-in, minimal 5 pengulas.</span></th><td>{{ tag("Bersyarat", "info") }}</td></tr>
           </tbody>
@@ -409,21 +409,21 @@
   <div class="container faq__grid">
     <header class="faq__intro reveal">
       <p class="eyebrow">Transparansi</p>
-      <h2 class="landing-title" id="judul-faq">Pertanyaan yang <em class="keyword">wajar ditanyakan.</em></h2>
+      <h2 class="landing-title" id="judul-faq">Pertanyaan tentang <em class="keyword">Orbit Hub.</em></h2>
       <p class="lead">Jawaban singkat tentang data, batasan, dan siapa yang membuat Orbit Hub.</p>
     </header>
     <div class="faq__list reveal">
       <details class="faq__item" name="faq">
         <summary>Apakah Orbit Hub layanan resmi Universitas Indonesia?{{ icon("chevron-down", class="faq__chevron") }}</summary>
-        <p>Bukan. Orbit Hub adalah proyek akhir mata kuliah Dasar-Dasar Pemrograman 1 yang dibuat mahasiswa. Orbit tidak terhubung dengan SIAK-NG, SLCM, atau SCELE.</p>
+        <p>Bukan. Orbit Hub adalah proyek akhir mata kuliah Dasar-Dasar Pemrograman 1 yang dibuat mahasiswa. Kamu dapat mengambil nilai dari SCELE dengan akun kelasmu. Nilai dan IP resmi tetap tercatat di sistem kampus.</p>
       </details>
       <details class="faq__item" name="faq">
         <summary>Apakah aku perlu membuat akun?{{ icon("chevron-down", class="faq__chevron") }}</summary>
-        <p>Tidak. Mode pribadi berjalan tanpa akun. Belum ada pendaftaran, sinkronisasi awan, atau mode demo.</p>
+        <p>Kalkulator bisa dipakai langsung. Masuk dengan akun lokal SCELE jika kamu ingin mengambil nilai dari kelasmu.</p>
       </details>
       <details class="faq__item" name="faq">
         <summary>Di mana dataku disimpan?{{ icon("chevron-down", class="faq__chevron") }}</summary>
-        <p>Di penyimpanan lokal browser pada perangkat yang kamu pakai. Data tidak dikirim ke server. Menghapus data browser akan menghapusnya; fitur cadangan berkas sedang direncanakan.</p>
+        <p>Nilai dan pengaturan mata kuliah disimpan di SQLite pada laptop yang menjalankan aplikasi. Browser menyimpan pilihan tema, kartu tersimpan, dan kuki untuk membuka data tamumu.</p>
       </details>
       <details class="faq__item" name="faq">
         <summary>Apakah hasil simulasi nilai itu resmi?{{ icon("chevron-down", class="faq__chevron") }}</summary>
@@ -431,7 +431,7 @@
       </details>
       <details class="faq__item" name="faq">
         <summary>Apakah Orbit akan meminta kata sandi SSO-ku?{{ icon("chevron-down", class="faq__chevron") }}</summary>
-        <p>Tidak pernah. Jika suatu saat ada masuk dengan SSO UI, itu hanya lewat pengalihan resmi yang diizinkan—bukan formulir kata sandi di Orbit.</p>
+        <p>Formulir masuk menggunakan akun lokal SCELE. Login SSO UI belum tersedia.</p>
       </details>
       <details class="faq__item" name="faq">
         <summary>Apakah Stress Radar mendiagnosis stres?{{ icon("chevron-down", class="faq__chevron") }}</summary>

@@ -7,3 +7,5 @@ instance/
 Thumbs.db
 /dist/
 .venv-1/
+
+instance/

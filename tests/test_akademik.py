@@ -1,0 +1,304 @@
+import json
+from pathlib import Path
+import re
+import sqlite3
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from akun_scele import SceleTidakTersedia
+from app import create_app
+from data_scele import gradebook, load_sync
+from kalkulator import SCALE, calculate, group, make_course, merge_grades, semester, validate
+
+
+def component_course(*groups):
+    c = make_course("Metode", "")
+    c.update(groups=list(groups), sks=4)
+    return c
+
+
+class UjiPerhitungan(unittest.TestCase):
+    def test_seluruh_batas_huruf(self):
+        g = group("Nilai", 100)
+        c = component_course(g)
+        for i, (start, letter, weight) in enumerate(SCALE):
+            g["items"][0]["manual"] = start
+            r = calculate(c)
+            self.assertEqual((r["letter"], r["points"]), (letter, weight))
+            if start:
+                g["items"][0]["manual"] = start - .001
+                self.assertEqual(calculate(c)["letter"], SCALE[i+1][1])
+
+    def test_kuis_terbaik_dan_bobot_bonus(self):
+        c = make_course("DDP 1", "ddp")
+        for g in c["groups"]:
+            for i in g["items"]:
+                i["manual"] = 100
+        for i in c["groups"][0]["items"][:5]:
+            i["manual"] = 0
+        r = calculate(c)
+        self.assertEqual((r["weight"],r["groups"][0]["mean"],r["final"]), (105,100,100))
+        for i in c["groups"][1]["items"]:
+            i["manual"] = 10
+        self.assertEqual(calculate(c)["final"], 96)
+
+    def test_sementara_dari_slot_terisi_dan_best_k(self):
+        quiz, lab, uas = group("Kuis", 20, 4, 2), group("Lab", 30, 2), group("UAS", 50)
+        c = component_course(quiz, lab, uas)
+        quiz["items"][0].update(ref="q1", manual=10)
+        lab["items"][0]["manual"] = 0
+        source = {"grades": [{"ref": "q1", "score": 80}]}
+        report = calculate(c, source)
+        self.assertEqual((report["interim"], report["assessed_weight"]), (32, 25))
+        self.assertIsNone(report["final"])
+        self.assertEqual(semester([c], [report])["estimate"], 0)
+        for q, score in zip(quiz["items"][1:], [95, 90, 40]):
+            q["manual"] = score
+        self.assertEqual(calculate(c, source)["interim"], 52.86)
+        for g, detail in zip(c["groups"], report["groups"]):
+            self.assertIsNotNone(detail["target"])
+
+    def test_bobot_bebas_dan_kontrak_pendek(self):
+        g = group("Proyek", 140)
+        c = component_course(g)
+        self.assertEqual(validate(c)["groups"][0]["weight"], 140)
+        self.assertIsNone(calculate(c)["interim"])
+        self.assertEqual(calculate(c)["groups"][0]["target"], 40)
+        g["items"][0]["manual"] = 80
+        self.assertEqual(calculate(c)["final"], 100)
+        g["weight"] = 25
+        r = calculate(c)
+        self.assertEqual(r["interim"], 80)
+        self.assertIsNone(r["final"])
+        self.assertEqual(r["unallocated"], {"weight": 75, "target": 47})
+        c["weights_complete"] = True
+        self.assertTrue(validate(c)["weights_complete"])
+        self.assertEqual(calculate(c)["final"], 20)
+
+    def test_estimasi_ip_berbobot_sks(self):
+        a = component_course(group("Kuis", 50), group("Ujian", 50))
+        a["groups"][0]["items"][0]["manual"] = 55
+        b = make_course("Selesai", "")
+        b.update(mode="letter", letter="A", sks=2)
+        result = semester([a, b], [calculate(a), calculate(b)])
+        self.assertEqual((result["estimate"], result["estimate_credits"], result["ip"]), (2.67, 6, 4))
+
+    def test_dua_jenis_quiz_terbaik(self):
+        c = make_course("Skema kedua", "prepost")
+        for g in c["groups"]:
+            for i in g["items"]:
+                i["manual"] = 80
+        for category in c["groups"][:2]:
+            extras = group("Tambahan", count=2)["items"]
+            for score in extras:
+                score["manual"] = 0
+            category["items"].extend(extras)
+        self.assertEqual(calculate(c)["final"], 80)
+
+    def test_rencana_mencapai_c_dengan_best_k(self):
+        c = component_course(group("Kuis",40,5,3),group("UAS",60,2))
+        c["groups"][0]["items"][0]["manual"] = 12
+        c["groups"][0]["items"][1]["manual"] = 90
+        r = calculate(c)
+        self.assertIsNone(r["final"])
+        self.assertEqual(r["advice"],"plan")
+        for g, detail in zip(c["groups"], r["groups"]):
+            for i in g["items"]:
+                if i["manual"] is None:
+                    i["manual"] = detail["target"]
+        self.assertGreaterEqual(calculate(c)["final"],55)
+
+    def test_aman_dan_mustahil(self):
+        c = component_course(group("UTS",70), group("UAS",30))
+        c["groups"][0]["items"][0]["manual"] = 0
+        self.assertEqual(calculate(c)["advice"],"impossible")
+        c["groups"][0]["items"][0]["manual"] = 90
+        r = calculate(c)
+        self.assertEqual((r["advice"],r["groups"][1]["target"]),("secured",0))
+
+    def test_semester_tabel_8_dan_status(self):
+        courses = []
+        for sks, letter in [(2,"B"),(3,"D"),(2,"B+"),(3,"C"),(4,"A"),(4,"A-")]:
+            c = make_course(letter, "")
+            c.update(mode="letter",letter=letter,sks=sks)
+            courses.append(c)
+        def totals():
+            return semester(courses, [calculate(c) for c in courses])
+        self.assertEqual(totals(), dict(ip=2.91, registered=18, passed=15, credits=18, quality=52.4, pending=0, estimate=None, estimate_credits=18))
+        for letter in ("T","I","BS","E"):
+            courses.append(c | dict(letter=letter,sks=2))
+        self.assertEqual((totals()["credits"],totals()["passed"],totals()["registered"]), (22,15,26))
+
+    def test_bobot_dan_best_k_belum_lengkap(self):
+        g = group("Kuis",90,1,2)
+        r = calculate(component_course(g))
+        self.assertIsNone(r["minimum"])
+        g["items"][0]["manual"] = 76
+        self.assertEqual(calculate(component_course(g))["interim"], 76)
+        self.assertTrue(any("aturan terbaik" in issue for issue in r["issues"]))
+
+
+def moodle(http, token, fn, **args):
+    if fn == "core_enrol_get_users_courses":
+        return [{"id":12,"fullname":"DDP 1","shortname":"DDP1","customfields":[{"shortname":"sks","value":"4"}]}]
+    if fn == "gradereport_user_get_grade_items":
+        return {"usergrades":[{"userid":7,"gradeitems":[
+            {"id":10,"itemtype":"category","itemname":"Kuis","iteminstance":2,"weightformatted":"40%"},
+            {"id":11,"itemtype":"mod","itemmodule":"quiz","iteminstance":5,"categoryid":2,
+             "itemname":"Kuis 1","graderaw":8,"grademax":10,"grademin":0,"weightformatted":"100%","feedback":"private-feedback"},
+            {"id":12,"itemtype":"manual","itemname":"UAS","graderaw":None,"weightformatted":"60%"},
+            {"id":13,"itemtype":"course","itemname":"Total DDP1","percentageformatted":"80%"},
+            {"id":14,"itemtype":"manual","itemname":"Rahasia","gradeishidden":True,"graderaw":75}
+        ]}]}
+    raise AssertionError(fn)
+
+
+class UjiScele(unittest.TestCase):
+    @patch("data_scele.api",side_effect=moodle)
+    def test_import_semua_kategori_dan_sinkron_ulang(self, _api):
+        snap = load_sync("uji",7,{})
+        src = snap["courses"]["12"]
+        self.assertEqual(snap["warnings"],[])
+        self.assertEqual(set(src), {"id","name","short","grades"})
+        self.assertEqual([r["name"] for r in src["grades"]], ["Kuis 1","UAS"])
+        self.assertNotIn("private-feedback",str(snap))
+        self.assertEqual([c.args[2] for c in _api.call_args_list],
+                         ["core_enrol_get_users_courses","gradereport_user_get_grade_items"])
+        c = make_course("DDP 1","")
+        merge_grades(c,src)
+        g,uas = c["groups"]
+        self.assertEqual((g["name"],g["weight"],uas["weight"]),("Kuis",40,60))
+        ids = [i["id"] for group_ in c["groups"] for i in group_["items"]]
+        merge_grades(c,src)
+        self.assertEqual(ids,[i["id"] for group_ in c["groups"] for i in group_["items"]])
+        g["items"][0]["manual"] = 2
+        uas["items"][0]["manual"] = 60
+        self.assertEqual(calculate(c,src)["final"],68)
+        self.assertNotIn("Rahasia",str(src["grades"]))
+
+    def test_angka_nol_dan_rentang(self):
+        result = gradebook({"usergrades":[{"gradeitems":[{"id":1,"gradeformatted":"0,00","grademin":0,"grademax":20},
+                         {"id":2,"gradeformatted":"–","percentageformatted":"–"},
+                         {"id":3,"graderaw":10,"grademin":5,"grademax":15}]}]}, 7)
+        self.assertEqual([r["score"] for r in result],[0,None,50])
+
+    def test_gangguan_parsial_hanya_memakai_nilai_lama(self):
+        def partial(http,token,fn,**args):
+            if fn == "gradereport_user_get_grade_items":
+                raise SceleTidakTersedia
+            return moodle(http,token,fn,**args)
+        old = {"courses":{"12":{"name":"DDP 1","activities":[{"name":"Materi sebelumnya"}],
+               "grades":[{"ref":"quiz/5","name":"Kuis 1","score":70,"feedback":"private-feedback"}]}}}
+        with patch("data_scele.api",side_effect=partial):
+            snap = load_sync("uji",7,old)
+        self.assertEqual(snap["courses"]["12"]["grades"][0]["score"],70)
+        self.assertEqual(snap["warnings"],["DDP 1"])
+        for private in ("activities","Materi sebelumnya","private-feedback"):
+            self.assertNotIn(private,str(snap))
+
+    def test_jenis_lain_dan_nilai_pengguna_sendiri(self):
+        names = ["Kuis 01","Lab 1","UTS","UAS","Tugas proyek akhir","Presentasi"]
+        rows = [{"id":i+1,"itemtype":"manual","itemname":name,"percentageformatted":"70%"} for i,name in enumerate(names)]
+        rows += [{"id":100,"itemname":"rahasia","gradeishidden":1}, {"id":101,"itemname":"dikecualikan","gradeisexcluded":True}]
+        result = gradebook({"usergrades":[{"userid":7,"gradeitems":rows},{"userid":9,"gradeitems":[{"id":20,"itemname":"akun lain"}]}]},7)
+        self.assertEqual([r["name"] for r in result],names)
+        self.assertEqual([r["category"] for r in result],["Kuis","Lab","UTS","UAS","Proyek akhir","Presentasi"])
+
+    def test_gradebook_per_kelas_walaupun_satu_gagal(self):
+        def multi(http, token, fn, **args):
+            if fn == "core_enrol_get_users_courses":
+                return [{"id":12,"fullname":"DDP 1"},{"id":13,"fullname":"Aljabar"}]
+            if args["courseid"] == "12":
+                raise SceleTidakTersedia
+            return moodle(http,token,fn,**args)
+        with patch("data_scele.api",side_effect=multi) as svc:
+            snap = load_sync("uji",7,{})
+        self.assertEqual(svc.call_count,3)
+        self.assertEqual(snap["warnings"],["DDP 1"])
+        self.assertEqual(snap["courses"]["13"]["grades"][0]["score"],80)
+
+
+class UjiAlurWeb(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.app=create_app()
+        self.app.config.update(TESTING=True,ORBIT_DB=Path(self.tmp.name)/"test.db")
+        self.client=self.app.test_client()
+
+    def csrf(self,client):
+        with client.session_transaction() as s:
+            return s["csrf"]
+
+    def course_data(self,page):
+        return json.loads(re.search(r'<script type="application/json" id="editor-data">(.*?)</script>',page,re.S)[1])["course"]
+
+    def test_simpan_tamu_revisi_dan_isolasi(self):
+        self.client.get("/kalkulator")
+        csrf=self.csrf(self.client)
+        r=self.client.post("/kalkulator/tambah",data=dict(csrf=csrf,name="Kalkulus"))
+        path=r.location
+        c=self.course_data(self.client.get(path).text)
+        c.update(mode="letter",letter="B+",sks=3)
+        self.assertEqual(self.client.post(path+"/simpan",json=c).status_code,403)
+        def save():
+            return self.client.post(path+"/simpan",json=c,headers={"X-CSRF-Token":csrf})
+        self.assertEqual(save().status_code,200)
+        self.assertEqual(save().status_code,409)
+        self.assertIn("3,30",self.client.get("/kalkulator").text)
+        other=self.app.test_client()
+        self.assertEqual(other.get(path).status_code,404)
+        self.assertNotIn("Kalkulus",other.get("/kalkulator").text)
+
+    @patch("data_scele.api",side_effect=moodle)
+    @patch("akun_scele.verifikasi",return_value=({"id":7,"nama":"Contoh"},"token-simulasi"))
+    def test_login_sinkron_pakai_nilai_logout(self,*_):
+        self.client.get("/login")
+        self.client.post("/login",data=dict(csrf=self.csrf(self.client),username="saya",password="uji"))
+        csrf=self.csrf(self.client)
+        for _ in range(2):
+            page=self.client.post("/scele/sinkron",data={"csrf":csrf},follow_redirects=True)
+            self.assertEqual(page.status_code,200)
+            for expected in ("Sinkronkan nilai","Kuis 1","UAS","Belum dinilai"):
+                self.assertIn(expected,page.text)
+            for private in ("private-feedback","Cek status pengumpulan","Notifikasi","Total DDP1"):
+                self.assertNotIn(private,page.text)
+        self.assertIn("Pratinjau",self.client.get("/agenda",follow_redirects=True).text)
+        self.assertEqual(self.client.get("/scele/kalender?bulan=2026-12").status_code,404)
+        self.assertEqual(self.client.get("/scele/tugas/12/20").status_code,404)
+        r=self.client.post("/kalkulator/tambah",data={"source":"12","csrf":csrf})
+        c=self.course_data(self.client.get(r.location).text)
+        self.assertIsNone(c["sks"])
+        self.assertEqual(len(c["groups"]),2)
+        self.assertEqual(self.client.post("/kalkulator/tambah",data={"source":"12","csrf":csrf}).location,r.location)
+        self.client.post("/logout",data={"csrf":csrf})
+        self.assertNotIn("Kuis 1",self.client.get("/scele").text)
+        self.assertEqual(self.client.get(r.location).status_code,404)
+        self.assertNotIn(b"token-simulasi",Path(self.app.config["ORBIT_DB"]).read_bytes())
+
+    def test_cache_lama_dan_nilai_akhir_yang_pernah_dikonfirmasi(self):
+        self.client.get("/kalkulator")
+        csrf=self.csrf(self.client)
+        new=self.client.post("/kalkulator/tambah",data=dict(csrf=csrf,name="Metode"))
+        with sqlite3.connect(self.app.config["ORBIT_DB"]) as db:
+            owner,courses=db.execute("SELECT owner,courses FROM workspace").fetchone()
+            cs=json.loads(courses)
+            cs[0].update(source="12",sks=3,mode="published")
+            old={"when":"kemarin","courses":{"12":{"id":"12","name":"Metode","short":"M","activities":["teks-lama"],
+                 "grades":[{"ref":"18","name":"Kuis 1","score":65,"feedback":"catatan-lama"},
+                           {"ref":"19","name":"Total","score":80,"total":"course"}]}}}
+            db.execute("UPDATE workspace SET snapshot=?,courses=? WHERE owner=?",(json.dumps(old),json.dumps(cs),owner))
+        page=self.client.get(new.location)
+        self.assertIn("Nilai akhir tersimpan", page.text)
+        self.assertNotIn("catatan-lama",page.text)
+        c=self.course_data(page.text)
+        self.assertEqual(c["saved_final"],80)
+        self.assertIn("3,70",self.client.get("/kalkulator").text)
+        resp=self.client.post(new.location+"/simpan",json=c,headers={"X-CSRF-Token":csrf})
+        self.assertEqual(resp.status_code,200)
+        with sqlite3.connect(self.app.config["ORBIT_DB"]) as db:
+            clean=json.loads(db.execute("SELECT snapshot FROM workspace").fetchone()[0])
+        self.assertNotIn("teks-lama",str(clean))
+        self.assertNotIn("catatan-lama",str(clean))
+        self.assertEqual([r["name"] for r in clean["courses"]["12"]["grades"]],["Kuis 1"])

@@ -1,0 +1,239 @@
+/* This sheet is loaded only by the login and feature introductions. */
+.page-akademik {
+  --ink-module: var(--color-accent);
+  background: var(--atmosphere), var(--color-canvas);
+  background-repeat: no-repeat;
+}
+.atlas[data-modul="roadmap"] { --ink-module: var(--chart-2); }
+.atlas[data-modul="agenda"] { --ink-module: var(--chart-4); }
+.atlas { padding-block: clamp(1rem, 3vw, 2.5rem) clamp(3.5rem, 7vw, 6rem); }
+.atlas-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  font-size: .86rem;
+  font-weight: 500;
+}
+.atlas-back .icon { width: 1rem; height: 1rem; }
+.atlas-back:hover { color: var(--color-accent); }
+.atlas-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr);
+  gap: clamp(2.7rem, 6.2vw, 6.25rem);
+  align-items: center;
+  margin-top: clamp(1rem, 2.4vw, 2rem);
+}
+.atlas-kicker, .lab-sky__name, .lab-caption, .lab-result__label {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: .71rem;
+  letter-spacing: .09em;
+}
+.atlas-kicker, .lab-sky__name, .lab-caption {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+.atlas-kicker, .lab-caption, .lab-result__label { text-transform: uppercase; }
+.atlas-kicker { color: var(--color-text-secondary); }
+.atlas-kicker i {
+  width: .56rem; height: .56rem;
+  border: 1px solid var(--ink-module);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--color-canvas);
+  background: var(--ink-module);
+}
+.atlas-kicker__slash { color: var(--color-text-muted); }
+.atlas-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.7rem, 6.7vw, 6.4rem);
+  font-weight: 400;
+  letter-spacing: -.043em;
+  line-height: .96;
+  margin: 1.4rem 0 1.2rem;
+  overflow-wrap: break-word;
+}
+.atlas-title em { color: var(--ink-module); font-weight: inherit; }
+.atlas-lead {
+  font-size: clamp(1.06rem, 1.4vw, 1.25rem);
+  line-height: 1.55;
+  max-width: 36ch;
+  color: var(--color-text-secondary);
+}
+.atlas-reading {
+  padding-top: 1.35rem;
+  margin-top: clamp(1.8rem, 3.3vw, 3.3rem);
+  max-width: 45ch;
+  border-top: 1px solid var(--color-border-strong);
+}
+.atlas-reading h2 {
+  font: 500 .94rem/1.55 var(--font-sans);
+  margin: 0 0 .45rem;
+}
+.atlas-reading p, .lab-prompt, .lab-notes {
+  color: var(--color-text-secondary);
+  font-size: .93rem; line-height: 1.65;
+}
+.lab-card, .sign-card {
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 1.35rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+.lab-card { scroll-margin-top: calc(var(--header-space) + 1rem); }
+.lab-sky, .sign-art { position: relative; isolation: isolate; overflow: hidden; }
+.lab-sky {
+  height: clamp(15rem, 23vw, 18.25rem);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+.atlas-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--ink-module) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--ink-module) 1px, transparent 1px);
+  background-size: 2.6rem 2.6rem;
+  opacity: .1;
+  mask-image: linear-gradient(120deg, #000, transparent 75%);
+}
+.lab-sky .scene__orbits {
+  inset: -15% auto auto 12%;
+  width: 114%;
+  height: 128%;
+}
+.atlas[data-modul="roadmap"] .lab-sky .scene { filter: hue-rotate(315deg); }
+.atlas[data-modul="agenda"] .lab-sky .scene { filter: hue-rotate(105deg); }
+.lab-sky__name {
+  position: absolute;
+  left: clamp(1.2rem, 2.5vw, 2rem); top: 1.25rem;
+  letter-spacing: .02em; color: var(--color-text-secondary);
+}
+.lab-sky__name .icon { width: 1.1rem; height: 1.1rem; color: var(--ink-module); }
+.atlas-toggle {
+  position: absolute;
+  top: .85rem; right: 1rem;
+  width: 2.75rem; height: 2.75rem;
+  display: grid; place-content: center;
+  padding: 0;
+}
+.atlas-toggle[hidden] { display: none; }
+.lab-result {
+  position: absolute;
+  left: clamp(1.2rem, 2.5vw, 2rem); bottom: 1.4rem;
+  color: var(--color-text);
+}
+.lab-result__label { display: block; color: var(--color-text-secondary); }
+.lab-result strong {
+  display: block;
+  margin-top: .32rem;
+  font: 400 clamp(3rem, 5vw, 5.25rem)/.99 var(--font-display);
+  letter-spacing: -.035em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.lab-result strong small {
+  font: 400 .8rem/1.5 var(--font-mono);
+  letter-spacing: normal; color: var(--color-text-muted);
+}
+.lab-panel { padding: clamp(1.2rem, 2.5vw, 2rem); }
+.lab-caption { gap: .5rem; color: var(--ink-module); font-size: .65rem; }
+.lab-caption span { width: 1.35rem; border-top: 1px solid currentColor; }
+.lab-panel h2 {
+  font: 400 clamp(1.8rem, 2.6vw, 2.55rem)/1.09 var(--font-display);
+  letter-spacing: -.02em; margin: .65rem 0 .55rem;
+}
+.lab-choices {
+  display: flex; gap: .32rem;
+  padding: .3rem; margin: 1.1rem 0 .85rem;
+  border-radius: .83rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-sunken);
+}
+.lab-choices a {
+  flex: 1; display: grid; place-items: center;
+  min-height: 44px; padding: .4rem; border: 1px solid transparent;
+  border-radius: .55rem; text-align: center; text-decoration: none;
+  color: var(--color-text-secondary); font-size: .86rem; font-weight: 550;
+  transition: color .18s, background-color .18s, border-color .18s;
+}
+.lab-choices a:hover { background: var(--color-raised); }
+.lab-choices [aria-current="true"] {
+  color: var(--ink-module);
+  border-color: color-mix(in srgb, var(--ink-module) 44%, var(--color-border));
+  background: color-mix(in srgb, var(--ink-module) 13%, var(--color-surface));
+}
+.lab-notes { min-height: 3.25em; font-size: .83rem; }
+.lab-notes p { margin: 0; }
+.lab-result [hidden], .lab-notes [hidden] { display: none; }
+.lab-fallback .lab-sky { min-height: 25rem; border: 0; }
+
+.sign-shell { padding-block: clamp(1.5rem, 5vw, 4.75rem) clamp(3.5rem, 7vw, 6rem); }
+.sign-card {
+  margin: 0 auto; max-width: 66rem;
+  display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+}
+.sign-art { border-right: 1px solid var(--color-border); min-height: 32rem; }
+.sign-art .scene__orbits { inset: -5% auto auto -12.5%; width: 125%; height: 108%; }
+.sign-art .scene__veil { background: linear-gradient(0deg, var(--color-canvas), transparent 30%); }
+.sign-art__mark {
+  position: absolute; left: 1.65rem; bottom: 1.45rem; color: var(--color-accent);
+  display: inline-flex; gap: .65rem; align-items: center;
+}
+.sign-art__mark::after { content: ""; width: 3.25rem; height: 1px; background: var(--color-accent-line); }
+.sign-art__mark .icon { width: 1.5rem; height: 1.5rem; }
+.sign-pane { padding: clamp(1.65rem, 4vw, 3.75rem); align-self: center; min-width: 0; }
+.sign-pane .atlas-title { font-size: clamp(3rem, 4.75vw, 4.6rem); }
+.sign-pane .atlas-lead { font-size: .98rem; }
+.sign-form, .sign-actions { display: grid; gap: 1.12rem; margin-block: 1.55rem .5rem; }
+.sign-actions { justify-items: start; }
+.sign-password { position: relative; }
+.sign-reveal {
+  position: absolute; bottom: 0; right: .25rem; height: var(--control-h);
+  padding: 0 .8rem; font-size: .78rem; font-weight: 600; color: var(--color-accent);
+  background: transparent; border: 0;
+}
+.sign-password:has(.sign-reveal:not([hidden])) input { padding-right: 5rem; }
+.sign-note, .sign-error {
+  display: flex; align-items: flex-start; gap: .6rem; font-size: .8rem; line-height: 1.55;
+}
+.sign-note { color: var(--color-text-muted); }
+.sign-note .icon, .sign-error .icon { width: 1rem; height: 1rem; flex: none; margin-top: .13rem; }
+.sign-error {
+  padding: .85rem 1rem; margin-top: 1rem;
+  color: var(--color-danger); background: color-mix(in srgb, currentColor 8%, var(--color-surface));
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: .65rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes atlas-appear {
+    from { opacity: .25; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  .atlas-intro, .sign-pane, .lab-panel { animation: atlas-appear .5s var(--ease-out) both; }
+  .lab-result strong:not([hidden]), .lab-notes p:not([hidden]) { animation: atlas-appear .28s var(--ease-out); }
+}
+@media (max-width: 50rem) {
+  .atlas-layout { grid-template-columns: 1fr; gap: 1.65rem; }
+  .atlas-reading { margin-top: 1.3rem; max-width: 63ch; }
+  .atlas-title { margin-block: .8rem; }
+  .atlas-lead { max-width: 55ch; }
+  .lab-sky { height: 16rem; }
+  .sign-card { grid-template-columns: minmax(0, .7fr) minmax(0, 1fr); }
+}
+@media (max-width: 38rem) {
+  .atlas { padding-top: .45rem; }
+  .atlas-layout { margin-top: .6rem; }
+  .atlas-reading { margin-top: 1.15rem; padding-top: .9rem; }
+  .lab-sky { height: 13rem; }
+  .lab-sky .scene__orbits { left: 13%; }
+  .lab-choices a { font-size: .8rem; }
+  .sign-shell { padding-top: .65rem; }
+  .sign-card { grid-template-columns: 1fr; }
+  .sign-art { min-height: 8rem; border-right: 0; border-bottom: 1px solid var(--color-border); }
+  .sign-art .scene__orbits { inset: -60% auto auto 2%; width: 112%; height: 220%; }
+  .sign-art__mark { left: 1.3rem; bottom: 1rem; }
+}
