@@ -17,16 +17,14 @@ FITUR = [
         "ilustrasi": "roadmap",
         "tujuan": None
     },
-    {
-        
-
+    
+{
     "slug": "agenda",
-    "judul": "Orbit Focus",
-    "ringkasan": "Atur deadline dan antisipasi beban akademik.",
-    "pengantar": "Kelola tugas, prioritas, dan rencana belajar dalam satu tempat.",
+    "judul": "Agenda Penilaian",
+    "ringkasan": "Atur prioritas tugas, pantau deadline, dan antisipasi beban akademik.",
+    "pengantar": "Kelola tugas, Lab, TP, kuis, dan ujian dengan Smart Deadline Tracker dan Stress Radar.",
     "ilustrasi": "agenda",
-    "tujuan": "focus.index"
-,
+    "tujuan": "focus.index",
+},
 
-    }
 ]

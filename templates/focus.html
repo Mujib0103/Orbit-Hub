@@ -1,9 +1,9 @@
 {% extends 'base.html' %}
-{% block judul %}Orbit Focus · Orbit Hub{% endblock %}
+{% block judul %}Agenda Penilaian · Orbit Hub{% endblock %}
 {% block isi %}
 <link rel="stylesheet" href="{{ url_for('static',filename='focus.css') }}">
 <section class="wadah focus">
-  <div class="f-hero"><p class="konteks">Orbit Focus / Produktivitas</p><h1>Atur tugas, <em>jaga ritme.</em></h1><p>Smart Deadline Tracker &amp; Stress Radar untuk mahasiswa Fasilkom UI.</p><a class="f-primary" href="#tambah">+ Tambah tugas</a></div>
+  <div class="f-hero"><p class="konteks">Agenda Penilaian / Produktivitas</p><h1>Atur tugas, <em>jaga ritme.</em></h1><p>Smart Deadline Tracker &amp; Stress Radar untuk mahasiswa Fasilkom UI.</p><a class="f-primary" href="#tambah">+ Tambah tugas</a></div>
   <div class="f-stats">
     <div><span>Tugas aktif</span><strong>{{ active|length }}</strong></div><div><span>Deadline ≤ 2 hari</span><strong>{{ soon }}</strong></div><div><span>Terlambat</span><strong>{{ overdue }}</strong></div><div><span>Selesai</span><strong>{{ completed|length }}/{{ total }}</strong></div>
   </div>

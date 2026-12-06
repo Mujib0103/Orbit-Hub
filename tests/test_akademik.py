@@ -264,7 +264,10 @@ class UjiAlurWeb(unittest.TestCase):
                 self.assertIn(expected,page.text)
             for private in ("private-feedback","Cek status pengumpulan","Notifikasi","Total DDP1"):
                 self.assertNotIn(private,page.text)
-        self.assertIn("Pratinjau",self.client.get("/agenda",follow_redirects=True).text)
+        agenda = self.client.get("/agenda", follow_redirects=True)
+        self.assertEqual(agenda.status_code, 200)
+        self.assertIn("Smart Deadline Tracker", agenda.text)
+        self.assertIn("Stress Radar", agenda.text)
         self.assertEqual(self.client.get("/scele/kalender?bulan=2026-12").status_code,404)
         self.assertEqual(self.client.get("/scele/tugas/12/20").status_code,404)
         r=self.client.post("/kalkulator/tambah",data={"source":"12","csrf":csrf})
