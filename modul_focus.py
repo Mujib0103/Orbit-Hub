@@ -60,5 +60,5 @@ def index():
         data['weeks']=capacity_forecast(data['weeks'],today(),capacity)
         chart_max=max(1,*(max(w['hours'],w['capacity']) for w in data['weeks']))
         sessions,warnings=plan(data['active'],today(),capacity)
-        return response(render_template('focus.html',**data,csrf=owner,types=TYPES,courses=COURSES,form=form,edit=edit,error=error,capacity=capacity,sessions=sessions,warnings=warnings,today=today(),total=len(tasks),chart_max=chart_max),owner,capacity)
+        return response(render_template('focus.html',**data,focus_csrf=owner,types=TYPES,courses=COURSES,form=form,edit=edit,error=error,capacity=capacity,sessions=sessions,warnings=warnings,today=today(),total=len(tasks),chart_max=chart_max),owner,capacity)
     finally: db.close()
