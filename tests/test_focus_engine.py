@@ -1,6 +1,6 @@
 import unittest
 from datetime import date
-from focus_engine import validate, dashboard, plan, priority, workload, level
+from focus_engine import validate, dashboard, plan, priority, workload, level, capacity_forecast
 
 class FocusTests(unittest.TestCase):
     def setUp(self):
@@ -21,3 +21,20 @@ class FocusTests(unittest.TestCase):
     def test_shared_capacity(self):
         data=dashboard([self.task,dict(self.task,id=2)],self.today); sessions,_=plan(data['active'],self.today,3)
         self.assertLessEqual(sum(s['hours'] for s in sessions),6)
+
+    def test_forecast_remaining_days(self):
+        weeks=dashboard([self.task],self.today)['weeks']
+        result=capacity_forecast(weeks,self.today,1)
+        self.assertEqual(result[0]['capacity'],6)
+        self.assertEqual(result[0]['percent'],133.3)
+        self.assertEqual(result[0]['excess'],2)
+        self.assertEqual(result[1]['capacity'],7)
+    def test_forecast_empty(self):
+        result=capacity_forecast(dashboard([],self.today)['weeks'],self.today,3)
+        self.assertEqual(result[0]['percent'],0)
+        self.assertFalse(result[0]['over'])
+    def test_forecast_invalid(self):
+        with self.assertRaises(ValueError): capacity_forecast([],self.today,0)
+    def test_priority_label(self):
+        t=dict(self.task,due='2026-11-30')
+        self.assertEqual(dashboard([t],self.today)['active'][0]['priority_label'],'Terlambat')

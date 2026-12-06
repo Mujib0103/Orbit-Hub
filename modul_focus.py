@@ -3,7 +3,7 @@ import sqlite3, secrets, re
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from flask import Blueprint, current_app, request, render_template, redirect, url_for, make_response, abort
-from focus_engine import TYPES, COURSES, validate, dashboard, plan
+from focus_engine import TYPES, COURSES, validate, dashboard, plan, capacity_forecast
 
 bp=Blueprint('focus',__name__,url_prefix='/modul/focus')
 
@@ -20,8 +20,10 @@ def identity():
     token=request.cookies.get('orbit_focus_owner','')
     return token if re.fullmatch('[a-f0-9]{64}',token) else secrets.token_hex(32)
 
-def response(body,owner):
-    r=make_response(body); r.set_cookie('orbit_focus_owner',owner,max_age=31536000,httponly=True,samesite='Strict',secure=request.is_secure,path='/modul/focus'); r.headers['Cache-Control']='no-store'; return r
+def response(body,owner,capacity=None):
+    r=make_response(body); r.set_cookie('orbit_focus_owner',owner,max_age=31536000,httponly=True,samesite='Strict',secure=request.is_secure,path='/modul/focus')
+    if capacity is not None: r.set_cookie('orbit_focus_capacity',str(capacity),max_age=31536000,httponly=True,samesite='Strict',secure=request.is_secure,path='/modul/focus')
+    r.headers['Cache-Control']='no-store'; return r
 
 @bp.route('/',methods=['GET','POST'])
 def index():
@@ -52,8 +54,11 @@ def index():
         tasks=[dict(r) for r in db.execute('SELECT * FROM tasks WHERE owner=?',(owner,))]
         data=dashboard(tasks,today())
         try:
-            capacity=float(request.args.get('capacity','3')); assert 0.25<=capacity<=16
+            capacity=float(request.args.get('capacity',request.cookies.get('orbit_focus_capacity','3')))
+            if not 0.25<=capacity<=16: raise ValueError()
         except (ValueError,AssertionError): capacity=3
+        data['weeks']=capacity_forecast(data['weeks'],today(),capacity)
+        chart_max=max(1,*(max(w['hours'],w['capacity']) for w in data['weeks']))
         sessions,warnings=plan(data['active'],today(),capacity)
-        return response(render_template('focus.html',**data,csrf=owner,types=TYPES,courses=COURSES,form=form,edit=edit,error=error,capacity=capacity,sessions=sessions,warnings=warnings,today=today(),total=len(tasks)),owner)
+        return response(render_template('focus.html',**data,csrf=owner,types=TYPES,courses=COURSES,form=form,edit=edit,error=error,capacity=capacity,sessions=sessions,warnings=warnings,today=today(),total=len(tasks),chart_max=chart_max),owner,capacity)
     finally: db.close()

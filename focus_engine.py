@@ -39,7 +39,9 @@ def dashboard(tasks,today):
     for t in tasks:
         if t['done']: continue
         days=(date.fromisoformat(t['due'])-today).days
-        active.append(dict(t,days=days,score=priority(t,today)))
+        score=priority(t,today)
+        label="Terlambat" if days<0 else "Tinggi" if score>=55 else "Sedang" if score>=40 else "Rendah"
+        active.append(dict(t,days=days,score=score,priority_label=label))
     active.sort(key=lambda t:(t['days']>=0,-t['score'],t['due'],t['id']))
     monday=today-timedelta(days=today.weekday()); weeks=[]
     for i in range(8):
@@ -65,3 +67,19 @@ def plan(active,today,capacity):
                 slots[day]-=amount; remaining-=amount
         if remaining>1e-8: warnings.append(f"{t['name']}: {remaining:.2f} jam belum teralokasi sebelum deadline.")
     return sorted(sessions,key=lambda s:s['day']),warnings
+
+
+def capacity_forecast(weeks, today, daily_hours):
+    """Compare deadline-bucket hours with remaining calendar-day capacity.
+    Not a schedule or guarantee; the separate planner checks individual deadlines.
+    """
+    if not math.isfinite(daily_hours) or not 0.25 <= daily_hours <= 16:
+        raise ValueError('Kapasitas harian harus 0,25–16 jam.')
+    result=[]
+    for week in weeks:
+        days=max(0,(week['end']-max(today,week['start'])).days+1)
+        capacity=days*daily_hours
+        hours=week['hours']
+        percent=hours/capacity*100 if capacity else None
+        result.append(dict(week,days=days,capacity=capacity,percent=round(percent,1) if percent is not None else None,excess=round(max(0,hours-capacity),2),over=hours>capacity))
+    return result
