@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
 {% from "components/icons.html" import icon %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
 {% macro badge(letter) -%}<span class="mark" data-grade="{{ letter }}">{{ letter or "—" }}</span>{%- endmacro %}
@@ -10,7 +10,7 @@
 <div class="container work">
   <nav class="work-tabs" aria-label="Ruang akademik">
     <a href="{{ url_for('akademik.index') }}" {% if request.endpoint in ['akademik.index','akademik.editor'] %}aria-current="page"{% endif %}>{{ icon("orbit") }} Kalkulator IP</a>
-    <a href="{{ url_for('akademik.agenda') }}" {% if request.endpoint == 'akademik.agenda' %}aria-current="page"{% endif %}>{{ icon("calendar") }} Agenda</a>
+    <a href="{{ url_for('akademik.agenda') }}" {% if request.endpoint == 'akademik.agenda' or request.blueprint == 'focus' %}aria-current="page"{% endif %}>{{ icon("calendar") }} Agenda</a>
     <a href="{{ url_for('akademik.dashboard') }}" {% if request.endpoint == 'akademik.dashboard' %}aria-current="page"{% endif %}>{{ icon("download") }} Nilai SCELE</a>
     {% if is_calculator %}<label class="sky-control"><input type="checkbox"> Jeda latar</label>{% endif %}
   </nav>
