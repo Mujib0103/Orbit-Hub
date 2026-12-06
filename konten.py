@@ -17,12 +17,14 @@ FITUR = [
         "ilustrasi": "roadmap",
         "tujuan": None
     },
-    {
-        "slug": "agenda",
-        "judul": "Agenda Penilaian",
-        "ringkasan": "Kenali agenda untuk memantau tugas dan ujian.",
-        "pengantar": "Dua tenggat tugas dan satu ujian bisa jatuh pada minggu yang sama. Saat agenda tersedia, kamu bisa melihat jadwal penilaian tiap mata kuliah dalam satu daftar dan menentukan mana yang perlu disiapkan lebih dulu.",
-        "ilustrasi": "agenda",
-        "tujuan": None
-    }
+    
+{
+    "slug": "agenda",
+    "judul": "Agenda Penilaian",
+    "ringkasan": "Atur prioritas tugas, pantau deadline, dan antisipasi beban akademik.",
+    "pengantar": "Kelola tugas, Lab, TP, kuis, dan ujian dengan Smart Deadline Tracker dan Stress Radar.",
+    "ilustrasi": "agenda",
+    "tujuan": "focus.index",
+},
+
 ]

@@ -4,7 +4,7 @@ from werkzeug.routing import BuildError
 from akademik import bp as akademik
 from akun_scele import pasang_login
 from konten import FITUR
-
+from modul_focus import bp as focus_bp
 
 def alamat_modul(fitur):
     tujuan = fitur.get("tujuan")
@@ -18,6 +18,7 @@ def alamat_modul(fitur):
 
 def create_app():
     app = Flask(__name__)
+    app.register_blueprint(focus_bp)
     pasang_login(app)
     app.register_blueprint(akademik)
 
