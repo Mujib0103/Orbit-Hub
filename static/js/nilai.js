@@ -2,6 +2,9 @@ const { course, grades, csrf, url } = JSON.parse(document.querySelector("#editor
 const records = new Map(grades.map(r => [r.ref, r]));
 const list = document.querySelector("#group-list");
 const status = document.querySelector("#saved");
+const result = document.querySelector("#result");
+const resultValues = document.querySelector("#result-values");
+const resultStatus = document.querySelector("#result-status");
 let change = 0, saved = 0, timer, pending;
 const closed = new Set(course.groups.map(g => g.id));
 if (course.groups.length) closed.delete(course.groups[0].id);
@@ -45,6 +48,11 @@ function newItem(name) {
 function showSaveStatus(state, text) {
   status.dataset.state = state;
   status.textContent = text;
+  const current = state === "saved";
+  resultValues.inert = !current;
+  resultStatus.hidden = current;
+  const message = state === "error" ? "Nilai terbaru belum dihitung. " + text : "Menghitung nilai terbaru…";
+  if (!current && resultStatus.textContent !== message) resultStatus.textContent = message;
 }
 function dirty() {
   modes();
@@ -57,16 +65,19 @@ function redraw() {
   dirty();
   render();
 }
-async function flush() {
+function flush() {
   clearTimeout(timer);
-  if (pending) { if (!await pending) return false; return flush(); }
-  if (saved === change) return true;
-  const version = change;
-  const payload = JSON.stringify(course);
-  showSaveStatus("saving", "Menyimpan…");
-  pending = (async () => {
+  if (!pending && saved !== change) {
+    pending = saveChanges().finally(() => { pending = null; });
+  }
+  return pending ?? true;
+}
+async function saveChanges() {
+  while (saved !== change) {
+    const version = change;
+    showSaveStatus("saving", "Menyimpan…");
     try {
-      const resp = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json","X-CSRF-Token":csrf}, body:payload});
+      const resp = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json","X-CSRF-Token":csrf}, body:JSON.stringify(course)});
       if (!resp.headers.get("Content-Type")?.includes("application/json")) throw Error("Sesi berakhir atau server belum tersedia. Masuk kembali, lalu coba lagi.");
       const data = await resp.json();
       if (!resp.ok) throw Error(data.error || "Nilai belum tersimpan.");
@@ -77,25 +88,25 @@ async function flush() {
         updateResult(data.result);
         document.querySelector("#course-title").textContent = course.name.trim() || "Mata kuliah";
       }
-      return true;
     } catch (error) {
-      showSaveStatus("error", error.message === "Failed to fetch" ? "Koneksi terputus. Klik Simpan nilai untuk mencoba lagi." : error.message);
-      return false;
+      if (version === change) {
+        showSaveStatus("error", error.message === "Failed to fetch" ? "Koneksi terputus. Klik Simpan nilai untuk mencoba lagi." : error.message);
+        return false;
+      }
     }
-  })();
-  const ok = await pending;
-  pending = null;
-  return ok && (saved === change || flush());
+  }
+  return true;
 }
-const result = document.querySelector("#result");
 function updateResult(html) {
+  const openDetails = new Set([...resultValues.querySelectorAll("details[data-detail][open]")].map(d => d.dataset.detail));
   const guide = result.querySelector(".orbit-guide");
   const open = guide?.open;
   const active = document.activeElement;
   const hadFocus = guide?.contains(active);
   const wasAction = hadFocus && active.tagName === "BUTTON";
   const oldState = result.querySelector(".advice")?.dataset.state;
-  result.innerHTML = html;
+  resultValues.innerHTML = html;
+  for (const d of resultValues.querySelectorAll("details[data-detail]")) d.open = openDetails.has(d.dataset.detail);
   const next = result.querySelector(".orbit-guide");
   if (next) {
     next.open = Boolean(open);
@@ -116,7 +127,7 @@ result.addEventListener("click", event => {
   const box = targetGroup ? document.getElementById("group-" + targetGroup) : list.querySelector(".group-box");
   if (box) {
     box.open = true;
-    const blank = [...box.querySelectorAll(".item-row input[type=number]:not([readonly])")].find(n => n.value === "");
+    const blank = [...box.querySelectorAll(".item-row [data-score]")].find(n => n.value === "");
     (targetGroup && blank ? blank : box.querySelector("summary")).focus();
   } else {
     document.querySelector("#add-group").focus();
@@ -152,12 +163,39 @@ function render() {
       const row = el("div", null, "item-row");
       const from = records.get(i.ref);
       const official = from?.score != null;
-      const score = input("number",official ? from.score : i.manual,v => i.manual=v,{min:0,max:100,step:"any",placeholder:"—"});
-      score.readOnly = official;
-      if (official) score.classList.add("from-scele");
-      const gradeLabel = official ? "Nilai SCELE" : i.ref ? "Nilai manual · belum terbit" : "Nilai (0–100)";
-      row.append(field("Kegiatan", input("text",i.name,v => i.name=v,{maxlength:400})), field(gradeLabel, score));
+      const score = input("text", official && !i.override ? from.score : i.manual, value => {
+        i.manual = value;
+        if (i.ref) i.override = true;
+        updateSource();
+      }, {inputmode:"decimal","data-score":"",placeholder:"—"});
+      score.addEventListener("blur", () => {
+        const parts = /^(\d*)[.,](\d*)$/.exec(score.value.trim());
+        if (!parts || !parts[1] && !parts[2]) return;
+        const fraction = parts[2].slice(0, 2);
+        const normalized = (parts[1] || "0") + (fraction ? "." + fraction : "");
+        if (score.value === normalized) return;
+        score.value = normalized;
+        i.manual = normalized;
+        dirty();
+      });
+      const scoreField = field("Nilai", score);
+      row.append(field("Kegiatan", input("text",i.name,v => i.name=v,{maxlength:400})), scoreField);
       const tools = el("div", null, "item-tools");
+      const restore = official ? action("Pakai nilai SCELE", () => {
+        i.override = false;
+        i.manual = null;
+        score.value = from.score;
+        updateSource();
+        score.focus();
+        dirty();
+      }) : null;
+      function updateSource() {
+        scoreField.firstChild.textContent = official && !i.override ? "Nilai SCELE" : "Nilai";
+        score.classList.toggle("from-scele", official && !i.override);
+        if (restore) restore.hidden = !i.override;
+      }
+      if (restore) tools.append(restore);
+      updateSource();
       if (course.groups.length > 1) {
         const move = el("select");
         move.setAttribute("aria-label","Pindahkan "+i.name+" ke jenis penilaian lain");

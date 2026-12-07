@@ -1,5 +1,6 @@
 """Aturan perhitungan nilai mata kuliah, target C, dan IP semester."""
-from decimal import Decimal as D, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal as D, InvalidOperation
+from fractions import Fraction
 from uuid import uuid4
 import re
 import unicodedata
@@ -34,7 +35,7 @@ def num(value, label, maximum=100, integer=False):
     if not n.is_finite() or not isfinite(float(n)) or n < 0 or (maximum is not None and n > maximum) or (integer and n != int(n)):
         limits = f"0–{maximum}" if maximum is not None else "angka positif atau nol"
         raise ValueError(f"Periksa {label.lower()} ({limits}).")
-    return int(n) if integer else float(n)
+    return int(n) if integer else (truncate(n) if label == "Nilai" else float(n))
 
 
 def text_field(value, default):
@@ -73,7 +74,8 @@ def validate(raw):
                 raise ValueError("Satu nilai SCELE hanya boleh dipakai satu kali.")
             refs.add(ref)
             items.append(dict(id=identifier(i), name=text_field(i.get("name", ""), "Penilaian"),
-                              manual=num(i.get("manual"), "Nilai"), ref=ref))
+                              manual=num(i.get("manual"), "Nilai", maximum=None), ref=ref,
+                              override=bool(ref) and i.get("override") is True))
         best = num(g.get("best"), "Jumlah terbaik", 10000, True)
         if best == 0:
             raise ValueError("Isi jumlah terbaik minimal 1 atau kosongkan untuk memakai semua.")
@@ -130,7 +132,7 @@ def merge_grades(course, source):
     groups = course["groups"]
     known = set(course.get("ignored", [])) | {i["ref"] for g in groups for i in g["items"] if i["ref"]}
     for row in source.get("grades", []):
-        if row["ref"] in known:
+        if row.get("score") is None or row["ref"] in known:
             continue
         known.add(row["ref"])
         name = row["name"]
@@ -147,11 +149,15 @@ def merge_grades(course, source):
         if not found:
             found = group(label, None, 0)
             groups.append(found)
+        # SCELE can call a manual slot "Lab 6" by the name "Lab 06".
         nums = re.findall(r"\d+", name)
         slot = None
         if len(nums) == 1:
-            slot = next((i for i in found["items"] if not i["ref"] and
-                         re.findall(r"\d+", i["name"]) == nums), None)
+            number = nums[0].lstrip("0")
+            matches = [i for i in found["items"] if not i["ref"]
+                       and [n.lstrip("0") for n in re.findall(r"\d+", i["name"])] == [number]]
+            if len(matches) == 1:
+                slot = matches[0]
         if slot is None and len(found["items"]) == 1 and norm(found["items"][0]["name"]) == norm(found["name"]):
             only = found["items"][0]
             if not only["ref"] and only["manual"] is None:
@@ -167,6 +173,13 @@ def merge_grades(course, source):
     for g in groups:
         if g["weight"] is not None or not g["items"]:
             continue
+        linked = [rows.get(i["ref"], {}) for i in g["items"]]
+        if any("category_weight" in row for row in linked):
+            categories = {r.get("category") for r in linked}
+            weights = {r.get("category_weight") for r in linked}
+            if len(categories) == 1 and len(weights) == 1 and None not in weights:
+                g["weight"] = weights.pop()
+            continue
         weights = [rows.get(i["ref"], {}).get("effective_weight") for i in g["items"]]
         if all(w is not None and w >= 0 for w in weights) and len(set(weights)) == 1:
             total = round(sum(weights), 8)
@@ -178,10 +191,13 @@ def dec(n):
     return D(str(n))
 
 
-def rounded(n):
-    if abs(n) >= D("1e24"):
-        return int(n.to_integral_value(rounding=ROUND_HALF_UP))
-    return float(n.quantize(D("0.01"), rounding=ROUND_HALF_UP))
+def truncate(n):
+    """Potong setelah dua desimal. Pecahan dipertahankan selama perhitungan."""
+    number = n if isinstance(n, Fraction) else Fraction(str(n))
+    cents = int(number * 100)
+    if cents % 100 == 0:
+        return cents // 100
+    return float(D(cents).scaleb(-2))
 
 
 def letter_for(n):
@@ -194,28 +210,32 @@ def calculate(course, source=None):
     report = dict(letter="", points=None, quality=None, final=None, groups=[], issues=[],
                   minimum=None, maximum=None, advice="", weight=0, ready=False)
     weighted = []
-    assessed_weight = ZERO
-    earned = ZERO
+    assessed_weight = Fraction(0)
+    earned = Fraction(0)
     report.update(interim=None, interim_letter="", assessed_weight=0, unallocated=None)
     for g in course["groups"]:
         values = []
         named = []
         for i in g["items"]:
             official = rows.get(i["ref"], {}).get("score")
-            score = official if official is not None else i["manual"]
+            score = i["manual"] if i.get("override") or official is None else official
             if score is not None:
-                values.append(dec(score))
-                named.append((dec(score), i["name"]))
+                points = Fraction(str(truncate(score)))
+                values.append(points)
+                named.append((points, i["name"]))
         count = len(g["items"])
         keep = g["best"] or count
         pending = count - len(values)
-        w = dec(g["weight"] or 0)
+        w = Fraction(str(g["weight"] or 0))
         values.sort(reverse=True)
         chosen = values[:keep]
-        avg = sum(chosen, ZERO) / len(chosen) if chosen else None
+        score_sum = sum(chosen, Fraction(0))
+        avg = score_sum / len(chosen) if chosen else None
         detail = dict(id=g["id"], name=g["name"], count=count, pending=pending, weight=g["weight"],
-                      mean=rounded(avg) if avg is not None else None, keep=keep,
-                      contribution=rounded(avg*w/100) if avg is not None and not pending else None,
+                      score_sum=truncate(score_sum), used_count=len(chosen),
+                      mean=truncate(avg) if avg is not None else None, keep=keep,
+                      contribution=truncate(avg*w/100)
+                      if chosen and g["weight"] is not None else None,
                       selected=[{"name": name, "score": float(v)} for v,name in
                                 sorted(named, key=lambda pair: pair[0], reverse=True)[:keep]] if g["best"] else [],
                       target=None)
@@ -225,13 +245,13 @@ def calculate(course, source=None):
         elif w > 0 and (not count or keep > count):
             report["issues"].append(f'Lengkapi jumlah penilaian {g["name"]} sesuai aturan terbaik.')
         if w and chosen:
-            # A student may enter the first quiz before adding all planned rows.
-            assessed_weight += w * len(chosen) / keep
-            earned += sum(chosen, ZERO) * w / keep
+            # Each assessed category contributes its current mean once, at its full weight.
+            assessed_weight += w
+            earned += avg * w
         if w and count and keep <= count:
             weighted.append((values, pending, keep, w, detail))
     weights = sum((dec(g["weight"] or 0) for g in course["groups"]), ZERO)
-    report["weight"] = rounded(weights)
+    report["weight"] = truncate(weights)
     mode = course["mode"]
     if mode == "letter":
         report["issues"] = [] if course["letter"] else ["Pilih nilai huruf atau status akademik."]
@@ -244,41 +264,51 @@ def calculate(course, source=None):
     else:
         if assessed_weight:
             current = earned / assessed_weight
-            report.update(interim=rounded(current), interim_letter=letter_for(current),
-                          assessed_weight=rounded(assessed_weight))
+            report.update(interim=truncate(current), interim_letter=letter_for(current),
+                          assessed_weight=truncate(assessed_weight))
         if weights == 0:
             report["issues"].append("Isi minimal satu bobot di atas 0%.")
         elif weights < 100 and not course.get("weights_complete"):
             # Show a conditional plan while the student is still listing assessments.
             remainder = HUNDRED - weights
-            rest = {"weight": rounded(remainder), "target": None}
+            rest = {"weight": truncate(remainder), "target": None}
             report["unallocated"] = rest
-            weighted.append(([], 1, 1, remainder, rest))
+            weighted.append(([], 1, 1, Fraction(remainder), rest))
         if not report["issues"]:
             def evaluate(targets):
-                result = ZERO
+                result = Fraction(0)
                 for (known, missing, k, w, _), target in zip(weighted, targets):
                     selected = sorted(known + [target]*missing, reverse=True)[:k]
-                    result += sum(selected, ZERO) * w / (100*k)
-                return min(HUNDRED, result)
-            low = evaluate([ZERO]*len(weighted))
-            high = evaluate([HUNDRED]*len(weighted))
-            report.update(minimum=rounded(low), maximum=rounded(high))
+                    result += sum(selected, Fraction(0)) * w / (100*k)
+                return min(100, result)
+            low = evaluate([0]*len(weighted))
+            high = evaluate([100]*len(weighted))
+            report.update(minimum=truncate(low), maximum=truncate(high))
             if not any(missing for _, missing, *_ in weighted):
-                report.update(final=rounded(low), letter=letter_for(low), advice="complete")
-            elif high < 55:
-                report["advice"] = "impossible"
+                report.update(final=truncate(low), letter=letter_for(low), advice="complete")
+            elif low >= 55:
+                report["advice"] = "secured"
+                for _, missing, _, _, detail in weighted:
+                    if missing:
+                        detail["target"] = 0
             else:
-                # Find the smallest integral shift from each group's observed average
-                # that jointly reaches 55, while respecting the exact top-K rule.
-                # Ridge regression with one coefficient per assessment type.
-                # Two prior observations shrink sparse categories towards the course mean.
-                observed = [score for values, *_ in weighted for score in values]
-                prior = sum(observed)/len(observed) if observed else D(55)
-                baseline = [int((sum(v) + 2*prior)/(len(v) + 2)) for v, *_ in weighted]
-                def targets(shift):
-                    return [max(0, min(100, b + shift)) for b in baseline]
-                lo, hi = -100, 100
+                if high < 55:
+                    # One pending group alone could reach 55 at this upper bound.
+                    hi = min(1 + int(5500*k/(w*min(k, missing)))
+                             for _, missing, k, w, _ in weighted if missing)
+                    lo = 101
+                    def targets(score):
+                        return [score] * len(weighted)
+                    report["advice"] = "impossible"  # Without extra credit.
+                else:
+                    observed = [score for values, *_ in weighted for score in values]
+                    prior = sum(observed)/len(observed) if observed else Fraction(55)
+                    # Two prior observations shrink sparse categories towards the course mean.
+                    baseline = [min(100, int((sum(v) + 2*prior)/(len(v) + 2))) for v, *_ in weighted]
+                    def targets(shift):
+                        return [max(0, min(100, b + shift)) for b in baseline]
+                    lo, hi = -100, 100
+                    report["advice"] = "plan"
                 while lo < hi:
                     mid = (lo + hi) // 2
                     if evaluate(targets(mid)) >= 55:
@@ -288,12 +318,11 @@ def calculate(course, source=None):
                 for entry, target in zip(weighted, targets(lo)):
                     if entry[1]:
                         entry[4]["target"] = target
-                report["advice"] = "secured" if low >= 55 else "plan"
     letter = report["letter"]
     if letter in POINTS:
         report["points"] = float(POINTS[letter])
         if course["sks"]:
-            report.update(ready=True, quality=rounded(POINTS[letter]*course["sks"]))
+            report.update(ready=True, quality=truncate(POINTS[letter]*course["sks"]))
     return report
 
 
@@ -312,8 +341,8 @@ def semester(courses, reports):
         elif c["sks"] and r["interim_letter"]:
             estimate_credits += c["sks"]
             estimate_quality += POINTS[r["interim_letter"]] * c["sks"]
-    estimate = rounded((quality + estimate_quality)/(credits + estimate_credits)) if estimate_credits else None
-    return dict(registered=registered, credits=credits, passed=passed, quality=rounded(quality),
+    estimate = truncate((quality + estimate_quality)/(credits + estimate_credits)) if estimate_credits else None
+    return dict(registered=registered, credits=credits, passed=passed, quality=truncate(quality),
                 estimate=estimate, estimate_credits=credits + estimate_credits,
-                ip=rounded(quality/credits) if credits else None,
+                ip=truncate(quality/credits) if credits else None,
                 pending=sum(not r["ready"] for r in reports))

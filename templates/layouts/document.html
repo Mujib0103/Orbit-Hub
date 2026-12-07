@@ -35,11 +35,16 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   {%- block gaya_tata_letak %}{% endblock %}
   {%- block gaya %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/langit.css') }}">
+  <script type="module" src="{{ url_for('static', filename='js/langit.js') }}"></script>
   <script type="module" src="{{ url_for('static', filename='js/orbit.js') }}"></script>
   {%- block skrip_tata_letak %}{% endblock %}
   {%- block skrip %}{% endblock %}
 </head>
 <body class="{% block kelas_badan %}{% endblock %}">
+<div id="langit-situs" class="semesta" aria-hidden="true">
+  <canvas></canvas><div class="langit__planet langit__planet--cincin"><i></i></div><div class="langit__planet langit__planet--bulan"></div>
+</div>
 {% block badan %}{% endblock %}
 </body>
 </html>

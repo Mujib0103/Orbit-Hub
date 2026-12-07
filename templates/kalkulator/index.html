@@ -29,11 +29,13 @@
 <label>Nama mata kuliah<input name="name" placeholder="Mis. Statistika" maxlength="400" {% if not snapshot.get('courses') %}required{% endif %}></label>
 <fieldset class="scheme-picker">
   <legend>Cara menyusun penilaian</legend>
-  {% for value, name, note, symbol in [('manual', 'Susun manual', 'Pakai bobot dari kontrak kuliahmu.', 'edit'), ('rekomendasi', 'Pakai rekomendasi', 'Pilih contoh susunan, lalu sesuaikan bobotnya.', 'orbit')] %}
+  {% for value, name, note, symbol in [('manual', 'Susun manual', 'Pakai bobot dari kontrak kuliahmu.', 'edit'), ('rekomendasi', 'Pakai rekomendasi', 'Pilih contoh susunan, lalu sesuaikan bobotnya.', 'orbit'), ('letter', 'Nilai huruf langsung', 'Masukkan SKS dan huruf yang diberikan dosen.', 'edit')] %}
   <label class="scheme-option"><input type="radio" name="setup" value="{{ value }}" {% if loop.first %}checked{% endif %}>
     <span class="scheme-icon">{{ icon(symbol) }}</span><span><strong>{{ name }}</strong><small>{{ note }}</small></span>
     <span class="scheme-check" aria-hidden="true">{{ icon('check') }}</span>
   </label>{% endfor %}
+  <div class="direct-letter"><label>Jumlah SKS<input type="number" name="sks" min="1" max="100" step="1" placeholder="Mis. 3"></label>
+  <label>Nilai huruf<select name="letter"><option value="">Pilih nilai</option>{% for l in letters %}<option>{{ l }}</option>{% endfor %}</select></label></div>
   <div class="scheme-examples"><p>Pilih yang paling mirip dengan cara dosenmu menilai.</p>
     {% for key,(name, components) in schemes.items() %}
     <label class="scheme-option"><input type="radio" name="preset" value="{{ key }}" {% if loop.first %}checked{% endif %}>

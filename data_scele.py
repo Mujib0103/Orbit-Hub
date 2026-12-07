@@ -1,12 +1,14 @@
 """Baca layanan Moodle mobile dengan identitas dari login SCELE."""
 import html
 import math
+import sys
 import re
 from datetime import datetime, timezone, timedelta
 
 import requests
 from akun_scele import SceleTidakTersedia, kirim
-from kalkulator import kind
+from fractions import Fraction
+from kalkulator import dec, kind, truncate
 
 WIB = timezone(timedelta(hours=7))
 
@@ -45,17 +47,57 @@ def number(value):
         return n if math.isfinite(n) else None
 
 
-def percentage(row):
-    if row.get("gradeishidden") not in (None, False, 0, "0", ""):
-        return None
+POINT_NUMBER = r"-?\d+(?:[.,]\d+)?"
+GRADE_SYNC_VERSION = "poin-scele-2"
+
+
+def grade_values(row):
+    """Return calculator points and the Moodle percentage as separate values."""
+    shown = plain(str(row["gradeformatted"])) if row.get("gradeformatted") is not None else ""
     raw = number(row.get("graderaw"))
-    if raw is None:
-        raw = number(row.get("gradeformatted"))
-    low, high = number(row.get("grademin")), number(row.get("grademax"))
-    if raw is not None and low is not None and high is not None and high > low:
-        return min(100, max(0, (raw-low)*100/(high-low)))
     percent = number(row.get("percentageformatted"))
-    return min(100, max(0, percent)) if percent is not None else None
+    low, high = number(row.get("grademin")), number(row.get("grademax"))
+    bounds = re.fullmatch(rf"({POINT_NUMBER})\s*[-–—]\s*({POINT_NUMBER})", plain(row.get("rangeformatted")))
+    if bounds:
+        if low is None:
+            low = number(bounds[1])
+        if high is None:
+            high = number(bounds[2])
+
+    if shown.endswith("%"):
+        if percent is None:
+            percent = number(shown)
+    else:
+        points = re.fullmatch(rf"({POINT_NUMBER})(?:\s*/\s*({POINT_NUMBER}))?(?:\s*\([^)]*\))?", shown)
+        if points:
+            if raw is None:
+                raw = number(points[1])
+            if high is None:
+                high = number(points[2])
+
+    low = 0 if low is None else low
+    # A small rubric (e.g. 8/10) is converted as before. An extended point
+    # scale (e.g. 0–130) already includes the lecturer's extra points.
+    if high is not None and high > low:
+        span = Fraction(dec(high)) - Fraction(dec(low))
+        if raw is not None:
+            normalized = (Fraction(dec(raw)) - Fraction(dec(low))) * 100 / span
+            score = raw if high >= 100 else normalized
+            if percent is None:
+                percent = normalized
+        elif percent is not None and high >= 100:
+            score = Fraction(dec(low)) + Fraction(dec(percent)) * span / 100
+        else:
+            score = percent
+    elif raw is not None and (percent is None or raw >= percent):
+        score = raw
+    else:
+        score = percent
+
+    def nonnegative(value):
+        return truncate(max(0, value)) if value is not None and value <= sys.float_info.max else None
+
+    return nonnegative(score), nonnegative(percent)
 
 
 def gradebook(data, userid):
@@ -64,10 +106,12 @@ def gradebook(data, userid):
               for g in user.get("gradeitems", []) if all(g.get(k) in visible for k in ("gradeishidden", "itemhidden", "gradeisexcluded"))]
     cats = {str(g["iteminstance"]): g for g in grades if g.get("itemtype") == "category" and g.get("iteminstance")}
     out = []
+    category_weights = {}
     for g in grades:
         ty = g.get("itemtype", "")
-        if ty in ("category", "course"):
+        if ty in ("category", "course") or g.get("itemmodule") in ("resource", "page", "url", "label", "book", "survey", "feedback", "attendance"):
             continue
+        score, percent = grade_values(g)
         parent = cats.get(str(g.get("categoryid")), {})
         name = plain(g.get("itemname")) or "Penilaian"
         ref = str(g.get("id") or f'{ty}-{g.get("itemmodule")}-{g.get("iteminstance")}-{name}')
@@ -87,8 +131,21 @@ def gradebook(data, userid):
             weight *= factor / 100
             cat = cats.get(str(cat.get("categoryid")))
         category = plain(parent.get("itemname")) or kind(name) or name
-        out.append(dict(ref=ref, name=name, score=percentage(g), shown=plain(g.get("gradeformatted")),
+        # Empty leaves may carry weights from the syllabus but never become scores.
+        category_weights.setdefault(category, []).append(weight)
+        if score is None:
+            continue
+        shown = plain(str(g["gradeformatted"])) if g.get("gradeformatted") is not None else ""
+        if not shown and number(g.get("graderaw")) is not None:
+            shown = str(g["graderaw"])
+            if number(g.get("grademax")) is not None:
+                shown += " / " + str(g["grademax"])
+        out.append(dict(ref=ref, name=name, score=score, percent=percent, shown=shown,
                         category=category, effective_weight=weight))
+    for row in out:
+        weights = category_weights[row["category"]]
+        row["category_weight"] = (float(sum(dec(w) for w in weights))
+                                  if None not in weights and len(set(weights)) == 1 else None)
     return out
 
 
@@ -99,23 +156,34 @@ def component_rows(rows):
     """Trim cached rows from the older, broader sync to the current grade fields."""
     result = []
     for row in rows:
-        if row.get("total") or row.get("excluded"):
+        if row.get("total") or row.get("excluded") or row.get("score") is None:
             continue
         grade = {k: row.get(k) for k in GRADE_FIELDS}
+        if "category_weight" in row:
+            grade["category_weight"] = row["category_weight"]
+        if "percent" in row:
+            grade["percent"] = row["percent"]
+            grade["score"] = truncate(grade["score"])
+        else:
+            # Earlier snapshots stored a normalized score and the gradebook display.
+            # Recover the published points when possible, including offline reads.
+            grade["score"], grade["percent"] = grade_values({
+                "gradeformatted": row.get("shown"), "percentageformatted": row["score"],
+            })
         grade["category"] = grade["category"] or kind(grade["name"]) or grade["name"]
         result.append(grade)
     return result
 
 
 def grade_snapshot(previous):
-    if not previous or previous.get("scope") == "grades":
+    if not previous:
         return previous
     courses = {}
     for cid, course in previous.get("courses", {}).items():
         courses[cid] = dict(id=cid, name=course["name"], short=course.get("short", ""),
                             grades=component_rows(course.get("grades", [])))
     old_warnings = set(previous.get("warnings", []))
-    warnings = [c["name"] for c in courses.values() if f'{c["name"]} · nilai' in old_warnings]
+    warnings = list(previous.get("warnings", [])) if previous.get("scope") == "grades" else [c["name"] for c in courses.values() if f'{c["name"]} · nilai' in old_warnings]
     return dict(scope="grades", courses=courses, when=previous.get("when", ""), warnings=warnings)
 
 

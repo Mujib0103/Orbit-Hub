@@ -1,9 +1,10 @@
-from flask import Flask, abort, redirect, render_template, url_for
+from flask import Flask, abort, make_response, redirect, render_template, url_for
 from werkzeug.routing import BuildError
 
 from akademik import bp as akademik
 from akun_scele import pasang_login
 from konten import FITUR
+from kalkulator import truncate
 from modul_focus import bp as focus_bp
 
 def alamat_modul(fitur):
@@ -28,12 +29,14 @@ def create_app():
             return "—"
         if isinstance(nilai, int):
             return str(nilai)
-        return f"{nilai:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+        return f"{truncate(nilai):.2f}".rstrip("0").rstrip(".").replace(".", ",")
 
     @app.get("/")
     def beranda():
         kartu = [{**item, "tersedia": bool(alamat_modul(item))} for item in FITUR]
-        return render_template("beranda.html", kartu=kartu)
+        response = make_response(render_template("beranda.html", kartu=kartu))
+        response.cache_control.no_cache = True
+        return response
 
     @app.get("/fitur/<slug>", strict_slashes=False)
     def halaman_fitur(slug):
