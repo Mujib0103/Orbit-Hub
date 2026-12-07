@@ -30,12 +30,12 @@ Saat terminal menampilkan `Running on http://127.0.0.1:5000`, buka http://127.0.
 
 ## Ambil nilai dari SCELE
 
-1. Masuk dengan akun lokal SCELE Fasilkom UI, buka **Nilai SCELE**, lalu pilih **Sinkronkan nilai**.
+1. Masuk dengan akun lokal SCELE Fasilkom UI. Saat pertama membuka **Kalkulator IP** atau **Nilai SCELE** setelah login, Orbit mengambil nilai komponen kelasmu. Untuk mengambil nilai yang baru terbit selama sesi itu, pilih **Sinkronkan nilai**.
 2. Buka salah satu kelas. Nilai ditampilkan per jenis sesuai buku nilai dosen, misalnya kuis, lab, UTS, UAS, presentasi, atau proyek akhir. Angka 0 tetap dihitung. Nilai yang belum terbit ditandai kosong.
-3. Pilih **Gunakan di kalkulator**, isi SKS, lalu periksa bobot dan aturan nilai terbaik di kontrak kuliah. Kamu bisa mengisi nilai kosong secara manual. Saat nilai resmi terbit, sinkronkan kembali.
+3. Pilih **Gunakan di kalkulator**, isi SKS, lalu periksa bobot dan aturan nilai terbaik di kontrak kuliah. Hanya komponen yang sudah dinilai yang diimpor. Nilai 0 dan bonus di atas 100 ikut masuk. Kamu dapat mengganti atau mengosongkan nilai SCELE di kalkulator; pilih **Pakai nilai SCELE** untuk kembali mengikuti buku nilai. Untuk ujian mendatang, tambahkan baris kosong secara manual.
 4. Buka **Tanya Orbit** di panel target C untuk melihat saran berdasarkan nilai saat ini. Ketika ada target yang bisa dikejar, tombol di bawah saran membuka kelompok penilaian yang dituju.
 
-Setelah login, aplikasi memanggil daftar kelas untuk memperoleh ID dan nama matkul, kemudian meminta buku nilai mahasiswa untuk setiap kelas. Yang disimpan dari laporan adalah nama komponen, jenis, ID pencocokan, nilai yang ditampilkan, nilai skala 100, dan bobot bila tersedia. Tugas, berkas, forum, kalender, serta notifikasi tidak diminta. Jika buku nilai suatu kelas gagal dibaca, Orbit menandai kelas tersebut dan memakai nilai komponen terakhir yang tersedia. Agenda di beranda memakai jadwal contoh.
+Setelah login, aplikasi memanggil daftar kelas untuk memperoleh ID dan nama matkul, kemudian meminta buku nilai mahasiswa untuk setiap kelas. Yang disimpan dari laporan adalah nama komponen, jenis, ID pencocokan, nilai yang ditampilkan, persentase SCELE, nilai yang dipakai kalkulator, dan bobot bila tersedia. Tugas, berkas, forum, kalender, serta notifikasi tidak diminta. Jika buku nilai suatu kelas gagal dibaca, Orbit menandai kelas tersebut dan memakai nilai komponen terakhir yang tersedia. Agenda di beranda memakai jadwal contoh.
 
 Alur diuji memakai respons simulasi SCELE. Akses langsung memerlukan akun dan koneksi ke layanan Moodle mobile kampus. Adaptasi login dari `scele-cli` menggunakan lisensi di `docs/LICENSE-scele-cli.md`.
 
@@ -51,13 +51,15 @@ Buka **Fitur → Kalkulator IP → Buka fitur**. Tambahkan nama mata kuliah, pil
 
 ## Cara hitung dan rekomendasi
 
-Nilai dikonversi ke skala 100. Setiap jenis memakai rata-rata N nilai terbaik atau semua nilai. Kontribusinya adalah rata-rata × bobot / 100. Jumlahkan seluruh kontribusi, batasi pada 100, lalu konversikan ke huruf menggunakan batas sebelum pembulatan. Mata kuliah dengan bobot belum lengkap atau nilai belum terisi ditandai untuk dilengkapi.
+Nilai tiap kegiatan boleh melebihi 100 jika ada poin bonus. Misalnya, kuis 105 berbobot 20% menyumbang 21 poin. Untuk skala SCELE dengan maksimum 100 atau lebih, kalkulator memakai poin yang diperoleh. Misalnya Lab 07 dengan skor 130 dari 130 menampilkan 100% di SCELE dan masuk sebagai 130 ke kalkulator. Pada rubrik yang maksimumnya di bawah 100, skor dikonversi supaya dapat dibandingkan, misalnya 8 dari 10 menjadi 80. Jika nilai lama tersimpan sebagai 100, pilih **Sinkronkan nilai** lagi untuk mengambil bonus dari buku nilai. Setiap jenis memakai rata-rata N nilai terbaik atau semua nilai. Kontribusinya adalah rata-rata × bobot / 100. Jumlahkan seluruh kontribusi, batasi pada 100, lalu konversikan ke huruf menggunakan batas sebelum pembulatan. Mata kuliah dengan bobot belum lengkap atau nilai belum terisi ditandai untuk dilengkapi.
 
-Rata-rata sementara = jumlah poin dari slot yang sudah dinilai ÷ bobot slot tersebut × 100. Misalnya, 1 dari 2 kuis berbobot total 20% mendapat 80 dan UTS berbobot 30% mendapat 60. Nilai sementara adalah (80 × 10 + 60 × 30) ÷ 40 = 65. Jika hanya 2 kuis terbaik yang dipakai, tiap slot terbaik membawa separuh bobot kuis. Nilai nol ikut dihitung dan kolom kosong dilewati. Bobot yang belum ditentukan belum masuk rata-rata. Perkiraan IP memakai huruf sementara untuk mata kuliah yang belum selesai dan huruf akhir untuk mata kuliah yang sudah lengkap, dibobot SKS.
+Kalkulator memotong nilai masukan hingga dua desimal, misalnya 7,98999 menjadi 7,98. Untuk setiap jenis penilaian, jumlahkan nilai terisi yang dipakai, bagi dengan banyaknya nilai tersebut, lalu kalikan bobot / 100. Rata-rata sementara memakai jumlah kontribusi dibagi total bobot jenis yang sudah berisi nilai, dikali 100. Hasil antarjenis dijumlahkan dengan presisi penuh, kemudian hasil tampilan dipotong dua desimal. Contoh tujuh Lab berjumlah 653 dengan bobot 10% menghasilkan rerata 93,28 dan kontribusi 9,32. Rencana target C tetap memperhitungkan kegiatan kosong yang dijadwalkan dan aturan N terbaik.
+
+Untuk mata kuliah yang hanya memberikan huruf, pilih **Nilai huruf langsung** saat menambah mata kuliah, kemudian isi SKS dan hurufnya. Mode ini juga tersedia di pengaturan mata kuliah. IP semester dihitung dari total mutu dibagi total SKS yang sudah memiliki bobot nilai.
 
 Mutu = SKS × bobot huruf. IP = jumlah mutu ÷ jumlah SKS yang memiliki bobot huruf. D dan E tetap masuk penyebut. T berbobot 0. I, BS, dan mata kuliah yang belum lengkap menunggu nilai akhir. Contoh enam mata kuliah pada tombol **Coba contoh 18 SKS** menghasilkan 52,4 mutu, 15 SKS lulus, dan IP 2,91.
 
-Asisten nilai menggunakan regresi lokal sederhana dengan satu parameter per jenis penilaian. Kategori dengan sedikit nilai mendekati rata-rata mata kuliah. Jika seluruh nilai kosong, titik awalnya 55. Pencarian target memakai bobot dan aturan terbaik yang sama dengan kalkulator. Hasilnya adalah satu rencana yang memenuhi batas 55 jika setiap kegiatan tersisa memperoleh setidaknya target yang ditampilkan. Asisten juga menghitung nilai minimum dan maksimum yang mungkin, termasuk ketika C sudah aman atau sudah tidak terjangkau. Model berjalan di Python tanpa kunci API.
+Orbit menghitung target C di Python dengan bobot dan aturan nilai terbaik yang sama dengan kalkulator. Untuk jenis yang baru punya sedikit nilai, perkiraannya juga memakai rata-rata mata kuliah. Rentang awal mengasumsikan nilai 0 sampai 100 untuk kegiatan yang belum dinilai. Jika semua kegiatan tersisa mendapat 100 dan hasilnya masih di bawah 55, Orbit menampilkan target yang diperlukan apabila dosen menyediakan bonus.
 
 ## Penyimpanan
 

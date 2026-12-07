@@ -24,10 +24,10 @@
 {% block kelas_badan %}page-landing{% endblock %}
 {% block gaya %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/scene.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v='orbit-nilai') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css', v='lintasan-3') }}">
 {%- endblock %}
 {% block skrip %}
-  <script type="module" src="{{ url_for('static', filename='js/landing.js', v='orbit-nilai') }}"></script>
+  <script type="module" src="{{ url_for('static', filename='js/landing.js', v='lintasan-3') }}"></script>
 {%- endblock %}
 
 {%- set PRODUK = {
@@ -59,7 +59,7 @@
   {{ scene("horizon", id="langit-utama", seed=7) }}
   <div class="container landing-hero__inner">
     <div class="landing-hero__copy">
-      <p class="eyebrow landing-hero__eyebrow">Orbit Hub · DDP 1</p>
+      <p class="eyebrow landing-hero__eyebrow">Orbit Hub</p>
       <h1 id="judul-utama" class="landing-hero__title">
         <span class="landing-hero__line">Setiap semester</span>
         <span class="landing-hero__line">punya <em class="keyword">lintasan.</em></span>
@@ -74,7 +74,6 @@
         <span>{{ kartu|length }} modul di katalog · {% if jumlah_siap %}{{ jumlah_siap }} siap dipakai{% else %}semua masih pratinjau{% endif %}</span>
         {%- endif %}
         <span>Kalkulator bisa dipakai tanpa akun</span>
-        <span>Proyek mahasiswa DDP 1</span>
       </p>
     </div>
   </div>
@@ -180,13 +179,15 @@
           <thead><tr><th scope="col">Mata kuliah</th><th scope="col">SKS</th><th scope="col">Nilai</th><th scope="col">Bobot</th></tr></thead>
           <tbody>
             <tr><th scope="row">Mata kuliah A</th><td>3</td><td>A</td><td>4,00</td></tr>
-            <tr><th scope="row">Mata kuliah B</th><td>2</td><td>B</td><td>3,00</td></tr>
+            <tr><th scope="row">Mata kuliah B</th><td>2</td><td><select class="contoh-huruf" aria-label="Nilai mata kuliah B pada simulasi">{% for letter, bobot in [('A',4),('A-',3.7),('B+',3.3),('B',3),('B-',2.7),('C+',2.3),('C',2),('D',1),('E',0)] %}<option value="{{ bobot }}" {% if letter == 'B' %}selected{% endif %}>{{ letter }}</option>{% endfor %}</select></td><td data-demo-bobot>3,00</td></tr>
           </tbody>
         </table>
         <div class="gauge" role="img" aria-label="IP contoh 3,60 dari skala 4,00; target 3,75 ditandai garis">
           <svg class="gauge__art" viewBox="0 0 200 116" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="warna-busur"><stop stop-color="#8174ef"/><stop offset=".48" stop-color="#bfaaff"/><stop offset="1" stop-color="#71d5ef"/></linearGradient></defs>
             <path class="gauge__track" d="M 16 104 A 84 84 0 0 1 184 104" pathLength="100"/>
-            <path class="gauge__value" d="M 16 104 A 84 84 0 0 1 184 104" pathLength="100" style="--value: 90"/>
+            <path class="gauge__value" d="M 16 104 A 84 84 0 0 1 184 104" pathLength="100" style="--value: 90; stroke:url(#warna-busur)"/>
+            <g class="gauge__satellite" style="--angle:162deg"><circle cx="16" cy="104" r="7" class="gauge__halo"/><circle cx="16" cy="104" r="3" class="gauge__light"/></g>
             <path class="gauge__target" d="M 172.6 89.6 L 192.2 85.7"/>
           </svg>
           <p class="gauge__number" aria-hidden="true">3,60</p>
@@ -196,7 +197,7 @@
       <p class="instrumen__formula"><span class="visually-hidden">Rumus: </span>(3 × 4,00 + 2 × 3,00) ÷ 5 SKS = <b>3,60</b></p>
       <div class="instrumen__scenario">
         <p class="instrumen__scenario-title">{{ icon("orbit") }}<span>Skenario</span></p>
-        <p>Target <b>3,75</b> setelah 3 SKS lagi → rata-rata yang dibutuhkan <b>4,00</b>, tepat di batas atas skala.</p>
+        <p data-demo-target>Target <b>3,75</b> setelah 3 SKS lagi → rata-rata yang dibutuhkan <b>4,00</b>, tepat di batas atas skala.</p>
         <div class="meter" aria-hidden="true"><span class="meter__fill" style="--fill: 100%"></span></div>
         <p class="meter__scale" aria-hidden="true"><span>0</span><span>rata-rata dibutuhkan</span><span>4,00</span></p>
       </div>
@@ -320,12 +321,13 @@
         <ol class="beban" role="list" style="--cap: 21; --max: 30">
           {%- for no, jam in MINGGU %}
           <li class="beban__minggu{% if jam > 21 %} beban__minggu--lebih{% endif %}" style="--jam: {{ jam }}">
-            <span class="beban__nilai">{{ jam }} jam{% if jam > 21 %}<span class="visually-hidden">, melewati kapasitas 21 jam ({{ (jam * 100 / 21)|round|int }}%)</span>{% endif %}</span>
+            <button type="button" class="beban__pilih" data-jam="{{ jam }}" aria-pressed="{{ 'true' if no == 1 else 'false' }}"><span class="beban__nilai">{{ jam }} jam{% if jam > 21 %}<span class="visually-hidden">, melewati kapasitas 21 jam ({{ (jam * 100 / 21)|round|int }}%)</span>{% endif %}</span>
             <span class="beban__bar" aria-hidden="true"><span class="beban__isi"></span>{% if jam > 21 %}<span class="beban__lebih"></span>{% endif %}</span>
-            <span class="beban__label">Minggu {{ no }}</span>
+            <span class="beban__label">Minggu {{ no }}</span></button>
           </li>
           {%- endfor %}
-                  </ol>
+        </ol>
+        <p class="beban__detail" aria-live="polite">Minggu 1 · 14 dari 21 jam terpakai. Tersisa 7 jam.</p>
       </section>
 
       <section class="planner__panel planner__radar" aria-labelledby="radar-judul">

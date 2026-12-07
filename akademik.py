@@ -11,7 +11,7 @@ from flask import (Blueprint, abort, current_app, flash, g, jsonify, redirect,
                    render_template, request, session, url_for)
 
 from akun_scele import SceleTidakTersedia, formulir_valid, hapus_token, token_aktif
-from data_scele import SesiHabis, grade_snapshot, load_sync
+from data_scele import GRADE_SYNC_VERSION, SesiHabis, grade_snapshot, load_sync
 from kalkulator import LETTERS, SCALE, SCHEMES, calculate, make_course, merge_grades, norm, semester, validate
 
 bp = Blueprint("akademik", __name__)
@@ -42,6 +42,11 @@ def verify():
                 return jsonify(error="Sesi formulir berakhir. Muat ulang halaman."), 403
             abort(403)
     session.setdefault("csrf", secrets.token_urlsafe(32))
+    if (session.get("akun") and session.get("nilai_sync_dicoba") != GRADE_SYNC_VERSION
+            and request.method == "GET" and request.endpoint in {
+                "akademik.index", "akademik.editor", "akademik.dashboard"
+            }):
+        return refresh_grades()
 
 
 @bp.after_request
@@ -84,6 +89,25 @@ def read(con, owner_key=None):
                     course["mode"] = "components"
                 else:
                     course["saved_final"] = final
+    for course in courses:
+        old_grades = course_source(course, snapshot).get("grades", [])
+        empty = {r["ref"]: r.get("name") for r in old_grades if r.get("ref") and r.get("score") is None}
+        if not empty:
+            continue
+        kept_groups = []
+        for group_ in course["groups"]:
+            items = group_["items"]
+            kept = []
+            for item in items:
+                if item.get("ref") in empty and item.get("manual") is None and not item.get("override"):
+                    if not group_.get("best") and item["name"] == empty[item["ref"]]:
+                        continue
+                    item["ref"] = ""
+                kept.append(item)
+            if kept or not items or group_.get("weight") is not None:
+                group_["items"] = kept
+                kept_groups.append(group_)
+        course["groups"] = kept_groups
     return courses, grade_snapshot(snapshot), row[2]
 
 
@@ -146,7 +170,7 @@ def index():
     reports = [calculate(c, course_source(c, snapshot)) for c in courses]
     return render_template("kalkulator/index.html", courses=courses, rows=zip(courses, reports),
                            can_copy=can_copy, total=semester(courses, reports), snapshot=snapshot,
-                           scale=SCALE, schemes=SCHEMES)
+                           scale=SCALE, schemes=SCHEMES, letters=LETTERS)
 
 
 @bp.post("/kalkulator/tambah")
@@ -161,11 +185,21 @@ def add():
         if not name and not source:
             flash("Isi nama mata kuliah atau pilih kelas dari SCELE.")
             return redirect(url_for(".index"), 303)
-        existing = next((c for c in courses if source and c["source"] == source), None)
-        if existing:
-            return redirect(url_for(".editor", key=existing["id"]), 303)
         preset = "" if request.form.get("setup") == "manual" else request.form.get("preset")
         course = make_course(name or sources[source]["name"], preset, source)
+        if request.form.get("setup") == "letter":
+            letter = request.form.get("letter", "")
+            sks = request.form.get("sks", type=int)
+            if letter not in LETTERS or sks is None or not 1 <= sks <= 100:
+                flash("Pilih nilai huruf dan isi SKS antara 1 dan 100.")
+                return redirect(url_for(".index", _anchor="tambah"), 303)
+            course.update(mode="letter", letter=letter, sks=sks, groups=[])
+        existing = next((c for c in courses if source and c["source"] == source), None)
+        if existing:
+            if course["mode"] == "letter":
+                existing.update(mode="letter", letter=course["letter"], sks=course["sks"], revision=existing["revision"] + 1)
+                write(con, courses, snapshot, rev)
+            return redirect(url_for(".editor", key=existing["id"]), 303)
         if source:
             merge_grades(course, sources[source])
         course["revision"] = 1
@@ -271,6 +305,13 @@ def agenda():
 def sync():
     if not session.get("akun"):
         return redirect(url_for("akun.login"), 303)
+    redirect_response = refresh_grades()
+    return redirect_response or redirect(url_for(".dashboard"), 303)
+
+
+def refresh_grades():
+    # Coba sekali per sesi saat membuka nilai. Tombol sinkron tetap bisa dipakai kapan saja.
+    session["nilai_sync_dicoba"] = GRADE_SYNC_VERSION
     with db() as con:
         _, previous, before = read(con)
     try:
@@ -282,7 +323,7 @@ def sync():
         return redirect(url_for("akun.login"), 303)
     except (SceleTidakTersedia, requests.RequestException, KeyError, ValueError, TypeError):
         flash("Daftar kelas belum bisa diambil. Periksa koneksi dan izin Moodle mobile, lalu coba sinkron lagi.")
-        return redirect(url_for(".dashboard"), 303)
+        return None
     with db(True) as con:
         courses, snapshot, rev = read(con)
         if before == rev:
@@ -298,6 +339,5 @@ def sync():
                     merge_grades(c, src)
                     c["revision"] += 1
             write(con, courses, fresh, rev+1)
-    return redirect(url_for(".dashboard"), 303)
 
 

@@ -1,0 +1,52 @@
+body { isolation: isolate; }
+.semesta {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse at 95% 38%, rgb(95 82 164 / .16), transparent 43%),
+              radial-gradient(ellipse at 3% 72%, rgb(46 123 154 / .10), transparent 38%);
+}
+.semesta canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.langit__planet { position: absolute; aspect-ratio: 1; border-radius: 50%; }
+.langit__planet--cincin {
+  top: 22%; right: -1.3rem; width: clamp(56px, 9vw, 160px);
+  background: radial-gradient(circle at 25% 27%, #cbb9f0 0%, transparent 53%),
+    repeating-linear-gradient(161deg,#78629d 0 7%,#705883 9%,#8b75a9 16%,#493e73 22%);
+  box-shadow: inset -1.4rem -.75rem 2rem #191629, 0 0 2.2rem rgb(156 134 225 / .20); opacity: .72;
+}
+.langit__planet--cincin i {
+  position: absolute; inset: 34% -38%; border-radius: 50%; transform: rotate(-22deg);
+  border: 3px solid rgb(215 195 242 / .65); border-top-color: transparent;
+  box-shadow: 0 2px 0 rgb(138 137 210 / .56), 0 5px 0 rgb(160 147 205 / .24);
+}
+.langit__planet--bulan { top: 71%; left: 3%; width: clamp(17px,3vw,42px); opacity: .75;
+  background: radial-gradient(circle at 30% 24%, #d3edf2, #6fabc0 36%, #31466d 68%, #191b39);
+  box-shadow: -2px -1px 12px rgb(129 187 211 / .2); }
+:root[data-tema="terang"] .semesta { opacity: .75; }
+.sky-toggle { color: var(--color-text-secondary); background: var(--color-surface); border: 1px solid var(--color-border);
+  border-radius: 2rem; padding: .45rem .85rem; cursor: pointer; }
+.penutup { background: radial-gradient(75% 90% at 50% 110%, var(--color-accent-soft), transparent 75%); }
+.penutup__art::before { content: ""; position: absolute; top: 14%; left: 5%; width: 3px; height: 3px;
+  border-radius: 50%; background: var(--color-cyan); box-shadow: 0 0 10px var(--color-cyan), -5px -2px 8px var(--color-accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .langit__planet { translate: var(--sky-x,0px) var(--sky-y,0px); animation: planet-drift 26s ease-in-out infinite alternate; }
+  .langit__planet--bulan { animation-duration: 16s; animation-direction: alternate-reverse; }
+  .penutup__planet { animation: horizon-rise 14s ease-in-out infinite alternate; }
+  .penutup__ring { animation: horizon-ring 16s ease-in-out infinite alternate; }
+  .penutup__art::before { animation: close-transit 11s linear infinite; }
+}
+@keyframes planet-drift { from { transform: translate(0,-8px) rotate(-4deg); } to { transform: translate(-18px,16px) rotate(5deg); } }
+@keyframes horizon-rise { to { transform: translateY(-15px) scale(1.025); } }
+@keyframes horizon-ring { to { transform: translate(var(--sky-x,0px),-12px) rotate(3deg); } }
+.detail { background: transparent; }
+.detail .langit { opacity:.48; }
+.landing-hero::after { content:""; position:absolute; top:9%; left:48%; width:clamp(32px,5vw,80px); height:2px;
+  transform:rotate(24deg); background:linear-gradient(to right,transparent,#dcf2ff);
+  opacity:0; pointer-events:none; }
+@media (prefers-reduced-motion: no-preference) {
+  .landing-hero::after { animation:hero-comet 10s linear infinite; }
+}
+@keyframes hero-comet { 0%,62% { opacity:0; translate:0 0; } 65% { opacity:.8; } 80%,100% { opacity:0; translate:35vw 15.6vw; } }
+html[data-sky-paused] .landing-hero::after { animation-play-state:paused; }
+@keyframes close-transit { 0% { opacity: 0; } 12%,72% { opacity: .85; } 85%,100% { transform: translate(90vw,17vh); opacity: 0; } }
+html[data-sky-paused] :is(.langit__planet,.penutup__planet,.penutup__ring,.gauge__halo,.peta__aliran),
+html[data-sky-paused] .penutup__art::before, html[data-sky-paused] .beban__isi::after { animation-play-state: paused; }
+@media (max-width: 42rem) { .langit__planet--cincin { right: -1.6rem; opacity: .48; } }

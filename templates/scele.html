@@ -25,8 +25,8 @@
   {% if connected.get(id) %}<a class="small-link" href="{{ url_for('akademik.editor',key=connected[id]) }}">Buka di kalkulator {{ icon('arrow-right') }}</a>
   {% else %}<form method="post" action="{{ url_for('akademik.add') }}">{{ csrf() }}<input type="hidden" name="source" value="{{ id }}"><button class="secondary">Gunakan di kalkulator {{ icon('arrow-right') }}</button></form>{% endif %}
   {% for jenis, rows in c.grades|groupby('category') %}
-    <section class="data-section"><h3>{{ jenis }}</h3><div class="scroll-table"><table><thead><tr><th>Kegiatan</th><th>Nilai SCELE</th><th>Skala 100</th></tr></thead><tbody>
-    {% for row in rows %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.shown if row.shown and row.shown not in ('-', '–', '—') else ('Belum dinilai' if row.score is none else row.score|angka) }}</td><td>{{ row.score|angka }}</td></tr>{% endfor %}
+    <section class="data-section"><h3>{{ jenis }}</h3><div class="scroll-table"><table><thead><tr><th>Kegiatan</th><th>Nilai SCELE</th><th>Persentase SCELE</th><th>Nilai di kalkulator</th></tr></thead><tbody>
+    {% for row in rows %}<tr><th scope="row">{{ row.name }}</th><td>{{ row.shown if row.shown and row.shown not in ('-', '–', '—') else ('Belum dinilai' if row.score is none else row.score|angka) }}</td><td>{{ (row.percent|angka ~ " %") if row.percent is not none else "—" }}</td><td>{{ row.score|angka }}</td></tr>{% endfor %}
     </tbody></table></div></section>
   {% else %}<p class="muted">Buku nilai belum menampilkan komponen untuk kelas ini. Kamu bisa menambahkannya di kalkulator.</p>{% endfor %}
 </div></details>
