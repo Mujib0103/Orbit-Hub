@@ -3,22 +3,34 @@
  *
  * Python decides WHAT is related (relations, distances, layout cells, focus
  * columns). This file decides HOW it looks: pixel geometry, edge routing,
- * highlight classes, minimap and keyboard movement between nodes.
+ * highlight attributes, semantic zoom, minimap and keyboard movement.
  *
- * Overview routing: nodes sit on a grid, so the gaps between columns (channels)
- * and between rows (lanes) never contain a node. Edges are orthogonal polylines
- * with rounded corners that travel only through those gaps. Edges into the
- * elective band share a horizontal "bus" between the two bands, one track per
- * source course, so each line stays traceable.
+ * Routing (overview). Nodes sit on a grid, so the gaps between columns
+ * (channels) and between rows (lanes) never contain a node.
+ *   - Mandatory → mandatory: cubic Bézier curves with horizontal tangents that
+ *     cross each channel; an edge that skips columns passes each intermediate
+ *     column through a "gate" (an empty cell or a lane) on a straight line, so
+ *     it never runs through an unrelated course.
+ *   - Into the elective band: each source course owns one trunk (down its
+ *     channel, along its own bus track, down the target column's channel), so
+ *     edges from the same course are bundled instead of drawn side by side.
+ * Every edge is a real direct prerequisite from the dataset. Nothing here adds,
+ * removes or infers relations.
  */
-export const G = Object.freeze({ W: 176, H: 56, GAP_X: 72, GAP_Y: 20, PAD: 72, HEAD: 58, BUS: 150, FOCUS_GAP_X: 110, FOCUS_PITCH_Y: 98 });
+export const G = Object.freeze({ W: 184, H: 64, GAP_X: 76, GAP_Y: 26, PAD: 56, HEAD: 74, FOCUS_GAP_X: 124, FOCUS_PITCH_Y: 100 });
 const PITCH_X = G.W + G.GAP_X;
 const PITCH_Y = G.H + G.GAP_Y;
 const SVG = "http://www.w3.org/2000/svg";
+/** Camera scale thresholds for semantic zoom. Node boxes never change size. */
+export const ZOOM_LEVELS = [[0.45, "far"], [0.8, "compact"], [1.35, "normal"], [Infinity, "detail"]];
+export const zoomLevel = (k) => ZOOM_LEVELS.find(([limit]) => k < limit)[1];
 
-function rounded(points, radius = 11) {
+const f = (n) => Math.round(n * 10) / 10;
+
+/** Orthogonal polyline with rounded corners (quadratic joins). */
+function rounded(points, radius = 16) {
   const pts = points.filter((p, i) => i === 0 || p[0] !== points[i - 1][0] || p[1] !== points[i - 1][1]);
-  let d = `M${pts[0][0]},${pts[0][1]}`;
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
   for (let i = 1; i < pts.length - 1; i += 1) {
     const [px, py] = pts[i - 1];
     const [cx, cy] = pts[i];
@@ -31,10 +43,23 @@ function rounded(points, radius = 11) {
     const ay = cy - ((cy - py) / l1) * r;
     const bx = cx + ((nx - cx) / l2) * r;
     const by = cy + ((ny - cy) / l2) * r;
-    d += ` L${ax},${ay} Q${cx},${cy} ${bx},${by}`;
+    d += ` L${f(ax)},${f(ay)} Q${f(cx)},${f(cy)} ${f(bx)},${f(by)}`;
   }
   const last = pts[pts.length - 1];
-  return `${d} L${last[0]},${last[1]}`;
+  return `${d} L${f(last[0])},${f(last[1])}`;
+}
+
+/** Smooth path through [x, y] waypoints: curves across channels, straight runs through gates. */
+function curved(points) {
+  let d = `M${f(points[0][0])},${f(points[0][1])}`;
+  for (let i = 1; i < points.length; i += 1) {
+    const [x0, y0] = points[i - 1];
+    const [x1, y1] = points[i];
+    if (y0 === y1 || points[i].straight) { d += ` L${f(x1)},${f(y1)}`; continue; }
+    const dx = (x1 - x0) * 0.5;
+    d += ` C${f(x0 + dx)},${f(y0)} ${f(x1 - dx)},${f(y1)} ${f(x1)},${f(y1)}`;
+  }
+  return d;
 }
 
 function el(tag, className, text) {
@@ -63,6 +88,7 @@ export class GraphView {
     this.mode = "overview";
     this.focusCode = null;
     this.out = new Set();
+    this.zoom = null;
     this.computeOverview();
     this.buildGuides();
     this.buildNodes();
@@ -72,24 +98,34 @@ export class GraphView {
   }
 
   /* ---------------------------------------------------------- geometry */
+  colLeft(col) { return G.PAD + col * PITCH_X; }
+  rowTop(band, row) { return (band === "core" ? this.coreTop : this.electiveTop) + row * PITCH_Y; }
+
   computeOverview() {
     const L = this.data.layout;
     const cols = Math.max(L.columns.length, L.elective_cols, 1);
     this.coreTop = G.PAD + G.HEAD;
     this.coreBottom = this.coreTop + L.core_rows * PITCH_Y - G.GAP_Y;
-    this.electiveTop = this.coreBottom + G.BUS;
+    // Bus tracks between the bands: one per course that has an elective successor.
+    const N = L.nodes;
+    this.busSources = [...new Set(this.data.edges.filter(([s, t]) => N[t].band === "elective" && N[s].band === "core").map(([s]) => s))]
+      .sort((a, b) => N[a].col - N[b].col || N[a].row - N[b].row);
+    this.busStep = 5;
+    this.bandHeadY = this.coreBottom + 40;
+    this.busTop = this.bandHeadY + 64;
     const electiveRows = L.elective_rows || 0;
+    this.electiveTop = this.busTop + Math.max(0, this.busSources.length - 1) * this.busStep + 40;
     this.worldW = G.PAD * 2 + cols * PITCH_X - G.GAP_X;
     this.worldH = (electiveRows ? this.electiveTop + electiveRows * PITCH_Y - G.GAP_Y : this.coreBottom) + G.PAD;
     this.cells = new Map();
     this.overview = new Map();
-    for (const [code, n] of Object.entries(L.nodes)) {
-      const x = G.PAD + n.col * PITCH_X;
-      const y = (n.band === "core" ? this.coreTop : this.electiveTop) + n.row * PITCH_Y;
-      this.overview.set(code, { x, y });
+    for (const [code, n] of Object.entries(N)) {
+      this.overview.set(code, { x: this.colLeft(n.col), y: this.rowTop(n.band, n.row) });
       this.cells.set(`${n.band}:${n.col}:${n.row}`, code);
     }
-    for (const header of L.clusters) this.cells.set(`elective:${header.col}:${header.row}`, "#header");
+    for (const header of L.clusters) {
+      for (let c = header.col; c < header.col + header.span; c += 1) this.cells.set(`elective:${c}:${header.row}`, "#header");
+    }
     this.world.style.width = `${this.worldW}px`;
     this.world.style.height = `${this.worldH}px`;
     this.edgeSvg.setAttribute("width", this.worldW);
@@ -100,7 +136,7 @@ export class GraphView {
   computeFocus(code) {
     const focus = this.data.focus[code];
     const entries = Object.entries(focus);
-    const tallest = Math.max(...entries.map(([, f]) => f[2]));
+    const tallest = Math.max(...entries.map(([, v]) => v[2]));
     const mid = this.coreTop + ((tallest - 1) * G.FOCUS_PITCH_Y) / 2;
     const pitch = G.W + G.FOCUS_GAP_X;
     const result = new Map();
@@ -126,6 +162,29 @@ export class GraphView {
     return this.mode === "focus" ? this.bounds(this.positions.keys()) : { x: 0, y: 0, w: this.worldW, h: this.worldH };
   }
 
+  /**
+   * Named camera frames (world rectangles), overview only.
+   * mandatory = semester columns with their headings; electives = elective band;
+   * sem-N = one semester column; all = whole map.
+   */
+  frame(name) {
+    const L = this.data.layout;
+    const coreW = Math.max(1, L.columns.length) * PITCH_X - G.GAP_X;
+    if (name === "mandatory") return { x: G.PAD - 12, y: G.PAD - 8, w: coreW + 24, h: this.coreBottom - G.PAD + 20 };
+    if (name === "electives" && L.elective_cols) {
+      return { x: G.PAD - 12, y: this.bandHeadY - 8, w: L.elective_cols * PITCH_X - G.GAP_X + 24, h: this.worldH - G.PAD - this.bandHeadY + 16 };
+    }
+    const sem = /^sem-(\d+)$/.exec(name || "");
+    if (sem) {
+      const col = L.columns.findIndex((label) => label === `Semester ${sem[1]}`);
+      if (col >= 0) {
+        // Include the neighbouring channels so incoming and outgoing curves are visible.
+        return { x: this.colLeft(col) - G.GAP_X * 0.9, y: G.PAD - 8, w: G.W + G.GAP_X * 1.8, h: this.coreBottom - G.PAD + 20 };
+      }
+    }
+    return { x: 0, y: 0, w: this.worldW, h: this.worldH };
+  }
+
   /* ---------------------------------------------------------- DOM */
   buildGuides() {
     const L = this.data.layout;
@@ -139,31 +198,31 @@ export class GraphView {
       }
     }
     L.columns.forEach((label, col) => {
-      const band = el("div", "rm-guide");
-      band.style.transform = `translate(${G.PAD + col * PITCH_X - G.GAP_X / 2}px, ${G.PAD - 6}px)`;
-      band.style.width = `${PITCH_X}px`;
-      band.style.height = `${this.coreBottom - G.PAD + 6 + G.GAP_Y}px`;
-      const head = el("p", "rm-guide__label");
-      head.append(el("span", "rm-guide__name", label));
-      const sem = Number(label.replace(/\D/g, ""));
-      const info = sems.get(sem);
-      if (info) head.append(el("span", "rm-guide__meta", `${info.n} mk · ${info.sks} SKS`));
-      band.append(head);
-      frag.append(band);
+      const head = el("p", "rm-colhead");
+      head.style.transform = `translate(${this.colLeft(col)}px, ${G.PAD}px)`;
+      const match = /^(.*?)\s*(\d+)$/.exec(label);
+      const name = el("span", "rm-colhead__name");
+      if (match) name.append(match[1], el("b", "", match[2])); else name.append(label);
+      head.append(name);
+      const info = match && sems.get(Number(match[2]));
+      if (info) head.append(el("span", "rm-colhead__meta", `${info.n} mk · ${info.sks} SKS`));
+      frag.append(head);
     });
+    this.bandHead = null;
     if (L.elective_cols) {
-      const title = el("div", "rm-band-title");
-      title.style.transform = `translate(${G.PAD}px, ${this.coreBottom + 26}px)`;
+      const rule = el("div", "rm-bandrule");
+      rule.style.transform = `translate(${G.PAD}px, ${this.bandHeadY + 16}px)`;
+      rule.style.width = `${L.elective_cols * PITCH_X - G.GAP_X}px`;
+      frag.append(rule);
+      // The band title sits above the edge layer with a solid backing, so the
+      // few edges that pass under it are interrupted cleanly instead of crossing text.
+      const title = el("p", "rm-bandhead");
+      title.style.transform = `translate(${G.PAD}px, ${this.bandHeadY}px)`;
       title.append(el("strong", "", "Mata kuliah pilihan"), el("span", "", "Tidak terikat semester · dikelompokkan per klaster sumber"));
-      this.bandTitle = title;
-      const band = el("div", "rm-band");
-      band.style.transform = `translate(${G.PAD - G.GAP_X / 2}px, ${this.electiveTop - G.GAP_Y}px)`;
-      band.style.width = `${L.elective_cols * PITCH_X}px`;
-      band.style.height = `${(L.elective_rows) * PITCH_Y + G.GAP_Y / 2}px`;
-      frag.append(band);
+      this.bandHead = title;
       for (const h of L.clusters) {
         const label = el("p", "rm-cluster");
-        label.style.transform = `translate(${G.PAD + h.col * PITCH_X}px, ${this.electiveTop + h.row * PITCH_Y}px)`;
+        label.style.transform = `translate(${this.colLeft(h.col)}px, ${this.rowTop("elective", h.row)}px)`;
         label.style.width = `${h.span * PITCH_X - G.GAP_X}px`;
         label.style.height = `${G.H}px`;
         label.append(el("span", "rm-cluster__name", h.label), el("span", "rm-cluster__count", `${h.count}`));
@@ -171,8 +230,7 @@ export class GraphView {
       }
     }
     this.guidesEl.replaceChildren(frag);
-    if (this.bandTitle) this.nodesEl.before(this.bandTitle);
-    // Sticky ruler labels (shown when the column headers scroll out of view).
+    if (this.bandHead) this.nodesEl.before(this.bandHead);
     this.ruler.replaceChildren(...L.columns.map((label) => el("span", "", label)));
   }
 
@@ -189,27 +247,23 @@ export class GraphView {
       button.tabIndex = -1;
       button.dataset.code = c.code;
       if (c.elective) button.dataset.elective = "";
-      const top = el("span", "rm-node__top");
-      const sks = c.credits == null ? "? SKS" : `${c.credits} SKS`;
-      top.append(el("span", "rm-node__code", c.code), el("span", "rm-node__sks", c.elective ? `pilihan · ${sks}` : sks));
-      const name = el("span", "rm-node__name", c.name);
-      const meta = el("span", "rm-node__meta");
+      const row = el("span", "rm-node__row");
       const status = document.createElementNS(SVG, "svg");
       status.setAttribute("class", "rm-node__status");
       status.setAttribute("aria-hidden", "true");
       const use = document.createElementNS(SVG, "use");
       status.append(use);
-      button.append(status, top, name, meta);
-      if (c.extra) {
-        const flag = el("span", "rm-node__extra", "+syarat");
-        flag.title = "Ada syarat tambahan dari sumber";
-        button.append(flag);
-      }
+      row.append(status, el("span", "rm-node__code", c.code));
+      if (c.extra) row.append(el("span", "rm-node__extra", "+syarat"));
+      row.append(el("span", "rm-node__sks", c.credits == null ? "? SKS" : `${c.credits} SKS`));
+      const name = el("span", "rm-node__name", c.name);
+      const meta = el("span", "rm-node__meta");
+      button.append(row, name, meta);
       button.addEventListener("click", () => this.onSelect(c.code, { source: "graph" }));
       button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.onHover(c.code); });
       button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") this.onHover(null); });
       button.addEventListener("focus", () => this.onFocusNode?.(c.code));
-      this.nodes.set(c.code, { el: button, use, meta });
+      this.nodes.set(c.code, { el: button, use, meta, name });
       frag.append(button);
     }
     this.nodesEl.replaceChildren(frag);
@@ -222,6 +276,18 @@ export class GraphView {
     this.roving = code;
     const n = this.nodes.get(code);
     if (n) n.el.tabIndex = 0;
+  }
+
+  /** Semantic zoom level changed: names may now be clamped, so expose the full name as a tooltip only then. */
+  setZoom(level) {
+    if (level === this.zoom) return;
+    this.zoom = level;
+    requestAnimationFrame(() => {
+      for (const [code, n] of this.nodes) {
+        const clipped = n.name.scrollHeight > n.name.clientHeight + 1;
+        if (clipped) n.el.title = this.courses.get(code).name; else n.el.removeAttribute("title");
+      }
+    });
   }
 
   updateNodeText(statuses, evaluations, labels, evaluationLabels, relations) {
@@ -249,75 +315,156 @@ export class GraphView {
       n.el.classList.toggle("is-hidden", !positions.has(code));
     }
     clearTimeout(this.moveTimer);
-    if (animate) this.moveTimer = setTimeout(() => this.nodesEl.classList.remove("is-moving"), 520);
+    if (animate) this.moveTimer = setTimeout(() => this.nodesEl.classList.remove("is-moving"), 480);
     this.positionMinimapNodes();
   }
 
   /* ---------------------------------------------------------- edges */
-  route(source, target, trackOf) {
-    const L = this.data.layout.nodes;
-    const s = L[source]; const t = L[target];
-    const S = this.overview.get(source); const T = this.overview.get(target);
-    const sx = S.x + G.W; const sy = S.y + G.H / 2;
-    const tx = T.x - 1.5; const ty = T.y + G.H / 2;
-    const exitX = S.x + G.W + 12 + s.row * 5;
-    const entryX = T.x - 12 - (trackOf(source) % 6) * 4;
-    if (t.band === "elective") {
-      const bus = this.coreBottom + 68 + trackOf(source) * this.busStep;
-      return [[sx, sy], [exitX, sy], [exitX, bus], [entryX, bus], [entryX, ty], [tx, ty]];
-    }
-    const between = (row) => {
-      for (let c = s.col + 1; c < t.col; c += 1) if (this.cells.has(`core:${c}:${row}`)) return false;
-      return true;
-    };
-    if (t.col === s.col + 1) return sy === ty ? [[sx, sy], [tx, ty]] : [[sx, sy], [exitX, sy], [exitX, ty], [tx, ty]];
-    if (between(s.row)) return s.row === t.row ? [[sx, sy], [tx, ty]] : [[sx, sy], [entryX, sy], [entryX, ty], [tx, ty]];
-    if (between(t.row)) return [[sx, sy], [exitX, sy], [exitX, ty], [tx, ty]];
+  /** Candidate gates for crossing column `col` of the core band: empty cells first, then lanes. */
+  gates(col) {
     const rows = this.data.layout.core_rows;
-    let lane = Math.round((s.row + t.row + 1) / 2);
-    lane = Math.max(0, Math.min(rows, lane));
-    const laneY = this.coreTop + lane * PITCH_Y - G.GAP_Y / 2 + ((trackOf(source) % 3) - 1) * 4;
-    return [[sx, sy], [exitX, sy], [exitX, laneY], [entryX, laneY], [entryX, ty], [tx, ty]];
+    const list = [];
+    for (let r = 0; r < rows; r += 1) {
+      if (!this.cells.has(`core:${col}:${r}`)) list.push({ y: this.coreTop + r * PITCH_Y + G.H / 2, cell: true, key: `c${col}:${r}` });
+    }
+    for (let r = 0; r <= rows; r += 1) list.push({ y: this.coreTop + r * PITCH_Y - G.GAP_Y / 2, cell: false, key: `l${col}:${r}` });
+    return list;
+  }
+
+  /** First pass for a mandatory edge: which gate it uses in each skipped column. */
+  planCore(s, t) {
+    const L = this.data.layout.nodes;
+    const a = L[s]; const b = L[t];
+    const sy = this.overview.get(s).y + G.H / 2;
+    const ty = this.overview.get(t).y + G.H / 2;
+    const plan = [];
+    let prev = sy;
+    for (let col = a.col + 1; col < b.col; col += 1) {
+      const share = (col - a.col) / (b.col - a.col);
+      const ideal = sy + (ty - sy) * share;
+      let best = null; let score = Infinity;
+      for (const gate of this.gates(col)) {
+        const cost = Math.abs(gate.y - ideal) + Math.abs(gate.y - prev) * 0.5 + (gate.cell ? 0 : 14);
+        if (cost < score) { score = cost; best = gate; }
+      }
+      plan.push({ col, gate: best });
+      prev = best.y;
+    }
+    return { s, t, sy, ty, plan };
+  }
+
+  route(s, t, ctx) {
+    const L = this.data.layout.nodes;
+    const a = L[s]; const b = L[t];
+    const S = this.overview.get(s); const T = this.overview.get(t);
+    const sx = S.x + G.W; const sy = S.y + G.H / 2;
+    const tx = T.x; const ty = T.y + G.H / 2;
+    if (a.band === "core" && b.band === "core" && b.col > a.col) {
+      const planned = ctx.core.get(`${s}>${t}`);
+      const points = [[sx, sy]];
+      for (const { col, gate } of planned.plan) {
+        const y = gate.y + (ctx.offsets.get(`${gate.key}|${s}>${t}`) || 0);
+        points.push([this.colLeft(col) - 2, y], Object.assign([this.colLeft(col) + G.W + 2, y], { straight: true }));
+      }
+      points.push([tx, ty]);
+      return curved(points);
+    }
+    if (a.band === "core" && b.band === "elective") {
+      const trunkX = this.colLeft(a.col) + G.W + G.GAP_X / 2 + (ctx.trunk.get(s) || 0);
+      const busY = this.busTop + ctx.bus.get(s) * this.busStep;
+      const dropX = this.colLeft(b.col) - G.GAP_X / 2 + (ctx.drop.get(b.col) || 0);
+      return rounded([[sx, sy], [trunkX, sy], [trunkX, busY], [dropX, busY], [dropX, ty], [tx, ty]], 22);
+    }
+    // Unusual shapes (elective sources, same or earlier column): orthogonal detour
+    // through the space between the bands, still never through a course.
+    const laneY = a.band === "core" && b.band === "core" ? this.coreBottom + 22 : this.electiveTop - 22;
+    const outX = sx + G.GAP_X / 2;
+    const inX = tx - G.GAP_X / 2;
+    return rounded([[sx, sy], [outX, sy], [outX, laneY], [inX, laneY], [inX, ty], [tx, ty]], 18);
   }
 
   drawEdges() {
     const L = this.data.layout.nodes;
-    const busSources = [...new Set(this.data.edges.filter(([, t]) => L[t].band === "elective").map(([s]) => s))]
-      .sort((a, b) => L[a].col - L[b].col || L[a].row - L[b].row);
-    const busIndex = new Map(busSources.map((code, i) => [code, i]));
-    this.busStep = Math.max(2.5, Math.min(5, (G.BUS - 84) / Math.max(1, busSources.length)));
-    const order = [...this.courses.keys()].sort();
-    const fallback = new Map(order.map((code, i) => [code, i]));
-    const trackOf = (code) => (busIndex.has(code) ? busIndex.get(code) : fallback.get(code));
+    const edges = this.data.edges;
+    // Pass 1: gate choice for mandatory edges, then spread edges sharing a gate.
+    const core = new Map();
+    const usage = new Map();
+    for (const [s, t] of edges) {
+      if (L[s].band !== "core" || L[t].band !== "core" || L[t].col <= L[s].col) continue;
+      const planned = this.planCore(s, t);
+      core.set(`${s}>${t}`, planned);
+      for (const { gate } of planned.plan) {
+        if (!usage.has(gate.key)) usage.set(gate.key, { gate, edges: [] });
+        usage.get(gate.key).edges.push(planned);
+      }
+    }
+    const offsets = new Map();
+    for (const { gate, edges: through } of usage.values()) {
+      // Order by where the edge comes from and goes to, so neighbours do not cross inside the gate.
+      through.sort((p, q) => (p.sy + p.ty) - (q.sy + q.ty) || p.s.localeCompare(q.s) || p.t.localeCompare(q.t));
+      const step = gate.cell ? 7 : Math.min(5, (G.GAP_Y - 10) / Math.max(1, through.length - 1));
+      through.forEach((p, i) => offsets.set(`${gate.key}|${p.s}>${p.t}`, (i - (through.length - 1) / 2) * step));
+    }
+    // Trunks: courses in the same column that feed electives get separate channel tracks.
+    const trunk = new Map();
+    const byCol = new Map();
+    for (const code of this.busSources) {
+      const col = L[code].col;
+      if (!byCol.has(col)) byCol.set(col, []);
+      byCol.get(col).push(code);
+    }
+    for (const list of byCol.values()) list.forEach((code, i) => trunk.set(code, (i - (list.length - 1) / 2) * 6));
+    const bus = new Map(this.busSources.map((code, i) => [code, i]));
+    const drop = new Map();
+    const ctx = { core, offsets, trunk, bus, drop };
+
     this.routes = new Map();
     const frag = document.createDocumentFragment();
-    this.edgePaths = this.data.edges.map(([s, t]) => {
-      const d = rounded(this.route(s, t, trackOf));
+    const outPorts = new Set();
+    const inPorts = new Set();
+    this.edgePaths = edges.map(([s, t]) => {
+      const d = this.route(s, t, ctx);
       this.routes.set(`${s}>${t}`, d);
       const path = document.createElementNS(SVG, "path");
       path.setAttribute("d", d);
       path.setAttribute("class", "rm-edge rm-edge--base");
-      path.setAttribute("marker-end", "url(#rm-arrow-base)");
       frag.append(path);
+      outPorts.add(s);
+      inPorts.add(t);
       return { s, t, path };
     });
+    // Sockets where edges attach: half hidden under the node, so the join reads as a connection.
+    this.ports = new Map();
+    const port = (code, side) => {
+      const p = this.overview.get(code);
+      const dot = document.createElementNS(SVG, "circle");
+      dot.setAttribute("class", "rm-port");
+      dot.setAttribute("cx", side === "out" ? p.x + G.W : p.x);
+      dot.setAttribute("cy", p.y + G.H / 2);
+      dot.setAttribute("r", 3.6);
+      frag.append(dot);
+      this.ports.set(`${side}:${code}`, dot);
+    };
+    outPorts.forEach((code) => port(code, "out"));
+    inPorts.forEach((code) => port(code, "in"));
     this.baseLayer.replaceChildren(frag);
   }
 
   focusPath(s, t) {
     const S = this.positions.get(s); const T = this.positions.get(t);
     const sx = S.x + G.W; const sy = S.y + G.H / 2;
-    const tx = T.x - 1.5; const ty = T.y + G.H / 2;
-    const dx = Math.max(36, (tx - sx) / 2);
-    return `M${sx},${sy} C${sx + dx},${sy} ${tx - dx},${ty} ${tx},${ty}`;
+    const tx = T.x; const ty = T.y + G.H / 2;
+    const dx = Math.max(40, (tx - sx) / 2);
+    return `M${f(sx)},${f(sy)} C${f(sx + dx)},${f(sy)} ${f(tx - dx)},${f(ty)} ${f(tx)},${f(ty)}`;
   }
 
   /* ---------------------------------------------------------- highlight */
   /**
-   * relation: { selected, up: {code: dist}, down: {code: dist}, mode, path: [codes] | null }
-   * Only presentation: which classes go where.
+   * selected: the course whose relations are drawn (the hovered one during a hover preview)
+   * anchor:   the course that stays selected underneath a hover preview
+   * Only presentation: which attributes go where.
    */
-  highlight({ selected, relations, mode, path, hoverOnly = false }) {
+  highlight({ selected, anchor = selected, relations, mode, path, hoverOnly = false }) {
     const rel = new Map();
     const hot = [];
     const keepUp = mode !== "down";
@@ -342,14 +489,14 @@ export class GraphView {
     this.lastRel = rel;
     for (const [code, n] of this.nodes) {
       const value = rel.get(code);
-      if (value) n.el.dataset.rel = value; else delete n.el.dataset.rel;
-      n.el.setAttribute("aria-pressed", String(code === selected && !hoverOnly));
+      if (value && !(value === "sel" && code === anchor)) n.el.dataset.rel = value; else delete n.el.dataset.rel;
+      n.el.setAttribute("aria-pressed", String(code === anchor && !path));
     }
-    this.world.classList.toggle("has-sel", rel.size > 0);
+    this.world.classList.toggle("has-sel", rel.size > 0 || Boolean(anchor));
     this.world.classList.toggle("is-hover", hoverOnly && rel.size > 0);
     this.hot = hot;
     this.drawHot();
-    this.paintMinimap();
+    this.paintMinimap(anchor);
   }
 
   drawHot() {
@@ -363,11 +510,10 @@ export class GraphView {
       const path = document.createElementNS(SVG, "path");
       path.setAttribute("d", focus ? this.focusPath(s, t) : this.routes.get(`${s}>${t}`));
       path.setAttribute("class", `rm-edge rm-edge--${kind}${direct ? " is-direct" : ""}`);
-      path.setAttribute("marker-end", `url(#rm-arrow-${kind})`);
+      if (direct) path.setAttribute("marker-end", `url(#rm-arrow-${kind})`);
       frag.append(path);
     }
     this.hotLayer.replaceChildren(frag);
-    for (const path of this.hotLayer.children) path.style.setProperty("--len", Math.ceil(path.getTotalLength()) + 2);
     this.edgeSvg.classList.toggle("has-hot", sorted.length > 0 || this.world.classList.contains("has-sel"));
   }
 
@@ -386,7 +532,7 @@ export class GraphView {
     this.place(this.computeFocus(code), true);
     this.hotLayer.replaceChildren();
     clearTimeout(this.edgeTimer);
-    this.edgeTimer = setTimeout(() => this.drawHot(), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
+    this.edgeTimer = setTimeout(() => this.drawHot(), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440);
   }
 
   exitFocus() {
@@ -396,7 +542,7 @@ export class GraphView {
     this.place(this.overview, true);
     this.hotLayer.replaceChildren();
     clearTimeout(this.edgeTimer);
-    this.edgeTimer = setTimeout(() => this.drawHot(), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480);
+    this.edgeTimer = setTimeout(() => this.drawHot(), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 440);
   }
 
   /* ---------------------------------------------------------- minimap */
@@ -408,7 +554,7 @@ export class GraphView {
       const r = document.createElementNS(SVG, "rect");
       r.setAttribute("width", G.W);
       r.setAttribute("height", G.H);
-      r.setAttribute("rx", 10);
+      r.setAttribute("rx", 12);
       this.miniNodes.set(code, r);
       frag.append(r);
     }
@@ -432,10 +578,11 @@ export class GraphView {
     }
   }
 
-  paintMinimap() {
+  paintMinimap(anchor = this.anchor) {
     if (!this.miniNodes) return;
+    this.anchor = anchor;
     for (const [code, r] of this.miniNodes) {
-      const rel = this.lastRel?.get(code);
+      const rel = code === anchor ? "sel" : this.lastRel?.get(code);
       r.setAttribute("class", `rm-mini${rel ? ` is-${rel}` : ""}${this.out.has(code) ? " is-out" : ""}`);
     }
   }
@@ -449,16 +596,16 @@ export class GraphView {
     this.miniView.setAttribute("height", Math.max(1, h / camera.k));
   }
 
-  /** Sticky semester ruler: visible only while the core band is on screen but its headers are not. */
+  /** Sticky semester ruler: visible only while the core band is on screen but its headings are not. */
   updateRuler(camera) {
     const labels = this.ruler.children;
-    const headerBottom = camera.y + (G.PAD + 30) * camera.k;
+    const headerBottom = camera.y + (G.PAD + 40) * camera.k;
     const coreBottom = camera.y + this.coreBottom * camera.k;
     const show = this.mode === "overview" && headerBottom < 0 && coreBottom > 56;
     this.ruler.hidden = !show;
     if (!show) return;
     for (let i = 0; i < labels.length; i += 1) {
-      const centre = G.PAD + i * PITCH_X + G.W / 2;
+      const centre = this.colLeft(i) + G.W / 2;
       labels[i].style.transform = `translate(${camera.x + centre * camera.k}px, 0) translateX(-50%)`;
     }
   }

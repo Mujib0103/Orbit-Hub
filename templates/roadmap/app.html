@@ -1,0 +1,48 @@
+{#-
+  Roadmap workspace shell. A full-viewport application frame instead of the
+  public page layout: a compact header that stays in the document flow (it never
+  floats over content), then whatever the page puts in `rm_app`.
+
+  Blocks:
+    rm_search   optional global search field placed in the header
+    rm_app      the workspace itself (toolbar, main area, status bar)
+  The header links are the same academic routes as akademik_layout.html.
+-#}
+{% extends "layouts/document.html" %}
+{% from "components/brand.html" import brand %}
+{% from "components/icons.html" import icon %}
+{% from "components/ui.html" import theme_switch %}
+{% block gaya %}<link rel="stylesheet" href="{{ url_for('static', filename='css/roadmap.css') }}">{% endblock %}
+{% block kelas_badan %}rm-body{% endblock %}
+{% block badan %}
+<a class="skip-link" href="#rm-main">Langsung ke ruang kerja</a>
+{%- block rm_before %}{% endblock %}
+<div class="rm-app" {% block rm_root_attrs %}{% endblock %}>
+  <header class="rm-top" data-menu-root>
+    <div class="rm-top__id">
+      {{ brand(href=url_for('beranda'), id="rm-top") }}
+      <span class="rm-top__rule" aria-hidden="true"></span>
+      <div class="rm-top__module">
+        <h1 class="rm-top__title">Roadmap</h1>
+        {%- block rm_program %}{% endblock %}
+      </div>
+    </div>
+    {%- block rm_search %}{% endblock %}
+    <button type="button" class="icon-button rm-top__menu js-only" data-menu-toggle aria-controls="rm-menu" aria-expanded="false" aria-label="Buka menu">{{ icon("menu") }}</button>
+    <div class="rm-top__panel" id="rm-menu">
+      <nav class="rm-top__nav" aria-label="Ruang akademik">
+        <a href="{{ url_for('akademik.index') }}">Kalkulator IP</a>
+        <a href="{{ url_for('roadmap.index') }}" aria-current="page">Roadmap</a>
+        <a href="{{ url_for('akademik.agenda') }}">Agenda</a>
+        <a href="{{ url_for('akademik.dashboard') }}">Nilai SCELE</a>
+      </nav>
+      {%- block rm_tools %}{% endblock %}
+      {{ theme_switch() }}
+      <a class="rm-top__account" href="{{ url_for('akun.login') }}">{{ "Akun saya" if session.get("akun") else "Masuk" }}</a>
+    </div>
+  </header>
+  {%- for message in get_flashed_messages() %}<p class="rm-flash" role="status">{{ message }}</p>{% endfor %}
+  {%- block rm_app %}{% endblock %}
+</div>
+{%- block rm_after %}{% endblock %}
+{% endblock %}

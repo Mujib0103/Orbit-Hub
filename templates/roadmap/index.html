@@ -1,152 +1,146 @@
-{% extends "akademik_layout.html" %}
+{% extends "roadmap/app.html" %}
 {% from "roadmap/_macros.html" import sprite, status_icon, glyph %}
 {% from "components/icons.html" import icon %}
 {% block judul %}Roadmap Mata Kuliah · Orbit Hub{% endblock %}
-{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/roadmap.css') }}">{% endblock %}
 {% block skrip %}<script type="module" src="{{ url_for('static', filename='js/roadmap/main.js') }}"></script>{% endblock %}
-{% block kelas_badan %}academic-work roadmap-page{% endblock %}
-{% block workspace %}
 {%- set stats = cur.report.checks.statistics -%}
 {%- set meta = cur.metadata -%}
 {%- set q = {'kurikulum': 'demo'} if demo else {} -%}
-{{ sprite() }}
-<div class="rm" data-rm-root>
-  <header class="rm-head">
-    <div class="rm-head__copy">
-      <p class="eyebrow">{{ cur.program_name }}{% if demo %} · data sintetis{% endif %}</p>
-      <h1>Roadmap <em>mata kuliah.</em></h1>
-      <p class="rm-lead">Pilih satu mata kuliah untuk melihat apa yang dibutuhkannya dan apa yang dibukanya. Tandai statusmu, lalu susun rencana semester.</p>
-    </div>
-    <dl class="rm-facts">
-      <div><dt>Mata kuliah</dt><dd>{{ stats.courses }}</dd></div>
-      <div><dt>Wajib</dt><dd>{{ stats.mandatory }}</dd></div>
-      <div><dt>Pilihan</dt><dd>{{ stats.electives }}</dd></div>
-      <div><dt>Relasi langsung</dt><dd>{{ stats.direct_edges }}</dd></div>
-    </dl>
-    <section class="rm-progress" id="rm-stats" aria-label="Status pribadi">{% include "roadmap/_stats.html" %}</section>
-  </header>
+{%- set active = filters.values()|select|list -%}
+{%- set kept = dict(q) -%}
+{%- for key, value in filters.items() if value %}{% set _ = kept.update({key: value}) %}{% endfor -%}
+{%- if view %}{% set _ = kept.update({'matkul': view.course.code}) %}{% endif -%}
+{%- macro mode_href(mode) -%}{{ url_for('roadmap.index', **dict(kept, tampilan=(mode if mode != 'peta' else None))) }}{%- endmacro -%}
 
-  <aside class="rm-source" aria-label="Sumber data">
-    {%- if demo %}
-    <p class="rm-source__lead">{{ icon("info") }}<span><b>Data sintetis.</b> Semua kode, nama, SKS, dan relasi dibuat untuk demo dan pengujian. Ini bukan kurikulum resmi program studi mana pun. Status yang kamu tandai di sini terpisah dari roadmap asli.</span></p>
-    {%- else %}
-    <p class="rm-source__lead">{{ icon("info") }}<span><b>Data hasil ekstraksi, belum diverifikasi.</b> Diambil dari {% if meta.source_url %}<a href="{{ meta.source_url }}" rel="noopener noreferrer">{{ meta.source_url|replace('https://', '') }}</a>{% else %}sumber yang tidak dicatat{% endif %} dan belum dicocokkan dengan peraturan kurikulum resmi. Orbit bukan layanan resmi Universitas Indonesia dan tidak menentukan kelayakan registrasi.</span></p>
-    {%- endif %}
-    <details class="rm-source__more">
-      <summary>Sumber dan hasil validasi</summary>
-      <dl class="rm-source__grid">
-        <div><dt>Program</dt><dd>{{ cur.program_name }} ({{ cur.program }})</dd></div>
-        {%- if meta.source_sha256 %}<div><dt>Sidik berkas sumber</dt><dd><code>{{ meta.source_sha256[:16] }}…</code></dd></div>{% endif %}
-        <div><dt>Validasi</dt><dd>{{ cur.report.errors|length }} galat · {{ cur.report.warnings|length }} peringatan · {{ 'tanpa siklus' if cur.report.acyclic else 'ada siklus' }}</dd></div>
-        <div><dt>Hitung ulang</dt><dd>{{ 'Statistik dan relasi turunan cocok dengan dataset' if cur.report.checks.statistics_match and cur.report.checks.get('derived_fields_match', True) else 'Ada perbedaan dengan statistik dataset' }}</dd></div>
-        <div><dt>Relasi tidak langsung</dt><dd>{{ stats.indirect_pairs }} pasangan · {{ stats.reachable_pairs }} pasangan terjangkau</dd></div>
-        <div><dt>SKS wajib tercantum</dt><dd>{{ stats.mandatory_credits_listed }} SKS di dataset, bukan syarat kelulusan yang terverifikasi</dd></div>
-      </dl>
-      {%- if meta.notes %}<ul class="rm-source__notes">{% for note in meta.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
-      {%- for text in cur.report.errors + cur.report.warnings %}{% if loop.first %}<ul class="rm-source__issues">{% endif %}<li>{{ text }}</li>{% if loop.last %}</ul>{% endif %}{% endfor %}
+{% block rm_root_attrs %}data-rm-root data-view="{{ workspace }}"{% endblock %}
+{% block rm_before %}{{ sprite() }}{% endblock %}
+
+{% block rm_program %}
+<p class="rm-top__program" title="{{ cur.program_name }}"><span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>
+{% endblock %}
+
+{% block rm_search %}
+<div class="rm-search" role="search" aria-label="Cari mata kuliah">
+  <label class="visually-hidden" for="rm-q">Cari nama, kode, atau singkatan</label>
+  {{ icon("search") }}
+  <input class="rm-search__input" id="rm-q" name="q" form="rm-filters" type="search" value="{{ filters.q }}" placeholder="Cari mata kuliah, kode, atau singkatan" autocomplete="off" spellcheck="false"
+         role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rm-suggest" aria-describedby="rm-search-hint">
+  <span class="visually-hidden" id="rm-search-hint">Saran muncul saat mengetik. Panah atas dan bawah memilih saran, Enter membukanya.</span>
+  <kbd class="rm-search__key js-only" aria-hidden="true">/</kbd>
+  <ul class="rm-suggest" id="rm-suggest" role="listbox" aria-label="Saran mata kuliah" hidden></ul>
+</div>
+{% endblock %}
+
+{% block rm_tools %}
+<details class="rm-pop rm-help" data-rm-pop>
+  <summary class="rm-top__help" aria-label="Bantuan: cara membaca roadmap">{{ icon("info") }}<span>Bantuan</span></summary>
+  <div class="rm-pop__panel rm-help__panel">
+    <h2 class="rm-pop__title">Cara membaca roadmap</h2>
+    <h3>Relasi</h3>
+    <ul class="rm-legend" role="list">
+      <li><i class="rm-swatch rm-swatch--sel" aria-hidden="true"></i><span><b>Terpilih.</b> Mata kuliah yang sedang kamu telusuri.</span></li>
+      <li><i class="rm-swatch rm-swatch--up" aria-hidden="true"></i><span><b>Prasyarat (hulu).</b> Garis utuh = langsung, putus-putus = bagian rantai tidak langsung. Lencana P.</span></li>
+      <li><i class="rm-swatch rm-swatch--down" aria-hidden="true"></i><span><b>Lanjutan (hilir).</b> Mata kuliah yang dibuka. Lencana L.</span></li>
+      <li><i class="rm-swatch rm-swatch--dim" aria-hidden="true"></i><span>Tidak terkait: diredupkan, tetap di tempatnya.</span></li>
+    </ul>
+    <h3>Status pribadi (bentuk ikon)</h3>
+    <ul class="rm-legend rm-legend--status" role="list">
+      {%- for s in ['passed', 'in_progress', 'planned', 'not_started', 'unknown'] %}<li>{{ status_icon(s, status_labels, visible=True) }}</li>{% endfor %}
+    </ul>
+    <h3>Garis</h3>
+    <p>Setiap garis adalah satu prasyarat langsung dari sumber, mengalir dari kiri (prasyarat) ke kanan (lanjutan). Garis ke mata kuliah pilihan berbagi satu jalur dari mata kuliah asalnya. Relasi tidak langsung tidak digambar sebagai garis baru; relasi itu tampak sebagai rantai saat sebuah mata kuliah dipilih.</p>
+    <h3>Papan ketik</h3>
+    <p id="rm-keys">Di peta: panah berpindah antarmata kuliah, Enter memilih, F masuk atau keluar dari tampilan fokus, Esc keluar dari fokus lalu membatalkan pilihan, + dan − memperbesar atau memperkecil, 0 menampilkan semua yang terlihat. Tekan / untuk mencari.</p>
+  </div>
+</details>
+{% endblock %}
+
+{% block rm_app %}
+<div class="rm-bar">
+  <nav class="rm-modes" aria-label="Mode ruang kerja">
+    <a class="rm-modes__tab" href="{{ mode_href('peta') }}" data-rm-mode-link="peta"{% if workspace == 'peta' %} aria-current="page"{% endif %}>{{ glyph("map") }}<span>Peta</span></a>
+    <a class="rm-modes__tab" href="{{ mode_href('daftar') }}" data-rm-mode-link="daftar"{% if workspace == 'daftar' %} aria-current="page"{% endif %}>{{ glyph("list") }}<span>Daftar</span></a>
+    <a class="rm-modes__tab" href="{{ mode_href('rencana') }}" data-rm-mode-link="rencana"{% if workspace == 'rencana' %} aria-current="page"{% endif %}>{{ glyph("plan") }}<span>Rencana</span><span class="rm-modes__count" data-rm-plancount{% if not plan %} hidden{% endif %}>{{ plan|length }}<span class="visually-hidden"> mata kuliah direncanakan</span></span></a>
+  </nav>
+
+  <div class="rm-bar__map js-only" data-rm-mapbar>
+    <div class="rm-jump" role="group" aria-labelledby="rm-jump-label">
+      <span class="rm-bar__label" id="rm-jump-label">Lihat</span>
+      <button type="button" class="rm-chipbtn" data-rm-frame="mandatory" title="Bingkai semua mata kuliah wajib">Wajib</button>
+      {%- for s in semesters %}
+      <button type="button" class="rm-chipbtn rm-chipbtn--num" data-rm-frame="sem-{{ s }}" aria-label="Semester {{ s }}" title="Bingkai semester {{ s }}">{{ s }}</button>
+      {%- endfor %}
+      {%- if stats.electives %}<button type="button" class="rm-chipbtn" data-rm-frame="electives" title="Bingkai mata kuliah pilihan">Pilihan</button>{% endif %}
+      <button type="button" class="rm-chipbtn" data-rm-frame="all" title="Tampilkan seluruh peta">Semua</button>
+    </div>
+    <div class="rm-relmode" role="radiogroup" aria-labelledby="rm-rel-label">
+      <span class="rm-bar__label" id="rm-rel-label">Sorot</span>
+      <button type="button" class="rm-chipbtn" role="radio" aria-checked="true" tabindex="0" data-rm-mode="all">Semua</button>
+      <button type="button" class="rm-chipbtn" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="up"><i class="rm-dot rm-dot--up" aria-hidden="true"></i>Prasyarat</button>
+      <button type="button" class="rm-chipbtn" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="down"><i class="rm-dot rm-dot--down" aria-hidden="true"></i>Lanjutan</button>
+      <button type="button" class="rm-chipbtn" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="direct">Langsung saja</button>
+    </div>
+  </div>
+
+  <div class="rm-bar__end">
+    <button type="button" class="rm-chipbtn rm-pathtoggle js-only" aria-expanded="false" aria-controls="rm-pathfinder" data-rm-pathtoggle>{{ glyph("route") }}<span>Cari jalur</span></button>
+    <details class="rm-pop rm-filterpop" data-rm-pop{% if active|length > (1 if filters.q else 0) %} data-active{% endif %}>
+      <summary class="rm-chipbtn">{{ glyph("filter") }}<span>Saring</span><span class="rm-badge" data-rm-filtercount{% if active|length - (1 if filters.q else 0) <= 0 %} hidden{% endif %}>{{ active|length - (1 if filters.q else 0) }}</span></summary>
+      <div class="rm-pop__panel rm-filterpop__panel">
+        <form class="rm-filters" id="rm-filters" method="get" action="{{ url_for('roadmap.index') }}" aria-label="Saring mata kuliah" data-rm-filters>
+          {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+          {%- if workspace != 'peta' %}<input type="hidden" name="tampilan" value="{{ workspace }}">{% endif %}
+          <p class="rm-pop__title">Saring mata kuliah</p>
+          <p class="rm-fine">Saringan meredupkan mata kuliah lain di peta dan menyembunyikannya di daftar. Untuk sekadar berpindah tempat, pakai tombol <b>Lihat</b>.</p>
+          <label class="rm-field"><span>Semester</span>
+            <select class="select" name="semester">
+              <option value="">Semua semester</option>
+              {%- for s in semesters %}<option value="{{ s }}"{% if filters.semester == s|string %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
+              <option value="pilihan"{% if filters.semester == 'pilihan' %} selected{% endif %}>Pilihan (tanpa semester)</option>
+            </select></label>
+          <label class="rm-field"><span>Jenis</span>
+            <select class="select" name="jenis">
+              <option value="">Wajib & pilihan</option>
+              <option value="wajib"{% if filters.jenis == 'wajib' %} selected{% endif %}>Wajib</option>
+              <option value="pilihan"{% if filters.jenis == 'pilihan' %} selected{% endif %}>Pilihan</option>
+            </select></label>
+          <label class="rm-field"><span>Klaster pilihan</span>
+            <select class="select" name="klaster">
+              <option value="">Semua klaster</option>
+              {%- for name in clusters %}<option value="{{ name }}"{% if filters.klaster == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select></label>
+          <label class="rm-field"><span>Status pribadi</span>
+            <select class="select" name="status">
+              <option value="">Semua status</option>
+              {%- for s in status_order %}<option value="{{ s }}"{% if filters.status == s %} selected{% endif %}>{{ status_labels[s] }}</option>{% endfor %}
+            </select></label>
+          <div class="rm-filters__actions">
+            <button class="button button--primary button--sm no-js-only" type="submit">Terapkan</button>
+            <a class="button button--ghost button--sm" href="{{ url_for('roadmap.index', **dict(q, tampilan=(workspace if workspace != 'peta' else None))) }}" data-rm-clear{% if not active %} hidden{% endif %}>Hapus saringan</a>
+          </div>
+        </form>
+      </div>
     </details>
-  </aside>
+  </div>
+</div>
 
-  <section class="rm-explorer" aria-labelledby="rm-explorer-title">
-    <h2 class="visually-hidden" id="rm-explorer-title">Penjelajah prasyarat</h2>
-    <form class="rm-toolbar" method="get" action="{{ url_for('roadmap.index') }}" role="search" aria-label="Cari dan saring mata kuliah" data-rm-filters>
-      {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
-      <div class="rm-search">
-        <label class="visually-hidden" for="rm-q">Cari nama, kode, atau singkatan</label>
-        {{ icon("search") }}
-        <input class="input" id="rm-q" name="q" type="search" value="{{ filters.q }}" placeholder="Cari nama, kode, atau singkatan (mis. SDA)" autocomplete="off" spellcheck="false"
-               role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="rm-suggest">
-        <ul class="rm-suggest" id="rm-suggest" role="listbox" aria-label="Saran mata kuliah" hidden></ul>
-      </div>
-      <label class="rm-filter"><span class="visually-hidden">Semester</span>
-        <select class="select" name="semester">
-          <option value="">Semua semester</option>
-          {%- for s in semesters %}<option value="{{ s }}"{% if filters.semester == s|string %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
-          <option value="pilihan"{% if filters.semester == 'pilihan' %} selected{% endif %}>Pilihan (tanpa semester)</option>
-        </select></label>
-      <label class="rm-filter"><span class="visually-hidden">Jenis</span>
-        <select class="select" name="jenis">
-          <option value="">Wajib & pilihan</option>
-          <option value="wajib"{% if filters.jenis == 'wajib' %} selected{% endif %}>Wajib</option>
-          <option value="pilihan"{% if filters.jenis == 'pilihan' %} selected{% endif %}>Pilihan</option>
-        </select></label>
-      <label class="rm-filter"><span class="visually-hidden">Klaster pilihan</span>
-        <select class="select" name="klaster">
-          <option value="">Semua klaster</option>
-          {%- for name in clusters %}<option value="{{ name }}"{% if filters.klaster == name %} selected{% endif %}>{{ name }}</option>{% endfor %}
-        </select></label>
-      <label class="rm-filter"><span class="visually-hidden">Status pribadi</span>
-        <select class="select" name="status">
-          <option value="">Semua status</option>
-          {%- for s in status_order %}<option value="{{ s }}"{% if filters.status == s %} selected{% endif %}>{{ status_labels[s] }}</option>{% endfor %}
-        </select></label>
-      <button class="button button--secondary no-js-only" type="submit">Terapkan</button>
-      <a class="button button--ghost rm-clear" href="{{ url_for('roadmap.index', **q) }}" data-rm-clear{% if not filters.values()|select|list %} hidden{% endif %}>Hapus saringan</a>
-      <p class="rm-toolbar__count" aria-live="polite" data-rm-count>{{ shown }} dari {{ cur.courses|length }} mata kuliah</p>
-    </form>
+<aside class="rm-migrate" data-rm-migrate hidden>
+  <p>Browser ini menyimpan <b data-rm-migrate-count></b> status roadmap dari versi penyimpanan lokal. Tambahkan ke data akunmu? Status yang sudah ada tidak ditimpa.</p>
+  <button type="button" class="button button--secondary button--sm" data-rm-migrate-go>Tambahkan</button>
+</aside>
 
-    <div class="rm-modebar js-only">
-      <div class="segmented" role="group" aria-label="Tampilan">
-        <button type="button" class="segmented__option" data-rm-view="graph" aria-pressed="{{ 'false' if list_view else 'true' }}">Peta</button>
-        <button type="button" class="segmented__option" data-rm-view="list" aria-pressed="{{ 'true' if list_view else 'false' }}">Daftar</button>
-      </div>
-      <div class="rm-relmode" role="radiogroup" aria-label="Relasi yang disorot">
-        <span class="rm-relmode__label" aria-hidden="true">Sorot</span>
-        <div class="segmented">
-          <button type="button" class="segmented__option" role="radio" aria-checked="true" tabindex="0" data-rm-mode="all">Semua</button>
-          <button type="button" class="segmented__option" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="up"><i class="rm-dot rm-dot--up" aria-hidden="true"></i>Prasyarat</button>
-          <button type="button" class="segmented__option" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="down"><i class="rm-dot rm-dot--down" aria-hidden="true"></i>Lanjutan</button>
-          <button type="button" class="segmented__option" role="radio" aria-checked="false" tabindex="-1" data-rm-mode="direct">Langsung saja</button>
-        </div>
-      </div>
-      <button type="button" class="button button--secondary rm-pathtoggle" aria-expanded="false" aria-controls="rm-pathfinder" data-rm-pathtoggle>{{ glyph("route") }}<span>Cari jalur</span></button>
-      <details class="rm-help">
-        <summary class="button button--ghost">{{ icon("info") }}<span>Cara membaca</span></summary>
-        <div class="rm-help__panel">
-          <h3>Warna relasi</h3>
-          <ul class="rm-legend" role="list">
-            <li><i class="rm-swatch rm-swatch--sel"></i>Mata kuliah terpilih</li>
-            <li><i class="rm-swatch rm-swatch--up"></i>Prasyarat (hulu). Garis tebal = langsung, tipis = bagian rantai tidak langsung</li>
-            <li><i class="rm-swatch rm-swatch--down"></i>Lanjutan yang dibuka (hilir)</li>
-            <li><i class="rm-swatch rm-swatch--dim"></i>Tidak terkait, diredupkan tetapi tetap di tempat</li>
-          </ul>
-          <h3>Status pribadi (bentuk ikon)</h3>
-          <ul class="rm-legend" role="list">
-            {%- for s in ['passed', 'in_progress', 'planned', 'not_started', 'unknown'] %}<li>{{ status_icon(s, status_labels, visible=True) }}</li>{% endfor %}
-          </ul>
-          <h3>Garis</h3>
-          <p>Setiap garis adalah satu prasyarat langsung dari sumber, berarah dari prasyarat ke mata kuliah lanjutan. Relasi tidak langsung tidak digambar sebagai garis baru; relasi itu terlihat sebagai rantai saat sebuah mata kuliah dipilih.</p>
-          <h3>Papan ketik</h3>
-          <p id="rm-keys">Di peta: panah berpindah antarmata kuliah, Enter memilih, F masuk atau keluar dari tampilan fokus, Esc keluar dari fokus lalu membatalkan pilihan, + dan − memperbesar atau memperkecil, 0 menampilkan semua.</p>
-        </div>
-      </details>
-    </div>
+<main class="rm-main" id="rm-main" tabindex="-1">
+  <div class="rm-work{% if view %} has-panel{% endif %}" data-rm-stage>
 
-    <div class="rm-pathfinder js-only" id="rm-pathfinder" hidden>
-      <form class="rm-pathfinder__form" data-rm-pathform>
-        <label class="rm-field"><span>Dari</span><select class="select" name="dari" required>
-          <option value="">Pilih asal</option>
-          {%- for title, codes, _ in groups %}<optgroup label="{{ title }}">{% for code in codes %}<option value="{{ code }}">{{ cur.courses[code].name }} · {{ code }}</option>{% endfor %}</optgroup>{% endfor %}
-        </select></label>
-        <button type="button" class="icon-button icon-button--bordered rm-swap" data-rm-swap aria-label="Tukar asal dan tujuan" title="Tukar asal dan tujuan">⇄</button>
-        <label class="rm-field"><span>Ke</span><select class="select" name="ke" required>
-          <option value="">Pilih tujuan</option>
-          {%- for title, codes, _ in groups %}<optgroup label="{{ title }}">{% for code in codes %}<option value="{{ code }}">{{ cur.courses[code].name }} · {{ code }}</option>{% endfor %}</optgroup>{% endfor %}
-        </select></label>
-        <button class="button button--primary" type="submit">Tampilkan jalur</button>
-        <button class="button button--ghost" type="button" data-rm-pathclear hidden>Hapus jalur</button>
-      </form>
-      <div class="rm-path" aria-live="polite" data-rm-pathresult></div>
-    </div>
-
-    <div class="rm-stage{% if list_view %} is-list{% endif %}" data-rm-stage>
-      <div class="rm-viewport js-only" data-rm-viewport tabindex="0" role="group" aria-roledescription="peta prasyarat" aria-label="Peta prasyarat interaktif. Panah untuk berpindah, Enter untuk memilih." aria-describedby="rm-keys">
+    <section class="rm-canvas js-only" data-rm-canvas aria-labelledby="rm-canvas-title">
+      <h2 class="visually-hidden" id="rm-canvas-title">Peta prasyarat</h2>
+      <div class="rm-viewport" data-rm-viewport tabindex="0" role="group" aria-roledescription="peta prasyarat" aria-label="Peta prasyarat interaktif. Panah untuk berpindah, Enter untuk memilih." aria-describedby="rm-keys">
         <div class="rm-world" data-rm-world>
           <div class="rm-guides" data-rm-guides aria-hidden="true"></div>
           <svg class="rm-edges" data-rm-edges aria-hidden="true" focusable="false">
             <defs>
-              {%- for name in ['base', 'up', 'down', 'path'] %}
-              <marker id="rm-arrow-{{ name }}" class="rm-arrow rm-arrow--{{ name }}" viewBox="0 0 8 8" refX="7.2" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0.6 7.4 4 0 7.4Z"/></marker>
+              {%- for name in ['up', 'down', 'path'] %}
+              <marker id="rm-arrow-{{ name }}" class="rm-arrow rm-arrow--{{ name }}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 1.6 8.8 5 1.5 8.4"/></marker>
               {%- endfor %}
             </defs>
             <g data-rm-edge-layer></g>
@@ -155,86 +149,137 @@
           <div class="rm-nodes" data-rm-nodes></div>
         </div>
         <div class="rm-ruler" data-rm-ruler aria-hidden="true"></div>
-        <div class="rm-hud">
-          <div class="rm-zoom" role="group" aria-label="Kontrol peta">
-            <button type="button" class="icon-button" data-rm-zoom="out" aria-label="Perkecil" title="Perkecil (−)">{{ glyph("minus") }}</button>
-            <output class="rm-zoom__level" data-rm-zoomlevel aria-live="off">100%</output>
-            <button type="button" class="icon-button" data-rm-zoom="in" aria-label="Perbesar" title="Perbesar (+)">{{ icon("plus") }}</button>
-            <span class="rm-zoom__sep" aria-hidden="true"></span>
-            <button type="button" class="icon-button" data-rm-fit aria-label="Tampilkan semua yang terlihat" title="Tampilkan semua (0)">{{ glyph("fit") }}</button>
-            <button type="button" class="icon-button" data-rm-reset aria-label="Atur ulang tampilan" title="Atur ulang tampilan">{{ glyph("reset") }}</button>
-            <button type="button" class="icon-button" data-rm-center aria-label="Pusatkan mata kuliah terpilih" title="Pusatkan pilihan" disabled>{{ glyph("target") }}</button>
-            <button type="button" class="button button--secondary button--sm rm-focusbtn" data-rm-focus aria-pressed="false" disabled>{{ glyph("focus") }}<span>Fokus</span></button>
-          </div>
-          <div class="rm-minimap" data-rm-minimap role="img" aria-label="Peta mini: posisi tampilan saat ini">
-            <svg data-rm-minisvg aria-hidden="true" focusable="false"></svg>
-          </div>
-        </div>
-        <p class="rm-hint" data-rm-hint>Seret untuk menggeser · Ctrl + gulir atau cubit untuk zoom · klik mata kuliah untuk menelusuri</p>
-        <p class="rm-focusnote" data-rm-focusnote hidden></p>
       </div>
 
-      <aside class="rm-panel" id="detail" data-rm-panel tabindex="-1" aria-label="Detail mata kuliah"{% if not view %} data-empty{% endif %}>
-        <div class="rm-panel__bar js-only">
-          <button type="button" class="button button--ghost button--sm" data-rm-back hidden>{{ icon("arrow-left") }}<span>Kembali</span></button>
-          <span class="rm-panel__crumb" data-rm-crumb></span>
-          <button type="button" class="icon-button" data-rm-close aria-label="Tutup detail" title="Tutup detail (Esc)">{{ icon("close") }}</button>
-        </div>
-        <div class="rm-panel__body" data-rm-detail>
-          {%- if view %}{% include "roadmap/_detail.html" %}{% else %}
-          <div class="rm-panel__empty">
-            <svg class="rm-panel__art" viewBox="0 0 160 90" aria-hidden="true" focusable="false"><path d="M14 66C40 30 70 70 96 40s40-6 52-22" fill="none" stroke="currentColor" stroke-dasharray="3 5" opacity=".55"/><circle cx="14" cy="66" r="5"/><circle cx="58" cy="54" r="4"/><circle cx="96" cy="40" r="6"/><circle cx="148" cy="18" r="4"/></svg>
-            <h2>Pilih satu mata kuliah</h2>
-            <p>Detail, prasyarat, mata kuliah yang dibuka, dan isi mata kuliah muncul di sini.</p>
-            <ul role="list">
-              <li>Klik simpul di peta atau baris di daftar.</li>
-              <li>Ketik di kotak cari, misalnya <b>DDP</b> atau <b>SDA</b>.</li>
-              <li>Pakai <b>Cari jalur</b> untuk melihat hubungan dua mata kuliah.</li>
-            </ul>
-          </div>
-          {%- endif %}
-        </div>
-      </aside>
+      <div class="rm-notes">
+        <p class="rm-note rm-note--focus" data-rm-focusnote hidden></p>
+        <p class="rm-note" data-rm-filternote hidden></p>
+        <p class="rm-note rm-note--hint" data-rm-hint>Seret untuk menggeser · Ctrl + gulir atau cubit untuk zoom</p>
+      </div>
 
-      <section class="rm-list" id="daftar" data-rm-list aria-labelledby="rm-list-title">
-        <h2 class="visually-hidden" id="rm-list-title">Daftar mata kuliah</h2>
-        <p class="rm-list__empty" data-rm-listempty{% if shown %} hidden{% endif %}>Tidak ada mata kuliah yang cocok. Ubah kata kunci atau hapus saringan.</p>
-        {%- for title, codes, credits in groups %}
-        {%- set visible_codes = codes|select('in', matching)|list %}
-        <section class="rm-group" data-rm-group{% if not visible_codes %} hidden{% endif %}>
-          <h3>{{ title }} <span>{{ codes|length }} mata kuliah · {{ credits }} SKS</span></h3>
-          <ul class="rm-rows" role="list">
-            {%- for code in codes %}
-            {%- set c = cur.courses[code] %}
-            {%- set rel = relations[code] %}
-            <li class="rm-row" data-code="{{ code }}"{% if code not in matching %} hidden{% endif %}>
-              <a class="rm-row__main" href="?{{ dict(q, matkul=code)|urlencode }}#detail" data-select="{{ code }}">
-                {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}
-                <span class="rm-row__code">{{ code }}</span>
-                <span class="rm-row__name">{{ c.name }}</span>
-              </a>
-              <span class="rm-row__sks">{{ c.credits if c.credits is not none else '?' }} SKS</span>
-              <span class="rm-row__rel" title="Prasyarat langsung · lanjutan langsung">
-                <span class="rm-row__up">{{ rel.up.values()|select('equalto', 1)|list|length }}<span class="visually-hidden"> prasyarat langsung,</span></span>
-                <span class="rm-row__down">{{ rel.down.values()|select('equalto', 1)|list|length }}<span class="visually-hidden"> lanjutan langsung</span></span>
-              </span>
-              <span class="rm-row__eval" data-state="{{ evaluations[code].state }}">{{ evaluations[code].label }}</span>
-            </li>
-            {%- endfor %}
-          </ul>
-        </section>
-        {%- endfor %}
+      <section class="rm-pathcard" id="rm-pathfinder" aria-labelledby="rm-path-title" hidden>
+        <header class="rm-pathcard__head">
+          <h2 class="rm-pathcard__title" id="rm-path-title">{{ glyph("route") }}Cari jalur ketergantungan</h2>
+          <button type="button" class="icon-button rm-iconbtn" data-rm-pathclose aria-label="Tutup pencari jalur" title="Tutup">{{ icon("close") }}</button>
+        </header>
+        <form class="rm-pathcard__form" data-rm-pathform>
+          <label class="rm-field"><span>Dari</span><select class="select" name="dari" required>
+            <option value="">Pilih asal</option>
+            {%- for title, codes, _ in groups %}<optgroup label="{{ title }}">{% for code in codes %}<option value="{{ code }}">{{ cur.courses[code].name }} · {{ code }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select></label>
+          <button type="button" class="icon-button rm-iconbtn rm-swap" data-rm-swap aria-label="Tukar asal dan tujuan" title="Tukar asal dan tujuan">{{ glyph("swap") }}</button>
+          <label class="rm-field"><span>Ke</span><select class="select" name="ke" required>
+            <option value="">Pilih tujuan</option>
+            {%- for title, codes, _ in groups %}<optgroup label="{{ title }}">{% for code in codes %}<option value="{{ code }}">{{ cur.courses[code].name }} · {{ code }}</option>{% endfor %}</optgroup>{% endfor %}
+          </select></label>
+          <button class="button button--primary button--sm rm-pathcard__go" type="submit">Tampilkan jalur</button>
+        </form>
+        <div class="rm-path" aria-live="polite" data-rm-pathresult></div>
+        <div class="rm-pathcard__actions" data-rm-pathactions hidden>
+          <button type="button" class="button button--secondary button--sm" data-rm-pathfit>{{ glyph("fit") }}<span>Bingkai jalur</span></button>
+          <button type="button" class="button button--ghost button--sm" data-rm-pathclear>Hapus jalur</button>
+        </div>
       </section>
+
+      <div class="rm-hud">
+        <div class="rm-minimap" data-rm-minimap id="rm-minimap" hidden>
+          <svg data-rm-minisvg role="img" aria-label="Peta mini. Seret untuk memindahkan tampilan." focusable="false"></svg>
+        </div>
+        <div class="rm-zoom" role="toolbar" aria-label="Kontrol kamera peta">
+          <button type="button" class="icon-button rm-iconbtn" data-rm-zoom="out" aria-label="Perkecil" title="Perkecil (−)">{{ glyph("minus") }}</button>
+          <output class="rm-zoom__level" data-rm-zoomlevel aria-live="off">100%</output>
+          <button type="button" class="icon-button rm-iconbtn" data-rm-zoom="in" aria-label="Perbesar" title="Perbesar (+)">{{ icon("plus") }}</button>
+          <span class="rm-zoom__sep" aria-hidden="true"></span>
+          <button type="button" class="icon-button rm-iconbtn" data-rm-fit aria-label="Tampilkan semua yang terlihat" title="Tampilkan semua yang terlihat (0)">{{ glyph("fit") }}</button>
+          <button type="button" class="icon-button rm-iconbtn" data-rm-minitoggle aria-controls="rm-minimap" aria-expanded="false" aria-label="Peta mini" title="Peta mini">{{ glyph("minimap") }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="rm-list" id="daftar" data-rm-list aria-labelledby="rm-list-title">
+      <header class="rm-pane-head">
+        <h2 id="rm-list-title">Daftar mata kuliah</h2>
+        <p class="rm-pane-head__meta" data-rm-count aria-live="polite">{{ shown }} dari {{ cur.courses|length }} mata kuliah</p>
+      </header>
+      <p class="rm-list__empty" data-rm-listempty{% if shown %} hidden{% endif %}>Tidak ada mata kuliah yang cocok. Ubah kata kunci atau hapus saringan.</p>
+      {%- for title, codes, credits in groups %}
+      {%- set visible_codes = codes|select('in', matching)|list %}
+      <section class="rm-group" data-rm-group{% if not visible_codes %} hidden{% endif %}>
+        <h3>{{ title }} <span>{{ codes|length }} mata kuliah · {{ credits }} SKS</span></h3>
+        <ul class="rm-rows" role="list">
+          {%- for code in codes %}
+          {%- set c = cur.courses[code] %}
+          {%- set rel = relations[code] %}
+          <li class="rm-row" data-code="{{ code }}"{% if code not in matching %} hidden{% endif %}>
+            <a class="rm-row__main" href="?{{ dict(q, matkul=code)|urlencode }}{% if workspace == 'daftar' %}&amp;tampilan=daftar{% endif %}#detail" data-select="{{ code }}">
+              {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}
+              <span class="rm-row__name">{{ c.name }}</span>
+              <span class="rm-row__code">{{ code }}</span>
+            </a>
+            <span class="rm-row__sks">{{ c.credits if c.credits is not none else '?' }} SKS</span>
+            <span class="rm-row__rel" title="Prasyarat langsung · lanjutan langsung">
+              <span class="rm-row__up">{{ rel.up.values()|select('equalto', 1)|list|length }}<span class="visually-hidden"> prasyarat langsung,</span></span>
+              <span class="rm-row__down">{{ rel.down.values()|select('equalto', 1)|list|length }}<span class="visually-hidden"> lanjutan langsung</span></span>
+            </span>
+            <span class="rm-row__eval" data-state="{{ evaluations[code].state }}">{{ evaluations[code].label }}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+    </section>
+
+    <section class="rm-plan" id="rencana" data-rm-plan-pane aria-labelledby="rm-plan-title">
+      <div class="rm-plan__summary" id="rm-stats" aria-label="Status pribadi">{% include "roadmap/_stats.html" %}</div>
+      <div data-rm-plan>{% include "roadmap/_plan.html" %}</div>
+    </section>
+
+    <aside class="rm-panel" id="detail" data-rm-panel tabindex="-1" aria-label="Detail mata kuliah"{% if not view %} data-empty{% endif %}>
+      <div class="rm-panel__bar js-only">
+        <button type="button" class="button button--ghost button--sm" data-rm-back hidden>{{ icon("arrow-left") }}<span>Kembali</span></button>
+        <span class="rm-panel__crumb" data-rm-crumb>{% if view %}{{ view.course.name }}{% endif %}</span>
+        <button type="button" class="icon-button rm-iconbtn" data-rm-close aria-label="Tutup detail" title="Tutup detail (Esc)">{{ icon("close") }}</button>
+      </div>
+      <div class="rm-panel__body" data-rm-detail>
+        {%- if view %}{% include "roadmap/_detail.html" %}{% endif %}
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="rm-foot">
+  <details class="rm-pop rm-source" data-rm-pop>
+    <summary>{{ icon("info") }}<span>{% if demo %}<b>Data sintetis</b> · bukan kurikulum resmi{% else %}<b>Sumber data</b> · hasil ekstraksi, belum diverifikasi{% endif %}</span></summary>
+    <div class="rm-pop__panel rm-source__panel">
+      <p class="rm-pop__title">Sumber data</p>
+      {%- if demo %}
+      <p>Semua kode, nama, SKS, dan relasi dibuat untuk demo dan pengujian. Ini bukan kurikulum resmi program studi mana pun. Status yang kamu tandai di sini terpisah dari roadmap asli.</p>
+      {%- else %}
+      <p>Diambil dari {% if meta.source_url %}<a href="{{ meta.source_url }}" rel="noopener noreferrer">{{ meta.source_url|replace('https://', '') }}</a>{% else %}sumber yang tidak dicatat{% endif %} dan belum dicocokkan dengan peraturan kurikulum resmi. Orbit bukan layanan resmi Universitas Indonesia dan tidak menentukan kelayakan registrasi.</p>
+      {%- endif %}
+      <dl class="rm-source__grid">
+        <div><dt>Program</dt><dd>{{ cur.program_name }} ({{ cur.program }})</dd></div>
+        <div><dt>Isi</dt><dd>{{ stats.courses }} mata kuliah · {{ stats.mandatory }} wajib · {{ stats.electives }} pilihan · {{ stats.direct_edges }} relasi langsung</dd></div>
+        {%- if meta.source_sha256 %}<div><dt>Sidik berkas sumber</dt><dd><code>{{ meta.source_sha256[:16] }}…</code></dd></div>{% endif %}
+        <div><dt>Validasi</dt><dd>{{ cur.report.errors|length }} galat · {{ cur.report.warnings|length }} peringatan · {{ 'tanpa siklus' if cur.report.acyclic else 'ada siklus' }}</dd></div>
+        <div><dt>Hitung ulang</dt><dd>{{ 'Statistik dan relasi turunan cocok dengan dataset' if cur.report.checks.statistics_match and cur.report.checks.get('derived_fields_match', True) else 'Ada perbedaan dengan statistik dataset' }}</dd></div>
+        <div><dt>Relasi tidak langsung</dt><dd>{{ stats.indirect_pairs }} pasangan · {{ stats.reachable_pairs }} pasangan terjangkau</dd></div>
+        <div><dt>SKS wajib tercantum</dt><dd>{{ stats.mandatory_credits_listed }} SKS di dataset, bukan syarat kelulusan yang terverifikasi</dd></div>
+      </dl>
+      {%- if meta.notes %}<ul class="rm-source__notes">{% for note in meta.notes %}<li>{{ note }}</li>{% endfor %}</ul>{% endif %}
+      {%- for text in cur.report.errors + cur.report.warnings %}{% if loop.first %}<ul class="rm-source__issues">{% endif %}<li>{{ text }}</li>{% if loop.last %}</ul>{% endif %}{% endfor %}
     </div>
-  </section>
+  </details>
+  <ul class="rm-foot__legend js-only" role="list" aria-label="Warna relasi">
+    <li><i class="rm-dot rm-dot--sel" aria-hidden="true"></i>Terpilih</li>
+    <li><i class="rm-dot rm-dot--up" aria-hidden="true"></i>Prasyarat</li>
+    <li><i class="rm-dot rm-dot--down" aria-hidden="true"></i>Lanjutan</li>
+  </ul>
+  <p class="rm-foot__count" data-rm-count aria-hidden="true">{{ shown }} dari {{ cur.courses|length }} mata kuliah</p>
+</footer>
+{% endblock %}
 
-  <section class="rm-plan" id="rencana" data-rm-plan aria-labelledby="rm-plan-title">{% include "roadmap/_plan.html" %}</section>
-
-  <aside class="rm-migrate" data-rm-migrate hidden>
-    <p>Browser ini menyimpan <b data-rm-migrate-count></b> status roadmap dari versi penyimpanan lokal. Tambahkan ke data akunmu? Status yang sudah ada tidak ditimpa.</p>
-    <button type="button" class="button button--secondary button--sm" data-rm-migrate-go>Tambahkan</button>
-  </aside>
-</div>
+{% block rm_after %}
 <div class="rm-toast" role="status" aria-live="polite" data-rm-toast></div>
 <script type="application/json" id="rm-data">{{ payload|tojson }}</script>
 {% endblock %}

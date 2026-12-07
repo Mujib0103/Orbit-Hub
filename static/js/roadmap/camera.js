@@ -6,23 +6,28 @@
  *
  * Input contract (deliberately conservative):
  *   - Mouse/pen drag on the viewport pans. Movement under DRAG_THRESHOLD is a click.
- *   - Plain mouse wheel is NOT captured: the page keeps scrolling normally.
- *     Ctrl/⌘ + wheel and trackpad pinch (which browsers report as ctrl+wheel)
+ *   - Ctrl/⌘ + wheel and trackpad pinch (which browsers report as ctrl+wheel)
  *     zoom around the pointer. Browser zoom by keyboard is untouched.
- *   - Touch: one-finger vertical swipes scroll the page (touch-action: pan-y);
- *     horizontal one-finger drags pan; two fingers pan and pinch-zoom.
+ *   - A plain wheel only pans when `wheelPans()` says the page itself cannot
+ *     scroll (the full-viewport workspace). Otherwise it is NOT captured and
+ *     the page keeps scrolling normally.
+ *   - Touch: CSS decides. In the full-viewport workspace (touch-action: none)
+ *     one finger pans; in the scrolling fallback (touch-action: pan-y) vertical
+ *     swipes scroll the page and horizontal drags pan. Two fingers pinch-zoom.
  */
 const DRAG_THRESHOLD = 5;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 export class Camera {
-  constructor(viewport, world, { min = 0.15, max = 2.2, onChange = () => {}, onWheelHint = () => {} } = {}) {
+  constructor(viewport, world, { min = 0.15, max = 2.2, onChange = () => {}, onWheelHint = () => {}, wheelPans = () => false, onUserMove = () => {} } = {}) {
     this.viewport = viewport;
     this.world = world;
     this.min = min;
     this.max = max;
     this.onChange = onChange;
     this.onWheelHint = onWheelHint;
+    this.wheelPans = wheelPans;
+    this.onUserMove = onUserMove;
     this.x = 0;
     this.y = 0;
     this.k = 1;
@@ -158,7 +163,7 @@ export class Camera {
 
   down(e) {
     if (e.button !== 0 && e.pointerType === "mouse") return;
-    if (e.target.closest(".rm-hud, .rm-minimap")) return;
+    if (e.target.closest(".rm-hud, .rm-minimap, .rm-pathcard")) return;
     this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY });
     this.dragged = false;
     if (this.pointers.size === 2) this.pinch = this.pinchState();
@@ -187,6 +192,7 @@ export class Camera {
     if (!this.dragged && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < DRAG_THRESHOLD) return;
     if (!this.dragged) {
       this.dragged = true;
+      this.onUserMove();
       this.viewport.classList.add("is-dragging");
       try { this.viewport.setPointerCapture(e.pointerId); } catch { /* pointer already gone */ }
     }
@@ -207,10 +213,20 @@ export class Camera {
 
   wheel(e) {
     if (!(e.ctrlKey || e.metaKey)) {
-      this.onWheelHint();
-      return; // Leave normal page scrolling alone.
+      if (!this.wheelPans()) {
+        this.onWheelHint();
+        return; // Leave normal page scrolling alone.
+      }
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.size().h : 1;
+      const dx = (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * unit;
+      const dy = (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * unit;
+      this.set(this.x - dx, this.y - dy, this.k);
+      this.onUserMove();
+      return;
     }
     e.preventDefault();
+    this.onUserMove();
     const r = this.viewport.getBoundingClientRect();
     const delta = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
     this.zoomAt(Math.exp(-delta * 0.0025), e.clientX - r.left, e.clientY - r.top);

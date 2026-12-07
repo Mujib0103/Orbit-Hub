@@ -7,7 +7,9 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
+import subprocess
 import tempfile
 import unittest
 from contextlib import closing
@@ -400,6 +402,129 @@ class UjiWeb(unittest.TestCase):
             with self.client.get("/static/js/roadmap/" + name) as res:
                 self.assertEqual(res.status_code, 200, name)
                 self.assertIn("javascript", res.headers["Content-Type"])
+
+
+class UjiRuangKerja(unittest.TestCase):
+    """Roadmap v2: cangkang ruang kerja, mode Peta/Daftar/Rencana, dan alur tanpa JavaScript."""
+    setUp = UjiWeb.setUp
+    csrf = UjiWeb.csrf
+    payload = UjiWeb.payload
+    post = UjiWeb.post
+
+    def page(self, query=""):
+        response = self.client.get("/modul/roadmap/?kurikulum=demo" + query)
+        self.assertEqual(response.status_code, 200)
+        return response.get_data(as_text=True)
+
+    def test_cangkang_ringkas_dengan_navigasi_modul_asli(self):
+        html = self.page()
+        self.assertIn('class="rm-top"', html)
+        self.assertNotIn("site-header", html)                  # header publik yang melayang tidak dipakai
+        self.assertIn('href="#rm-main"', html)
+        self.assertIn('id="rm-main"', html)
+        nav = re.search(r'<nav class="rm-top__nav"[^>]*>(.*?)</nav>', html, re.S)[1]
+        for path in ("/kalkulator", "/modul/roadmap/", "/agenda"):
+            self.assertIn(f'href="{path}', nav)
+        self.assertEqual(nav.count('aria-current="page"'), 1)
+        self.assertIn("data-theme-option", html)
+        self.assertIn('class="rm-top__account" href="/login"', html)
+        self.assertIn("data sintetis", html)
+
+    def test_mode_dipilih_dari_url_dan_tautannya_menjaga_konteks(self):
+        for query, view in (("", "peta"), ("&tampilan=daftar", "daftar"), ("&tampilan=rencana", "rencana"),
+                            ("&tampilan=aneh", "peta")):
+            html = self.page(query)
+            self.assertIn(f'data-rm-root data-view="{view}"', html, query)
+            current = re.findall(r'data-rm-mode-link="(\w+)" aria-current="page"', html)
+            self.assertEqual(current, [view], query)
+        html = self.page("&semester=2&matkul=DEMO301")
+        links = dict((mode, href.replace("&amp;", "&")) for href, mode in
+                     re.findall(r'href="([^"]+)" data-rm-mode-link="(\w+)"', html))
+        self.assertEqual(set(links), {"peta", "daftar", "rencana"})
+        for mode, href in links.items():
+            for part in ("kurikulum=demo", "semester=2", "matkul=DEMO301"):
+                self.assertIn(part, href, mode)
+            self.assertEqual("tampilan=" in href, mode != "peta", mode)
+        self.assertNotIn("q=&", links["peta"])                  # saringan kosong tidak ikut
+
+    def test_formulir_tanpa_js_kembali_ke_mode_asal(self):
+        self.client.get("/modul/roadmap/?kurikulum=demo")
+        base = {"csrf": self.csrf(), "kurikulum": "demo"}
+        r = self.client.post("/modul/roadmap/rencana", data=dict(base, aksi="tambah", code="DEMO101", semester="1",
+                                                                  tampilan="rencana"))
+        self.assertEqual(r.status_code, 303)
+        self.assertIn("tampilan=rencana", r.location)
+        self.assertIn("matkul=DEMO101", r.location)
+        r = self.client.post("/modul/roadmap/status", data=dict(base, code="DEMO102", status="passed", tampilan="daftar"))
+        self.assertIn("tampilan=daftar", r.location)
+        self.assertTrue(r.location.endswith("#detail"))
+        r = self.client.post("/modul/roadmap/rencana", data=dict(base, aksi="target", target="18", tampilan="x"))
+        self.assertNotIn("tampilan", r.location)
+        self.assertTrue(r.location.endswith("#rencana"))
+        plan = self.page("&tampilan=rencana")
+        self.assertIn('name="tampilan" value="rencana"', plan)
+        self.assertIn('data-rm-locate="DEMO101"', plan)          # entri rencana bisa dibuka di peta
+
+    def test_detail_memuat_tindakan_dan_tautan_rencana(self):
+        self.client.get("/modul/roadmap/?kurikulum=demo")
+        state = self.post("/rencana", aksi="tambah", code="DEMO201", semester=3).get_json()
+        detail = state["html"]["detail"]
+        self.assertIn('data-rm-action="center"', detail)
+        self.assertIn('data-rm-action="focus"', detail)
+        self.assertIn('data-rm-action="related"', detail)
+        self.assertIn('data-rm-goplan="3"', detail)
+        order = [detail.index(marker) for marker in
+                 ('id="rm-detail-title"', 'id="rm-status-title"', 'id="rm-up-title"', 'id="rm-ac-title"', 'id="rm-act-title"')]
+        self.assertEqual(order, sorted(order))                   # identitas → status → relasi → isi → tindakan
+
+    def test_sumber_data_ringkas_tanpa_spanduk_besar(self):
+        html = self.page()
+        self.assertNotIn("rm-source__lead", html)
+        footer = re.search(r'<footer class="rm-foot">(.*?)</footer>', html, re.S)[1]
+        self.assertIn("<details", footer)
+        self.assertIn("bukan kurikulum resmi", footer)
+        self.assertIn("Validasi", footer)
+
+    def test_latar_peta_polos_dan_ukuran_simpul_konsisten(self):
+        css = (ROOT / "static" / "css" / "roadmap.css").read_text(encoding="utf-8")
+        graph = (ROOT / "static" / "js" / "roadmap" / "graph.js").read_text(encoding="utf-8")
+        self.assertNotIn("radial-gradient", css)                 # tanpa grid titik atau tekstur
+        self.assertNotIn("--gx", css)
+        w, h = re.search(r"W: (\d+), H: (\d+)", graph).groups()
+        self.assertIn(f"inline-size: {w}px; block-size: {h}px;", css)
+        self.assertEqual(css.count("inline-size: 184px; block-size: 64px;"), 1)
+        for level in ("far", "compact", "normal", "detail"):
+            self.assertIn(f'"{level}"', graph)
+
+    def test_bootstrap_js_setelah_semua_konstanta_modul(self):
+        # Regresi TDZ: init() dipanggil sebelum `const normaliseView` ada → ReferenceError, peta kosong.
+        lines = (ROOT / "static" / "js" / "roadmap" / "main.js").read_text(encoding="utf-8").splitlines()
+        boot = [i for i, line in enumerate(lines) if re.match(r"if \(dataEl\) init\(", line)]
+        self.assertEqual(len(boot), 1)
+        declarations = [i for i, line in enumerate(lines) if re.match(r"(const|let|var|class) ", line)]
+        self.assertTrue(all(i < boot[0] for i in declarations if not lines[i].startswith("const dataEl")))
+        self.assertFalse(any(line.strip() for line in lines[boot[0] + 1:]))   # pemanggilan terakhir di modul
+
+    def test_js_roadmap_benar_benar_berjalan(self):
+        """Jalankan main.js asli di DOM tiruan (Node). Menangkap galat runtime yang lolos dari pemeriksaan sintaks."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node.js tidak tersedia")
+        html = self.page()
+        data = re.search(r'<script type="application/json" id="rm-data">(.*?)</script>', html, re.S)[1]
+        payload = Path(self.tmp.name) / "payload.json"
+        payload.write_text(data, encoding="utf-8")
+        script = ROOT / "tests" / "js" / "roadmap_boot_smoke.mjs"
+        for view in ("peta", "daftar", "rencana"):
+            run = subprocess.run([node, str(script), str(payload), view], capture_output=True, text=True, timeout=60)
+            self.assertEqual(run.returncode, 0, f"{view}: {run.stdout}{run.stderr}")
+            self.assertIn(f"OK view={view} nodes=12 edges=9", run.stdout)
+
+    def test_halaman_dataset_hilang_memakai_cangkang(self):
+        html = self.client.get("/modul/roadmap/").get_data(as_text=True)
+        self.assertIn('class="rm-top"', html)
+        self.assertIn("roadmap_import.py", html)
+        self.assertIn("kurikulum=demo", html)
 
 
 def real_dataset():

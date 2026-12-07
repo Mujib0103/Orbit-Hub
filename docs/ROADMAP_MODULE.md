@@ -13,12 +13,12 @@ Orbit bukan layanan resmi universitas. Data kurikulum adalah hasil ekstraksi yan
 | `roadmap_import.py` | Perintah impor dataset (validasi, lalu salin ke `instance/`). |
 | `data/roadmap/demo_curriculum.json` | Kurikulum sintetis 12 mata kuliah untuk demo dan uji. Bukan data resmi. |
 | `data/roadmap/aliases.json` | Singkatan pencarian (mis. DDP 1, SDA) yang dipakai di repo ini. |
-| `templates/roadmap/` | Halaman utama dan potongan HTML (detail, rencana, statistik, jalur, petunjuk impor). |
+| `templates/roadmap/` | `app.html` (cangkang ruang kerja layar penuh), halaman utama, dan potongan HTML (detail, rencana, statistik, jalur, petunjuk impor). |
 | `static/js/roadmap/` | `camera.js` (geser/zoom), `graph.js` (gambar simpul dan garis), `main.js` (alur interaksi). |
-| `static/css/roadmap.css` | Gaya modul, tema gelap dan terang. |
+| `static/css/roadmap.css` | Gaya ruang kerja, tema gelap (tinta netral) dan terang (porselen hangat) yang dirancang terpisah. |
 | `tests/test_roadmap.py` | Uji mesin, rute, penyimpanan, dan regresi dataset asli. |
 
-Berkas bersama yang diubah hanya untuk pendaftaran modul: `app.py` (mendaftarkan blueprint), `konten.py` (entri katalog mengarah ke modul), dan `templates/akademik_layout.html` (tab navigasi Roadmap).
+Berkas bersama yang diubah hanya untuk pendaftaran modul: `app.py` (mendaftarkan blueprint), `konten.py` (entri katalog mengarah ke modul), dan `templates/akademik_layout.html` (tab navigasi Roadmap). Sejak v2 halaman Roadmap tidak lagi memakai `akademik_layout.html` atau tata letak publik; cangkangnya sendiri (`templates/roadmap/app.html`) memperluas `layouts/document.html` dan memuat tautan modul akademik yang sama.
 
 ## Dataset
 
@@ -50,7 +50,7 @@ Arah sisi selalu **prasyarat → mata kuliah lanjutan**. `CourseGraph` menyimpan
 - Relasi tidak langsung: BFS dengan himpunan `seen`, jadi tetap berhenti walau data memiliki siklus. Hasilnya `{kode: jarak}`; jarak 1 = langsung.
 - Jalur terpendek: BFS dengan rekonstruksi induk. `count_paths` memberi jumlah jalur terpendek (BFS) dan jumlah semua jalur (pemrograman dinamis di atas urutan topologis).
 - Siklus: DFS iteratif tiga warna. Urutan topologis: algoritma Kahn.
-- Tata letak: Python menghitung sel grid unik untuk setiap simpul (kolom semester, urutan barycenter untuk mengurangi persilangan; mata kuliah pilihan dikelompokkan per klaster di pita terpisah). JavaScript hanya mengubah sel menjadi piksel dan merutekan garis ortogonal.
+- Tata letak: Python menghitung sel grid unik untuk setiap simpul (kolom semester, urutan barycenter untuk mengurangi persilangan; mata kuliah pilihan dikelompokkan per klaster di pita terpisah). JavaScript hanya mengubah sel menjadi piksel dan merutekan garis (lihat *Perutean garis*).
 - Tampilan fokus memakai kedalaman *terpanjang* agar setiap garis bergerak ke kanan; jarak yang ditampilkan tetap jarak terpendek.
 
 Tidak ada pustaka graf eksternal.
@@ -93,7 +93,7 @@ Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila 
 
 | Rute | Fungsi |
 |---|---|
-| `GET /modul/roadmap/` | Halaman utama. Parameter: `matkul`, `q`, `semester`, `jenis`, `klaster`, `status`, `tampilan=daftar`, `kurikulum=demo`. |
+| `GET /modul/roadmap/` | Ruang kerja. Parameter: `matkul`, `q`, `semester`, `jenis`, `klaster`, `status`, `tampilan` (`daftar` atau `rencana`; kosong atau nilai lain = Peta), `kurikulum=demo`. |
 | `GET /modul/roadmap/matkul/<kode>` | Potongan HTML detail mata kuliah. |
 | `GET /modul/roadmap/cari?q=` | JSON hasil pencarian berperingkat (kode, alias, nama). |
 | `GET /modul/roadmap/jalur?dari=&ke=` | JSON jalur terpendek, jalur arah sebaliknya bila tidak ada, jumlah jalur, dan potongan HTML. |
@@ -101,7 +101,7 @@ Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila 
 | `POST /modul/roadmap/rencana` | `aksi` = `tambah`, `pindah`, `hapus`, `target`, atau `kosongkan` (perlu `konfirmasi=ya`). |
 | `POST /modul/roadmap/impor-lokal` | Migrasi status dari `localStorage`. |
 
-POST menerima JSON (dipakai JavaScript, jawaban berisi status terbaru dan potongan HTML) atau formulir biasa (tanpa JavaScript, dijawab dengan pengalihan 303). Seluruh halaman tetap bisa dipakai tanpa JavaScript lewat tampilan daftar dan formulir.
+POST menerima JSON (dipakai JavaScript, jawaban berisi status terbaru dan potongan HTML) atau formulir biasa (tanpa JavaScript, dijawab dengan pengalihan 303). Formulir tanpa JavaScript membawa `tampilan`, jadi pengalihan kembali ke mode asal (mis. `?tampilan=rencana#rencana`). Seluruh halaman tetap bisa dipakai tanpa JavaScript lewat Daftar, Rencana, dan formulir.
 
 ## Integrasi
 
@@ -109,21 +109,73 @@ POST menerima JSON (dipakai JavaScript, jawaban berisi status terbaru dan potong
 - **SCELE**: hanya identitas akun yang dipakai. Orbit tidak membaca transkrip, jadi status kelulusan selalu diisi pengguna.
 - **Agenda Penilaian**: belum terhubung. Agenda belum menyimpan kode mata kuliah, jadi tugas belum bisa dicocokkan dengan aman. Kontrak yang dibutuhkan: setiap item agenda memiliki `course_code` yang sama dengan kode di dataset; setelah itu detail roadmap dapat membaca item agenda milik pemilik yang sama secara hanya-baca.
 
-## Interaksi di browser
+## Ruang kerja (v2)
 
-- Peta: semua simpul dan 81 garis langsung. Relasi tidak langsung tidak digambar sebagai garis baru; relasi itu terlihat sebagai rantai yang disorot saat mata kuliah dipilih. Mode sorot: semua, prasyarat saja, lanjutan saja, langsung saja.
-- Arti relasi ditunjukkan dengan warna sekaligus lencana (P/L) dan pola garis, bukan warna saja. Status pribadi ditunjukkan dengan bentuk ikon.
-- Geser dengan seret atau satu jari; zoom dengan Ctrl/⌘ + gulir, cubit, tombol, atau `+`/`−`. Gulir biasa tetap menggulir halaman.
-- Peta mini, tombol tampilkan semua, atur ulang, pusatkan pilihan, dan tampilan fokus (`F`).
-- Papan ketik: panah berpindah antarsimpul (hanya satu simpul yang masuk urutan Tab, *roving tabindex*), Enter memilih, Esc keluar dari fokus lalu membatalkan pilihan, `0` menampilkan semua.
-- Detail tampil sebagai panel samping di layar lebar dan lembar bawah di layar < 62rem.
-- `prefers-reduced-motion` mematikan animasi kamera dan garis.
+Roadmap adalah aplikasi satu layar, bukan halaman yang digulir. Strukturnya dari atas ke bawah:
+
+1. **Kepala ringkas** (`.rm-top`, tetap di aliran dokumen, tidak melayang): merek, identitas modul "Roadmap" dan nama program, pencarian global, navigasi modul akademik (Kalkulator IP, Roadmap, Agenda, Nilai SCELE), Bantuan, tema, dan akun. Di bawah 72rem navigasi, bantuan, tema, dan akun masuk ke menu (`ui.js` `initMenus`).
+2. **Bilah alat** (`.rm-bar`): mode **Peta / Daftar / Rencana**, navigasi kamera *Lihat* (Wajib, semester 1–8, Pilihan, Semua), mode *Sorot*, **Cari jalur**, dan **Saring** (popover berisi saringan).
+3. **Area kerja** (`.rm-work`): isi mode aktif plus inspektur di kanan.
+4. **Bilah status** (`.rm-foot`): *Sumber data* (popover berisi atribusi, hasil validasi, dan batasan), legenda warna relasi, dan jumlah mata kuliah yang terlihat.
+
+Bila tinggi jendela ≥ 34rem dan JavaScript aktif, aplikasi tepat setinggi viewport dan panel digulir di dalamnya. Lebih pendek (ponsel mendatar, zoom 200%), halaman kembali bisa digulir dan peta memakai tinggi minimum 26rem.
+
+### Mode
+
+Mode adalah tautan sungguhan (`?tampilan=…`, `aria-current="page"`), jadi berfungsi tanpa JavaScript. Dengan JavaScript, `main.js` berpindah mode tanpa memuat ulang, mempertahankan pilihan, kamera, dan saringan, serta menambah entri riwayat browser (tombol Kembali kembali ke mode sebelumnya). Tanpa JavaScript, Peta tidak bisa digambar, sehingga mode Peta menampilkan Daftar.
+
+- **Peta**: graf prasyarat.
+- **Daftar**: kelompok semester dan klaster, dengan jumlah P/L dan evaluasi.
+- **Rencana**: perencana semester yang sama dengan v1 (semua aksi tetap), ringkasan status pribadi, tombol *Lihat di peta* pada setiap entri, dan bilah beban terhadap target SKS pribadi (hanya bila target diisi).
+
+### Peta
+
+- Latar padat tanpa grid titik atau tekstur. Kolom semester dan pita pilihan hanya diberi judul teks, tanpa kotak.
+- Simpul berukuran tetap 184 × 64 di semua tingkat zoom. Isi simpul mengikuti *zoom semantik* (`ZOOM_LEVELS` di `graph.js`): `far` (< 45%, nama besar + ikon status), `compact` (< 80%, nama + ikon), `normal` (nama, ikon, SKS), `detail` (≥ 135%, ditambah kode dan tanda syarat tambahan). Nama lengkap selalu ada di `aria-label` dan inspektur; tooltip ditambahkan hanya bila nama terpotong.
+- Bingkai awal memprioritaskan kurikulum wajib: seluruh kolom semester bila skalanya ≥ 50%, selain itu semester awal pada skala terbaca.
+- Kamera: seret, gulir (bila halaman tidak bisa digulir), Ctrl/⌘ + gulir atau cubit untuk zoom di sekitar penunjuk, tombol +/−, `0` (tampilkan semua yang terlihat), dan bingkai *Lihat*. Navigasi *Lihat* hanya memindahkan kamera; *Saring* mengubah apa yang disorot. Peta mini bisa dibuka-tutup (tertutup bawaan di layar kecil).
+- Saringan aktif ditandai di atas peta. Bila mata kuliah terkait dengan pilihan ikut diredupkan saringan, catatan itu menyebut jumlahnya dan menawarkan *Tampilkan semua*.
+- Arahkan kursor ke simpul untuk pratinjau relasi langsungnya; pilihan yang sedang aktif tetap tertandai.
+
+### Perutean garis
+
+Simpul berada di grid, sehingga celah antarkolom (kanal) dan antarbaris (lajur) tidak pernah berisi simpul.
+
+- **Wajib → wajib**: kurva Bézier kubik dengan garis singgung horizontal di setiap kanal. Garis yang melompati kolom melewati setiap kolom perantara melalui *gerbang* (sel kosong atau lajur) dengan garis lurus. Garis yang berbagi gerbang diberi jalur berbeda secara deterministik.
+- **Wajib → pilihan**: setiap mata kuliah asal memiliki satu *batang*: turun di kanalnya, menyusuri jalur busnya sendiri di antara dua pita, lalu turun di kanal kolom tujuan. Garis dari asal yang sama berbagi batang (dibundel), dengan sudut membulat.
+- Garis dasar tipis, tanpa mata panah, dan berwarna padat (bukan transparan) agar bundel tidak menggelap. Arah dibaca dari kiri ke kanan dan dari *soket* di sisi simpul. Garis yang disorot diberi warna relasi dan mata panah kecil.
+- Semua garis adalah prasyarat langsung dari dataset; tidak ada garis yang dibuat dari relasi tidak langsung. Pemeriksaan geometri (QA) dengan dataset asli: 0 dari 81 garis melewati simpul yang tidak terkait.
+
+### Warna relasi
+
+Terpilih = lavender Orbit, prasyarat (hulu) = amber, lanjutan (hilir) = sian/teal. Langsung = garis utuh dan lencana P/L terisi; tidak langsung = garis putus-putus dan lencana bergaris tepi; tidak terkait = diredupkan. Status pribadi tetap dibedakan dengan bentuk ikon, terpisah dari warna relasi.
+
+### Inspektur
+
+Di desktop menjadi kolom kanan dengan gulir sendiri; di tablet (≤ 64rem) melayang di atas peta; di ponsel (≤ 48rem) menjadi lembar bawah yang menyisakan bagian atas peta, dengan `safe-area-inset-bottom`. Urutannya: identitas (dengan *Pusatkan di peta*, *Bingkai relasinya* — bingkai kamera untuk mata kuliah terpilih beserta relasi yang sedang disorot — dan *Telusuri rantai*/tampilan fokus) → status pribadi dan kesiapan → prasyarat dan lanjutan → isi mata kuliah (dilipat) → rencana dan catatan (tambah/pindah/keluarkan dari rencana, *Lihat di Rencana*, catatan Kalkulator IP, Agenda).
+
+### Cari jalur
+
+Kartu ringkas di pojok kiri atas peta. Logika tetap di Python (`/jalur`). Kartu menampilkan langkah bernomor, menyorot jalur, bisa membingkai jalur, dan menjelaskan bila tidak ada jalur atau arahnya terbalik. Teks menegaskan bahwa ini *salah satu* jalur terpendek dan langkah bukan jumlah semester.
+
+### Papan ketik dan aksesibilitas
+
+- `/` membuka pencarian. Di peta: panah berpindah antarsimpul (*roving tabindex*), Enter memilih, `F` tampilan fokus, `+`/`−` zoom, `0` tampilkan semua, Home ke simpul pertama.
+- Esc menutup popover, lalu kartu jalur, menghapus jalur, keluar dari fokus, lalu membatalkan pilihan dan mengembalikan fokus ke simpul, baris, atau entri rencana asalnya.
+- Tautan lompat ke ruang kerja, mode sebagai navigasi dengan `aria-current`, *Sorot* sebagai `radiogroup`, saran pencarian sebagai `combobox`/`listbox`, pengumuman pilihan lewat wilayah `aria-live`.
+- `prefers-reduced-motion` mematikan animasi kamera, garis, dan lembar; `forced-colors` memakai warna sistem.
+
+### Disiapkan untuk fitur berikutnya (belum diterapkan)
+
+Tidak ada tombol untuk fitur yang belum ada. Titik sambung yang tersedia: `GraphView.highlight()` menerima kumpulan relasi apa pun dari Python (mis. hasil *what-if*), `GraphView.frame()` untuk bingkai kamera bernama, mode ruang kerja di `VIEWS` (`main.js`) dan `WORKSPACES` (`modul_roadmap.py`), serta inspektur yang dibangun dari potongan server. Analisis seperti *bottleneck* atau rekomendasi harus dihitung di `roadmap_engine.py`, bukan di JavaScript.
 
 ## Uji
 
 ```bat
 python -m unittest tests.test_roadmap -v
 ```
+
+Bila Node.js tersedia, `tests/js/roadmap_boot_smoke.mjs` menjalankan `main.js` asli di DOM tiruan (tanpa browser dan tanpa dependensi) untuk ketiga mode. Uji ini menangkap galat runtime saat inisialisasi, mis. `init()` yang dipanggil sebelum konstanta modul ada. Uji ini bukan uji visual.
 
 Uji mesin memakai kurikulum sintetis. Uji regresi dataset asli (statistik 70/81/123/204, DDP1 = 6, DDP2 = 5) berjalan bila dataset ditemukan di `ORBIT_ROADMAP_DATASET`, `instance/roadmap/curriculum.json`, atau `orbit-spec/`, dan dilewati bila tidak ada (mis. di CI).
 

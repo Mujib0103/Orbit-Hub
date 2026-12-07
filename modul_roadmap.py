@@ -39,6 +39,13 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_progress (
     updated_at TEXT NOT NULL,
     PRIMARY KEY (owner, program))"""
 _cache = {}
+# Mode ruang kerja. Dibawa lewat ?tampilan= agar tautan, riwayat browser, dan formulir
+# tanpa JavaScript kembali ke mode yang sama. Nilai lain jatuh ke Peta.
+WORKSPACES = ("peta", "daftar", "rencana")
+
+
+def workspace_mode(value):
+    return value if value in WORKSPACES else "peta"
 
 
 # --------------------------------------------------------------------------- data kurikulum
@@ -208,6 +215,7 @@ def common_context(curriculum, progress, demo):
         "progress": progress_summary(curriculum, progress["statuses"]),
         "max_semester": MAX_PLAN_SEMESTER,
         "settings": progress["settings"],
+        "workspace": workspace_mode(request.args.get("tampilan")),
     }
 
 
@@ -302,8 +310,7 @@ def index():
         semesters=sorted({c["semester"] for c in curriculum.courses.values() if c["semester"] and not c["elective"]}),
         evaluations=evaluate_all(curriculum, progress["statuses"]), relations=derived["relations"],
         view=course_view(curriculum, derived, selected, progress) if selected else None,
-        payload=client_payload(curriculum, derived, progress, demo, selected),
-        list_view=request.args.get("tampilan") == "daftar")
+        payload=client_payload(curriculum, derived, progress, demo, selected))
 
 
 @bp.get("/matkul/<code>")
@@ -355,6 +362,9 @@ def respond(curriculum, derived, progress, code, message):
     args = {"kurikulum": "demo"} if demo else {}
     if code:
         args["matkul"] = code
+    mode = workspace_mode(request.form.get("tampilan"))
+    if mode != "peta":
+        args["tampilan"] = mode
     return redirect(url_for(".index", **args, _anchor="detail" if code else "rencana"), 303)
 
 

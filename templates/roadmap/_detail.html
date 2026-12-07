@@ -1,74 +1,67 @@
-{%- from "roadmap/_macros.html" import status_icon, course_link -%}
+{%- from "roadmap/_macros.html" import status_icon, course_link, glyph -%}
 {%- from "components/icons.html" import icon -%}
 {%- set c = view.course -%}
 {%- set e = view.evaluation -%}
 {%- set names = cur.courses -%}
+{%- macro keep() -%}
+{%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+{%- if workspace and workspace != 'peta' %}<input type="hidden" name="tampilan" value="{{ workspace }}">{% endif %}
+{%- endmacro -%}
 <article class="rm-detail" data-code="{{ c.code }}" aria-labelledby="rm-detail-title">
+  {#- 1. Identitas -#}
   <header class="rm-detail__head">
-    <p class="rm-detail__code">{{ c.code }}</p>
+    <p class="rm-detail__code">{{ c.code }}<span aria-hidden="true"> · </span>{{ c.state or ('Pilihan' if c.elective else 'Wajib') }}</p>
     <h2 id="rm-detail-title" tabindex="-1">{{ c.name }}</h2>
     <ul class="rm-facts-inline" role="list">
-      <li>{{ c.credits if c.credits is not none else '?' }} SKS</li>
-      <li>{{ c.state }}</li>
+      <li><b>{{ c.credits if c.credits is not none else '?' }}</b> SKS</li>
       {%- if c.elective %}
-      <li>Pilihan · {{ c.cluster or 'tanpa klaster' }}</li>
+      <li>{{ c.cluster or 'Tanpa klaster' }}</li>
       {%- elif c.semester %}
-      <li>Rekomendasi semester {{ c.semester }}</li>
+      <li>Rekomendasi semester <b>{{ c.semester }}</b></li>
       {%- endif %}
     </ul>
     {%- if c.elective %}<p class="rm-fine">Sumber tidak menetapkan semester untuk mata kuliah pilihan.</p>{% endif %}
+    <div class="rm-detail__map js-only">
+      <button type="button" class="button button--secondary button--sm" data-rm-action="center">{{ glyph("target") }}<span>Pusatkan di peta</span></button>
+      <button type="button" class="button button--secondary button--sm" data-rm-action="related">{{ glyph("fit") }}<span>Bingkai relasinya</span></button>
+      <button type="button" class="button button--secondary button--sm" data-rm-action="focus" aria-pressed="false">{{ glyph("focus") }}<span>Telusuri rantai</span></button>
+    </div>
   </header>
 
-  <form class="rm-block rm-status-form" method="post" action="{{ url_for('roadmap.status') }}" data-rm-form>
-    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="code" value="{{ c.code }}">
-    {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
-    <fieldset>
-      <legend>Status pribadi</legend>
-      <div class="rm-status-options">
-        {%- for s in status_order %}
-        <button class="rm-status-option" type="submit" name="status" value="{{ s }}" aria-pressed="{{ 'true' if s == view.status else 'false' }}">{{ status_icon(s, status_labels, visible=True) }}</button>
-        {%- endfor %}
-      </div>
-    </fieldset>
-    <p class="rm-fine">Kamu yang menandai status. Orbit tidak membaca transkrip resmi.</p>
-  </form>
+  {#- 2. Status -#}
+  <section class="rm-block rm-status-block" aria-labelledby="rm-status-title">
+    <form class="rm-status-form" method="post" action="{{ url_for('roadmap.status') }}" data-rm-form>
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="code" value="{{ c.code }}">{{ keep() }}
+      <fieldset>
+        <legend id="rm-status-title">Status pribadi</legend>
+        <div class="rm-status-options">
+          {%- for s in status_order %}
+          <button class="rm-status-option" type="submit" name="status" value="{{ s }}" aria-pressed="{{ 'true' if s == view.status else 'false' }}">{{ status_icon(s, status_labels, visible=True) }}</button>
+          {%- endfor %}
+        </div>
+      </fieldset>
+      <p class="rm-fine">Kamu yang menandai status. Orbit tidak membaca transkrip resmi.</p>
+    </form>
 
-  <section class="rm-block rm-eval" data-state="{{ e.state }}" aria-labelledby="rm-eval-title">
-    <h3 id="rm-eval-title">Kesiapan menurut daftar sumber</h3>
-    <p class="rm-eval__label">{{ e.label }}</p>
-    <ul class="rm-eval__list" role="list">
-      {%- if e.state == 'no_listed' %}<li>Sumber tidak mencantumkan prasyarat mata kuliah. Itu bukan jaminan tidak ada syarat lain.</li>{% endif %}
-      {%- if e.unmet %}<li><b>Belum lulus:</b> {% for p in e.unmet %}{{ names[p].name }} ({{ status_labels[statuses.get(p, 'unknown')]|lower }}){{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
-      {%- if e.unknown %}<li><b>Status belum diketahui:</b> {% for p in e.unknown %}{{ names[p].name }}{{ ', ' if not loop.last }}{% endfor %}. Tandai statusnya agar perkiraan lebih lengkap.</li>{% endif %}
-      {%- if e.passed %}<li><b>Sudah lulus:</b> {% for p in e.passed %}{{ names[p].name }}{{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
-      {%- for text in e.extra %}<li><b>Syarat tambahan dari sumber:</b> “{{ text }}”. Perlu ditinjau sendiri.</li>{% endfor %}
-      {%- if e.credits %}<li><b>SKS lulus yang tercatat di roadmap:</b> {{ e.credits.recorded }} dari {{ e.credits.minimum }} SKS.
-        {%- if e.credits.met_by_record %} Catatanmu sudah mencapai angka itu.{% else %} SKS di luar roadmap tidak ikut terhitung, jadi syarat ini belum bisa dipastikan.{% endif %}</li>{% endif %}
-    </ul>
-    <p class="rm-fine">Perkiraan untuk perencanaan, bukan keputusan registrasi. Relasi dari sumber belum diverifikasi sebagai aturan resmi, dan satu prasyarat yang lulus tidak berarti semua syarat terpenuhi.</p>
+    <div class="rm-eval" data-state="{{ e.state }}">
+      <p class="rm-eval__kicker">Kesiapan menurut daftar sumber</p>
+      <p class="rm-eval__label">{{ e.label }}</p>
+      <ul class="rm-eval__list" role="list">
+        {%- if e.state == 'no_listed' %}<li>Sumber tidak mencantumkan prasyarat mata kuliah. Itu bukan jaminan tidak ada syarat lain.</li>{% endif %}
+        {%- if e.unmet %}<li><b>Belum lulus:</b> {% for p in e.unmet %}{{ names[p].name }} ({{ status_labels[statuses.get(p, 'unknown')]|lower }}){{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
+        {%- if e.unknown %}<li><b>Status belum diketahui:</b> {% for p in e.unknown %}{{ names[p].name }}{{ ', ' if not loop.last }}{% endfor %}. Tandai statusnya agar perkiraan lebih lengkap.</li>{% endif %}
+        {%- if e.passed %}<li><b>Sudah lulus:</b> {% for p in e.passed %}{{ names[p].name }}{{ ', ' if not loop.last }}{% endfor %}.</li>{% endif %}
+        {%- for text in e.extra %}<li><b>Syarat tambahan dari sumber:</b> “{{ text }}”. Perlu ditinjau sendiri.</li>{% endfor %}
+        {%- if e.credits %}<li><b>SKS lulus yang tercatat di roadmap:</b> {{ e.credits.recorded }} dari {{ e.credits.minimum }} SKS.
+          {%- if e.credits.met_by_record %} Catatanmu sudah mencapai angka itu.{% else %} SKS di luar roadmap tidak ikut terhitung, jadi syarat ini belum bisa dipastikan.{% endif %}</li>{% endif %}
+      </ul>
+      <p class="rm-fine">Perkiraan untuk perencanaan, bukan keputusan registrasi. Relasi dari sumber belum diverifikasi sebagai aturan resmi, dan satu prasyarat yang lulus tidak berarti semua syarat terpenuhi.</p>
+    </div>
   </section>
 
-  <form class="rm-block rm-plan-form" method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
-    <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="code" value="{{ c.code }}">
-    {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
-    <h3>Rencana semester</h3>
-    {%- if view.planned %}<p>Direncanakan di <b>semester {{ view.planned.semester }}</b>.</p>{% endif %}
-    {%- set default = view.planned.semester if view.planned else (c.semester or '') %}
-    <div class="rm-plan-form__row">
-      <label class="rm-field"><span>Semester</span>
-        <select class="select" name="semester" required>
-          {%- if not default %}<option value="" selected disabled>Pilih semester</option>{% endif %}
-          {%- for s in range(1, max_semester + 1) %}<option value="{{ s }}"{% if s == default %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
-        </select>
-      </label>
-      <button class="button button--primary" type="submit" name="aksi" value="tambah">{{ 'Pindahkan' if view.planned else 'Tambahkan ke rencana' }}</button>
-    </div>
-    {%- if view.planned %}<button class="button button--ghost rm-remove" type="submit" name="aksi" value="hapus" formnovalidate>Keluarkan dari rencana</button>{% endif %}
-    <p class="rm-fine">Rencana pribadi, terpisah dari registrasi resmi. Menambahkan ke rencana mengubah status “belum diketahui” atau “belum diambil” menjadi “direncanakan”.</p>
-  </form>
-
+  {#- 3. Relasi -#}
   <section class="rm-block rm-rel" data-rel="up" aria-labelledby="rm-up-title">
-    <h3 id="rm-up-title">Prasyarat <span class="rm-count">{{ view.up_direct|length }} langsung · {{ view.up_indirect|length }} tidak langsung</span></h3>
+    <h3 id="rm-up-title"><span class="rm-rel__title"><i class="rm-dot rm-dot--up" aria-hidden="true"></i>Prasyarat</span> <span class="rm-count">{{ view.up_direct|length }} langsung · {{ view.up_indirect|length }} tidak langsung</span></h3>
     {%- if view.up_direct %}
     <ul class="rm-chips" role="list">{% for p in view.up_direct %}<li>{{ course_link(cur, p, statuses, status_labels, demo) }}</li>{% endfor %}</ul>
     {%- else %}<p class="rm-empty">Tidak ada prasyarat mata kuliah yang tercantum.</p>{% endif %}
@@ -86,7 +79,7 @@
   </section>
 
   <section class="rm-block rm-rel" data-rel="down" aria-labelledby="rm-down-title">
-    <h3 id="rm-down-title">Membuka <span class="rm-count">{{ view.down_direct|length }} langsung · {{ view.down_indirect|length }} tidak langsung</span></h3>
+    <h3 id="rm-down-title"><span class="rm-rel__title"><i class="rm-dot rm-dot--down" aria-hidden="true"></i>Membuka</span> <span class="rm-count">{{ view.down_direct|length }} langsung · {{ view.down_indirect|length }} tidak langsung</span></h3>
     {%- if view.down_direct %}
     <ul class="rm-chips" role="list">{% for p in view.down_direct %}<li>{{ course_link(cur, p, statuses, status_labels, demo) }}</li>{% endfor %}</ul>
     {%- else %}<p class="rm-empty">Tidak ada mata kuliah di dataset yang mencantumkan ini sebagai prasyarat.</p>{% endif %}
@@ -97,31 +90,54 @@
     {%- endif %}
   </section>
 
+  {#- 4. Isi akademik (diungkap bertahap) -#}
   {%- set a = c.academic %}
   <section class="rm-block rm-academic" aria-labelledby="rm-ac-title">
     <h3 id="rm-ac-title">Isi mata kuliah</h3>
     {%- if a.description %}<p class="rm-prose">{{ a.description }}</p>{% else %}<p class="rm-empty">Deskripsi tidak tersedia di dataset.</p>{% endif %}
     {%- for title, items, tag in [("Topik", a.topics, "ul"), ("Capaian pembelajaran", a.outcomes, "ol"), ("Sub-capaian pembelajaran", a.sub_outcomes, "ol"), ("Sumber belajar", a.resources, "ul")] %}
-    <details class="rm-more"{% if loop.first and items %} open{% endif %}><summary>{{ title }} ({{ items|length }})</summary>
+    <details class="rm-more"><summary>{{ title }} <span class="rm-count">{{ items|length }}</span></summary>
       {%- if items %}<{{ tag }} class="rm-prose-list">{% for item in items %}<li>{{ item }}</li>{% endfor %}</{{ tag }}>
       {%- else %}<p class="rm-empty">Tidak tersedia di dataset.</p>{% endif %}
     </details>
     {%- endfor %}
   </section>
 
-  <section class="rm-block rm-links" aria-labelledby="rm-links-title">
-    <h3 id="rm-links-title">Terhubung di Orbit</h3>
-    {%- if view.calculator %}
-    <ul class="rm-calc" role="list">
-      {%- for r in view.calculator %}
-      <li><a href="{{ url_for('akademik.editor', key=r.id) }}"><span>{{ r.name }}</span>
-        <small>Kalkulator IP · {{ r.sks ~ ' SKS' if r.sks else 'SKS belum diisi' }} · {% if r.letter %}{{ 'nilai akhir' if r.final else 'sementara' }} {{ r.letter }}{% else %}nilai belum ada{% endif %}{% if r.scele %} · terhubung SCELE{% endif %}</small></a></li>
-      {%- endfor %}
-    </ul>
-    <p class="rm-fine">Dicocokkan dari nama, alias, atau kode yang persis sama. Nilai di kalkulator tidak mengubah status roadmap; kamu yang memutuskan.</p>
-    {%- else %}
-    <p>Belum ada catatan Kalkulator IP dengan nama, alias, atau kode yang persis sama. <a class="small-link" href="{{ url_for('akademik.index') }}">Buka Kalkulator IP</a></p>
-    {%- endif %}
-    <p>Agenda Penilaian belum menyimpan kode mata kuliah, jadi tugasnya belum bisa ditampilkan di sini. <a class="small-link" href="{{ url_for('akademik.agenda') }}">Buka Agenda</a></p>
+  {#- 5. Tindakan -#}
+  <section class="rm-block rm-actions" aria-labelledby="rm-act-title">
+    <h3 id="rm-act-title">Rencana dan catatan</h3>
+    <form class="rm-plan-form" method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
+      <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="code" value="{{ c.code }}">{{ keep() }}
+      {%- if view.planned %}<p class="rm-plan-form__state">{{ glyph("plan") }}<span>Direncanakan di <b>semester {{ view.planned.semester }}</b>.</span>
+        <a class="small-link" href="?{{ dict({'kurikulum': 'demo'} if demo else {}, tampilan='rencana')|urlencode }}#rm-sem-{{ view.planned.semester }}" data-rm-goplan="{{ view.planned.semester }}">Lihat di Rencana</a></p>{% endif %}
+      {%- set default = view.planned.semester if view.planned else (c.semester or '') %}
+      <div class="rm-plan-form__row">
+        <label class="rm-field"><span>Semester rencana</span>
+          <select class="select" name="semester" required>
+            {%- if not default %}<option value="" selected disabled>Pilih semester</option>{% endif %}
+            {%- for s in range(1, max_semester + 1) %}<option value="{{ s }}"{% if s == default %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
+          </select>
+        </label>
+        <button class="button button--primary" type="submit" name="aksi" value="tambah">{{ 'Pindahkan' if view.planned else 'Tambahkan ke rencana' }}</button>
+      </div>
+      {%- if view.planned %}<button class="button button--ghost button--sm rm-remove" type="submit" name="aksi" value="hapus" formnovalidate>Keluarkan dari rencana</button>{% endif %}
+      <p class="rm-fine">Rencana pribadi, terpisah dari registrasi resmi. Menambahkan ke rencana mengubah status “belum diketahui” atau “belum diambil” menjadi “direncanakan”.</p>
+    </form>
+
+    <div class="rm-links">
+      <p class="rm-links__title">Terhubung di Orbit</p>
+      {%- if view.calculator %}
+      <ul class="rm-calc" role="list">
+        {%- for r in view.calculator %}
+        <li><a href="{{ url_for('akademik.editor', key=r.id) }}"><span>{{ r.name }}</span>
+          <small>Kalkulator IP · {{ r.sks ~ ' SKS' if r.sks else 'SKS belum diisi' }} · {% if r.letter %}{{ 'nilai akhir' if r.final else 'sementara' }} {{ r.letter }}{% else %}nilai belum ada{% endif %}{% if r.scele %} · terhubung SCELE{% endif %}</small></a></li>
+        {%- endfor %}
+      </ul>
+      <p class="rm-fine">Dicocokkan dari nama, alias, atau kode yang persis sama. Nilai di kalkulator tidak mengubah status roadmap; kamu yang memutuskan.</p>
+      {%- else %}
+      <p>Belum ada catatan Kalkulator IP dengan nama, alias, atau kode yang persis sama. <a class="small-link" href="{{ url_for('akademik.index') }}">Buka Kalkulator IP</a></p>
+      {%- endif %}
+      <p>Agenda Penilaian belum menyimpan kode mata kuliah, jadi tugasnya belum bisa ditampilkan di sini. <a class="small-link" href="{{ url_for('akademik.agenda') }}">Buka Agenda</a></p>
+    </div>
   </section>
 </article>
