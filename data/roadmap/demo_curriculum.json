@@ -1,0 +1,27 @@
+{
+  "metadata": {
+    "program": "DEMO",
+    "program_name": "Kurikulum sintetis Orbit (contoh)",
+    "source_url": null,
+    "synthetic": true,
+    "notes": [
+      "Seluruh kode, nama, SKS, dan relasi di berkas ini dibuat untuk demo dan pengujian Orbit Hub.",
+      "Data ini bukan kurikulum resmi program studi mana pun."
+    ]
+  },
+  "courses": {
+    "DEMO101": {"code": "DEMO101", "name": "Pemrograman Contoh 1", "credits": 4, "state": "Wajib Fakultas", "prerequisites": [], "semester": 1, "semester_group": "1", "elective_cluster": null,
+      "academic": {"description": "Deskripsi sintetis: dasar menulis program kecil.", "topics": ["Variabel", "Percabangan", "Perulangan"], "learningOutcomes": ["Capaian sintetis untuk pengujian."], "sublearningOutcomes": [], "resources": []}},
+    "DEMO102": {"code": "DEMO102", "name": "Matematika Contoh 1", "credits": 3, "state": "Wajib Fakultas", "prerequisites": [], "semester": 1, "semester_group": "1", "elective_cluster": null, "academic": {}},
+    "DEMO103": {"code": "DEMO103", "name": "Bahasa Contoh", "credits": 2, "state": "Wajib Universitas", "prerequisites": [], "semester": 1, "semester_group": "1", "elective_cluster": null, "academic": {}},
+    "DEMO201": {"code": "DEMO201", "name": "Pemrograman Contoh 2", "credits": 4, "state": "Wajib Fakultas", "prerequisites": ["DEMO101"], "semester": 2, "semester_group": "2", "elective_cluster": null, "academic": {}},
+    "DEMO202": {"code": "DEMO202", "name": "Matematika Contoh 2", "credits": 3, "state": "Wajib Program Studi", "prerequisites": ["DEMO102"], "semester": 2, "semester_group": "2", "elective_cluster": null, "academic": {}},
+    "DEMO301": {"code": "DEMO301", "name": "Struktur Data Contoh", "credits": 4, "state": "Wajib Fakultas", "prerequisites": ["DEMO201", "DEMO102"], "semester": 3, "semester_group": "3", "elective_cluster": null, "academic": {}},
+    "DEMO302": {"code": "DEMO302", "name": "Statistika Contoh", "credits": 3, "state": "Wajib Program Studi", "prerequisites": ["DEMO202"], "semester": 3, "semester_group": "3", "elective_cluster": null, "academic": {}},
+    "DEMO401": {"code": "DEMO401", "name": "Proyek Contoh", "credits": 6, "state": "Wajib Program Studi", "prerequisites": ["DEMO301", "DEMO302"], "semester": 4, "semester_group": "4", "elective_cluster": null, "academic": {}},
+    "DEMO402": {"code": "DEMO402", "name": "Praktik Kerja Contoh", "credits": 3, "state": "Wajib Fakultas", "prerequisites": ["20 SKS"], "semester": 4, "semester_group": "4", "elective_cluster": null, "academic": {}},
+    "DEMO901": {"code": "DEMO901", "name": "Pilihan Contoh A", "credits": 3, "state": "Pilihan", "prerequisites": ["DEMO301"], "semester": null, "semester_group": "pilihan", "elective_cluster": "Klaster Contoh X", "academic": {}},
+    "DEMO902": {"code": "DEMO902", "name": "Pilihan Contoh B", "credits": 3, "state": "Pilihan", "prerequisites": ["DEMO201"], "semester": null, "semester_group": "pilihan", "elective_cluster": "Klaster Contoh X", "academic": {}},
+    "DEMO903": {"code": "DEMO903", "name": "Pilihan Contoh C", "credits": 3, "state": "Pilihan", "prerequisites": [], "semester": null, "semester_group": "pilihan", "elective_cluster": "Klaster Contoh Y", "academic": {}}
+  }
+}

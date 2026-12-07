@@ -1,0 +1,19 @@
+{%- set names = cur.courses -%}
+{%- if result.same %}
+<p class="rm-path__none">Asal dan tujuan sama. Pilih dua mata kuliah berbeda.</p>
+{%- elif result.path %}
+<p class="rm-path__summary"><b>{{ result.steps }} langkah ketergantungan</b> dari {{ names[result.origin].name }} ke {{ names[result.target].name }}.</p>
+<ol class="rm-path__list" role="list">
+  {%- for code in result.path %}
+  <li><a href="#" data-select="{{ code }}"><span class="rm-path__code">{{ code }}</span> {{ names[code].name }}</a>{% if loop.first %} <small>asal</small>{% elif loop.last %} <small>tujuan</small>{% endif %}</li>
+  {%- endfor %}
+</ol>
+<p class="rm-fine">
+  {%- if result.total_count and result.total_count > 1 %}Ini salah satu jalur terpendek. Dataset memuat {{ result.total_count }} jalur ketergantungan berbeda ({{ result.shortest_count }} di antaranya sama pendek), dan tujuan bisa punya prasyarat lain di luar jalur ini.
+  {%- else %}Hanya ada satu jalur ketergantungan di dataset, tetapi tujuan bisa punya prasyarat lain di luar jalur ini.{% endif %}
+  Langkah adalah jarak di graf, bukan jumlah semester, dan bukan rencana registrasi.</p>
+{%- elif result.reverse %}
+<p class="rm-path__none">Tidak ada jalur dari {{ names[result.origin].name }} ke {{ names[result.target].name }}. Arahnya terbalik: <b>{{ names[result.target].name }}</b> justru prasyarat (langsung atau tidak) dari {{ names[result.origin].name }}, berjarak {{ result.reverse|length - 1 }} langkah.</p>
+{%- else %}
+<p class="rm-path__none">Tidak ada jalur ketergantungan antara {{ names[result.origin].name }} dan {{ names[result.target].name }} di dataset. Keduanya bisa direncanakan tanpa saling menunggu, menurut daftar prasyarat sumber.</p>
+{%- endif %}

@@ -1,0 +1,14 @@
+{%- from "roadmap/_macros.html" import status_icon -%}
+{%- if progress.known %}
+<p class="rm-progress__title">Status yang kamu tandai</p>
+<ul class="rm-progress__list" role="list">
+  {%- for s in ['passed', 'in_progress', 'planned', 'not_started'] %}
+  <li>{{ status_icon(s, status_labels) }}<b>{{ progress.counts[s] }}</b> <span>{{ status_labels[s]|lower }}</span></li>
+  {%- endfor %}
+</ul>
+<p class="rm-progress__credits"><b>{{ progress.passed_credits }}</b> SKS lulus tercatat · {{ progress.mandatory_passed }}/{{ progress.mandatory_total }} mata kuliah wajib di dataset</p>
+<p class="rm-fine">{{ progress.counts.unknown }} mata kuliah belum diketahui statusnya. SKS di luar roadmap tidak terhitung.</p>
+{%- else %}
+<p class="rm-progress__title">Belum ada status yang ditandai</p>
+<p class="rm-fine">Pilih mata kuliah lalu tandai statusnya. Status yang kosong dianggap belum diketahui, bukan belum diambil.</p>
+{%- endif %}
