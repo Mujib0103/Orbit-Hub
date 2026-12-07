@@ -1,0 +1,81 @@
+{%- from "roadmap/_macros.html" import status_icon -%}
+{%- set target = analysis.target -%}
+{%- set by_semester = {} -%}
+{%- for s in analysis.semesters %}{% set _ = by_semester.update({s.semester: s}) %}{% endfor -%}
+{%- set last = [8] + analysis.semesters|map(attribute='semester')|list -%}
+{%- set last = last|max -%}
+{%- macro hidden(code=None) -%}
+<input type="hidden" name="csrf" value="{{ session.csrf }}">{% if code %}<input type="hidden" name="code" value="{{ code }}">{% endif %}{% if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+{%- endmacro -%}
+<div class="rm-plan__head">
+  <div>
+    <p class="eyebrow">Perencana pribadi</p>
+    <h2 id="rm-plan-title">Rencana <em>semester.</em></h2>
+    <p class="rm-plan__lead">{% if plan %}{{ plan|length }} mata kuliah · {{ analysis.total_credits }} SKS direncanakan.{% else %}Pilih mata kuliah di peta, lalu tambahkan ke semester rencana dari panel detail.{% endif %}
+      Rencana ini tidak mendaftarkan apa pun dan tidak memeriksa jadwal kelas.</p>
+  </div>
+  <div class="rm-plan__tools">
+    <form class="rm-target" method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
+      {{ hidden() }}<input type="hidden" name="aksi" value="target">
+      <label class="rm-field"><span>Target SKS per semester <small>(preferensi)</small></span>
+        <span class="rm-target__row"><input class="input" type="number" name="target" min="1" max="40" step="1" inputmode="numeric" value="{{ target or '' }}" placeholder="Tidak ada">
+        <button class="button button--secondary" type="submit">Simpan</button></span></label>
+    </form>
+    {%- if plan %}
+    <details class="rm-reset">
+      <summary class="button button--ghost">Kosongkan rencana…</summary>
+      <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form data-rm-confirm="Kosongkan seluruh rencana semester?">
+        {{ hidden() }}<input type="hidden" name="aksi" value="kosongkan"><input type="hidden" name="konfirmasi" value="ya">
+        <p>{{ plan|length }} mata kuliah dikeluarkan dari rencana. Status “direncanakan” dikembalikan; status lulus dan sedang diambil tetap.</p>
+        <button class="button button--danger" type="submit">Ya, kosongkan</button>
+      </form>
+    </details>
+    {%- endif %}
+  </div>
+</div>
+<div class="rm-sems" role="list" aria-label="Semester rencana">
+  {%- for n in range(1, last + 1) %}
+  {%- set s = by_semester.get(n) %}
+  <section class="rm-sem{% if s and s.over_target %} is-over{% endif %}" role="listitem" aria-labelledby="rm-sem-{{ n }}" data-semester="{{ n }}">
+    <header class="rm-sem__head">
+      <h3 id="rm-sem-{{ n }}">Semester {{ n }}</h3>
+      <p class="rm-sem__sks">{% if s %}<b>{{ s.credits }}</b> SKS{% else %}—{% endif %}{% if target %} <span class="rm-sem__target">/ {{ target }}</span>{% endif %}</p>
+      {%- if s and s.over_target %}<p class="rm-sem__flag">Melebihi target pribadimu</p>{% endif %}
+    </header>
+    {%- if s %}
+    <ul class="rm-sem__list" role="list">
+      {%- for code in s.codes %}
+      {%- set course = cur.courses[code] %}
+      {%- set notes = analysis.notes[code] %}
+      {%- set alerts = notes|selectattr(0, 'in', ['warning', 'unknown'])|list %}
+      <li class="rm-plan-item" data-code="{{ code }}"{% if alerts %} data-alert{% endif %}>
+        <a class="rm-plan-item__name" href="?{{ {'matkul': code, 'kurikulum': 'demo'}|urlencode if demo else {'matkul': code}|urlencode }}#detail" data-select="{{ code }}">
+          {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}<span>{{ course.name }}</span></a>
+        <p class="rm-plan-item__meta">{{ code }} · {{ course.credits if course.credits is not none else '?' }} SKS{% if course.elective %} · pilihan{% endif %}</p>
+        {%- if notes %}
+        <details class="rm-plan-item__notes"{% if alerts %} open{% endif %}>
+          <summary>{% if alerts %}{{ alerts|length }} perlu dicek{% else %}{{ notes|length }} catatan{% endif %}</summary>
+          <ul role="list">{% for kind, other, text in notes %}<li data-kind="{{ kind }}">{{ text }}</li>{% endfor %}</ul>
+        </details>
+        {%- endif %}
+        <div class="rm-plan-item__tools">
+          <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
+            {{ hidden(code) }}<input type="hidden" name="aksi" value="pindah">
+            <button class="icon-button" type="submit" name="semester" value="{{ n - 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n - 1 }}" title="Ke semester {{ n - 1 }}"{% if n == 1 %} disabled{% endif %}>←</button>
+            <button class="icon-button" type="submit" name="semester" value="{{ n + 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n + 1 }}" title="Ke semester {{ n + 1 }}"{% if n == max_semester %} disabled{% endif %}>→</button>
+          </form>
+          <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
+            {{ hidden(code) }}<input type="hidden" name="aksi" value="hapus">
+            <button class="icon-button" type="submit" aria-label="Keluarkan {{ course.name }} dari rencana" title="Keluarkan dari rencana">×</button>
+          </form>
+        </div>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="rm-sem__empty">Belum ada mata kuliah.</p>
+    {%- endif %}
+  </section>
+  {%- endfor %}
+</div>
+<p class="rm-fine rm-plan__foot">SKS dihitung dari dataset. Orbit tidak mengetahui batas SKS resmi, ketersediaan kelas, atau jadwal pembukaan mata kuliah per semester. Catatan rencana memeriksa prasyarat yang tercantum di sumber, yang belum diverifikasi sebagai aturan resmi.</p>

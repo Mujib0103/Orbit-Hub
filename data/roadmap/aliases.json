@@ -1,0 +1,16 @@
+{
+  "_catatan": "Alias pencarian yang didefinisikan Orbit Hub, bukan bagian dataset sumber. Setiap alias berasal dari singkatan yang sudah dipakai di repositori ini: daftar mata kuliah Agenda (focus_engine.COURSES) dan contoh Kalkulator IP (akademik.example). Alias hanya membantu pencarian dan pencocokan nama Kalkulator IP yang persis sama; alias tidak mengubah data kurikulum.",
+  "CS": {
+    "CSGE601020": ["DDP1", "DDP 1"],
+    "CSGE601021": ["DDP2", "DDP 2"],
+    "CSGE601010": ["MD1", "MD 1"],
+    "CSGE601011": ["MD2", "MD 2"],
+    "CSCM601150": ["PSD"],
+    "CSCM601252": ["POK"],
+    "CSGE602022": ["PBP"],
+    "CSGE602040": ["SDA"],
+    "UIGE600004": ["MPK Agama"],
+    "UIGE600003": ["MPK Bahasa Inggris", "MPK B. Inggris"],
+    "UIGE600007": ["MPKT", "MPK Terintegrasi"]
+  }
+}

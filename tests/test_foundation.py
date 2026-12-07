@@ -75,7 +75,8 @@ class UjiFondasi(unittest.TestCase):
     def test_semua_aset_halaman_tersedia(self):
         for path in ("/", "/fitur/roadmap", "/tidak-ada"):
             parser = _Assets()
-            parser.feed(self.client.get(path).get_data(as_text=True))
+            # /fitur/roadmap dialihkan ke modulnya; periksa aset halaman tujuan.
+            parser.feed(self.client.get(path, follow_redirects=True).get_data(as_text=True))
             local = [u for u in parser.urls if u.startswith("/static/")]
             self.assertTrue(local)
             for url in local:

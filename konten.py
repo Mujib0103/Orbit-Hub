@@ -12,10 +12,10 @@ FITUR = [
     {
         "slug": "roadmap",
         "judul": "Roadmap Mata Kuliah",
-        "ringkasan": "Lihat urutan mata kuliah dan kenali prasyaratnya.",
-        "pengantar": "Beberapa mata kuliah memiliki prasyarat yang perlu kamu selesaikan lebih dulu. Saat roadmap tersedia, kamu bisa memilih mata kuliah tujuan, menelusuri prasyaratnya, lalu menyusun urutan kuliah untuk semester berikutnya.",
+        "ringkasan": "Telusuri prasyarat dan mata kuliah lanjutan, tandai statusmu, lalu susun rencana semester.",
+        "pengantar": "Beberapa mata kuliah memiliki prasyarat yang perlu kamu selesaikan lebih dulu. Pilih satu mata kuliah untuk menyorot prasyarat dan mata kuliah yang dibukanya, cari jalur antara dua mata kuliah, lalu susun rencana semester pribadi. Data kurikulum hasil ekstraksi belum diverifikasi terhadap peraturan resmi.",
         "ilustrasi": "roadmap",
-        "tujuan": None
+        "tujuan": "roadmap.index"
     },
     
 {

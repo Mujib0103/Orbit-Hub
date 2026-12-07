@@ -5,6 +5,7 @@ from akademik import bp as akademik
 from akun_scele import pasang_login
 from konten import FITUR
 from modul_focus import bp as focus_bp
+from modul_roadmap import bp as roadmap_bp
 
 def alamat_modul(fitur):
     tujuan = fitur.get("tujuan")
@@ -21,6 +22,7 @@ def create_app():
     app.register_blueprint(focus_bp)
     pasang_login(app)
     app.register_blueprint(akademik)
+    app.register_blueprint(roadmap_bp)
 
     @app.template_filter("angka")
     def angka(nilai):

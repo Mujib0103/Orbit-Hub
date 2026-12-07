@@ -1,0 +1,37 @@
+{#- Roadmap macros. Status glyphs live in one SVG sprite so Jinja and JS draw the same shapes:
+    passed = filled disc + check, in_progress = half disc, planned = ring + centre dot,
+    not_started = plain ring, unknown = dashed ring + question mark. Shape, not colour, carries meaning. -#}
+{% macro sprite() -%}
+<svg class="rm-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="rm-st-passed" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="currentColor"/><path d="m5 8.2 2 2 4-4.2" fill="none" stroke="var(--rm-glyph-ink)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="rm-st-in_progress" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2a6 6 0 0 1 0 12Z" fill="currentColor"/></symbol>
+  <symbol id="rm-st-planned" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2.2" fill="currentColor"/></symbol>
+  <symbol id="rm-st-not_started" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="rm-st-unknown" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.2 2.1"/><path d="M6.6 6.4a1.5 1.5 0 1 1 2 1.4c-.4.2-.6.5-.6.9v.4M8 11.1v.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></symbol>
+  <symbol id="rm-ic-route" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.25"/><circle cx="19" cy="18" r="2.25"/><path d="M7.25 6H14a3.5 3.5 0 0 1 0 7h-4a3.5 3.5 0 0 0 0 7h6.75"/></symbol>
+  <symbol id="rm-ic-fit" viewBox="0 0 24 24"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15"/></symbol>
+  <symbol id="rm-ic-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="rm-ic-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="7" r="1.6"/><circle cx="4.5" cy="17" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><path d="M6 7.8 9.4 10.5M6 16.2l3.4-2.7M15 12h2.9"/></symbol>
+  <symbol id="rm-ic-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="rm-ic-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/></symbol>
+</svg>
+{%- endmacro %}
+
+{% macro glyph(name, class="rm-ic") -%}
+<svg class="{{ class }}" aria-hidden="true" focusable="false"><use href="#rm-ic-{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro status_icon(status, labels, visible=False) -%}
+<span class="rm-status" data-status="{{ status }}"><svg aria-hidden="true" focusable="false"><use href="#rm-st-{{ status }}"/></svg>
+{%- if visible %}<span>{{ labels[status] }}</span>{% else %}<span class="visually-hidden">{{ labels[status] }}</span>{% endif %}</span>
+{%- endmacro %}
+
+{#- A related course. Without JavaScript the link reloads the page with the course selected;
+    with JavaScript main.js intercepts [data-select] and updates graph and panel in place. -#}
+{% macro course_link(cur, code, statuses, labels, demo, note="") -%}
+{%- set c = cur.courses[code] -%}
+<a class="rm-chip" href="?{{ {'matkul': code, 'kurikulum': 'demo'}|urlencode if demo else {'matkul': code}|urlencode }}#detail" data-select="{{ code }}">
+  {{ status_icon(statuses.get(code, 'unknown'), labels) }}
+  <span class="rm-chip__text"><span class="rm-chip__name">{{ c.name }}</span><span class="rm-chip__meta">{{ code }}{% if c.credits is not none %} · {{ c.credits }} SKS{% endif %}{% if note %} · {{ note }}{% endif %}</span></span>
+</a>
+{%- endmacro %}

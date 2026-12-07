@@ -1,0 +1,27 @@
+{% extends "akademik_layout.html" %}
+{% from "components/icons.html" import icon %}
+{% block judul %}Roadmap Mata Kuliah · Orbit Hub{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/roadmap.css') }}">{% endblock %}
+{% block workspace %}
+<div class="rm rm--missing">
+  <header class="rm-head">
+    <div class="rm-head__copy">
+      <p class="eyebrow">Course Roadmap</p>
+      <h1>Roadmap <em>mata kuliah.</em></h1>
+      <p class="rm-lead">Peta prasyarat membutuhkan dataset kurikulum yang dipasang di komputer ini.</p>
+    </div>
+  </header>
+  <section class="rm-setup" aria-labelledby="rm-setup-title">
+    <h2 id="rm-setup-title">Dataset kurikulum belum dipasang</h2>
+    {%- if error %}<p class="rm-setup__error" role="alert">{{ icon("warning") }}<span>Berkas {{ dataset }} ada tetapi tidak bisa dipakai: {{ error }}</span></p>{% endif %}
+    <p>Dataset Ilmu Komputer hasil ekstraksi tidak disimpan di repositori karena izin redistribusinya belum jelas. Setiap anggota tim memasangnya sendiri ke folder <code>instance/</code>, yang tidak ikut Git.</p>
+    <ol>
+      <li>Simpan berkas <code>csui_curriculum_complete.json</code> dari paket spesifikasi tim.</li>
+      <li>Di folder proyek, jalankan <code>python roadmap_import.py jalur/ke/csui_curriculum_complete.json</code>.</li>
+      <li>Perintah itu memvalidasi data dan menolaknya bila ada galat. Muat ulang halaman ini setelah berhasil.</li>
+    </ol>
+    <p class="rm-setup__demo"><a class="button button--secondary" href="{{ url_for('roadmap.index', kurikulum='demo') }}">Coba dengan data sintetis</a>
+      <span>Kurikulum contoh 12 mata kuliah, bukan kurikulum resmi. Statusnya disimpan terpisah.</span></p>
+  </section>
+</div>
+{% endblock %}
