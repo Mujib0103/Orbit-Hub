@@ -1,0 +1,172 @@
+{#- Dasbor Orbit (v3.0): one personal academic workspace built from real module data.
+    Every figure names its source; missing data is said to be missing, never shown as 0. -#}
+{% extends "akademik_layout.html" %}
+{% from "components/icons.html" import icon %}
+{% block judul %}Dasbor · Orbit Hub{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/dasbor.css') }}">{% endblock %}
+{% block kelas_badan %}academic-work db-body{% endblock %}
+{% block langit_aset %}{% endblock %}
+{% block langit %}{% endblock %}
+{% macro src(text) %}<span class="db-src">{{ text }}</span>{% endmacro %}
+{% macro days(n) %}{{ 'Terlambat ' ~ (-n) ~ ' hari' if n < 0 else 'Hari ini' if n == 0 else 'Besok' if n == 1 else n ~ ' hari lagi' }}{% endmacro %}
+{% block workspace %}
+<div class="db">
+  <header class="db-head">
+    <div>
+      <p class="db-kicker">{{ today.strftime('%d/%m/%Y') }} · {{ 'Masuk sebagai ' ~ profile.name if profile.kind == 'akun' else 'Ruang tamu di browser ini' }}</p>
+      <h1>Dasbor akademik</h1>
+    </div>
+    <nav class="db-quick" aria-label="Tindakan cepat">
+      <a class="db-btn" href="{{ url_for('focus.index', _anchor='tambah') }}">{{ icon('plus') }}<span>Tugas</span></a>
+      <a class="db-btn" href="{{ url_for('akademik.index', _anchor='tambah') }}">{{ icon('plus') }}<span>Mata kuliah</span></a>
+    </nav>
+  </header>
+
+  {%- if transfer and not transfer.empty %}
+  <p class="db-note db-note--action">{{ icon('info') }}<span>Browser ini masih menyimpan data dari ruang tamu. Data itu tidak digabung otomatis.</span><a href="{{ url_for('dasbor.guest_data') }}">Tinjau dan salin ke akun</a></p>
+  {%- endif %}
+
+  {%- if empty %}
+  <section class="db-start" aria-labelledby="db-start-title">
+    <h2 id="db-start-title">Mulai dari satu langkah</h2>
+    <p>Dasbor ini mengumpulkan nilai, tugas, dan rencana studimu dari modul Orbit. Belum ada yang tercatat, jadi belum ada angka yang bisa ditampilkan.</p>
+    <ol class="db-steps" role="list">
+      <li><a href="{{ url_for('akademik.index', _anchor='tambah') }}"><b>Tambah mata kuliah</b><span>Isi komponen nilai atau nilai huruf di Kalkulator IP.</span></a></li>
+      <li><a href="{{ url_for('focus.index', _anchor='tambah') }}"><b>Buat tugas pertama</b><span>Agenda mengurutkan prioritas dan memperkirakan beban minggu ini.</span></a></li>
+      <li><a href="{{ url_for('roadmap.index') }}"><b>Jelajahi kurikulum</b><span>Tandai mata kuliah yang sudah lulus dan susun rencana semester.</span></a></li>
+      <li><a href="{{ url_for('roadmap.galaxy') }}"><b>Temukan bidang minat</b><span>Galaksi Karier menunjukkan mata kuliah yang relevan untuk tiap bidang.</span></a></li>
+      {%- if profile.kind == 'tamu' %}<li><a href="{{ url_for('akun.login') }}"><b>Hubungkan SCELE</b><span>Opsional. Masuk untuk mengambil nilai komponen dari SCELE.</span></a></li>{% endif %}
+    </ol>
+  </section>
+  {%- endif %}
+
+  <section class="db-overview" aria-label="Ikhtisar">
+    <div class="db-stat">
+      <span class="db-stat__label">IP semester</span>
+      {%- if calc.summary and calc.summary.ip is not none %}
+      <strong>{{ calc.summary.ip|angka }}</strong><span class="db-stat__meta">dari {{ calc.summary.credits }} SKS bernilai akhir</span>
+      {%- else %}<strong class="db-none">—</strong><span class="db-stat__meta">belum ada nilai akhir</span>{% endif %}
+      {{ src('Kalkulator IP') }}
+    </div>
+    <div class="db-stat">
+      <span class="db-stat__label">Perkiraan IP</span>
+      {%- if calc.summary and calc.summary.estimate is not none %}
+      <strong>{{ calc.summary.estimate|angka }}</strong><span class="db-stat__meta">termasuk nilai sementara · {{ calc.summary.estimate_credits }} SKS</span>
+      {%- else %}<strong class="db-none">—</strong><span class="db-stat__meta">belum ada nilai sementara</span>{% endif %}
+      {{ src('Kalkulator IP · perkiraan') }}
+    </div>
+    <div class="db-stat">
+      <span class="db-stat__label">SKS lulus terkonfirmasi</span>
+      {%- if rm %}
+      <strong>{{ rm.summary.passed_credits }}</strong><span class="db-stat__meta">{{ rm.summary.counts.passed }} mata kuliah kamu tandai lulus</span>
+      {%- else %}<strong class="db-none">—</strong><span class="db-stat__meta">dataset kurikulum belum dipasang</span>{% endif %}
+      {{ src('Roadmap · statusmu') }}
+    </div>
+    <div class="db-stat">
+      <span class="db-stat__label">Tugas aktif</span>
+      <strong>{{ view.active|length }}</strong>
+      <span class="db-stat__meta">{% if view.overdue %}<b class="db-warn">{{ view.overdue }} terlambat</b> · {% endif %}{{ view.soon }} tenggat ≤ 2 hari</span>
+      {{ src('Agenda') }}
+    </div>
+    <div class="db-stat">
+      <span class="db-stat__label">Sisa kerja minggu ini</span>
+      <strong>{{ week.hours|angka }} <small>jam</small></strong><span class="db-stat__meta">{{ week.count }} tugas bertenggat {{ week.start.strftime('%d/%m') }}–{{ week.end.strftime('%d/%m') }} · indeks beban {{ week.load|angka }} ({{ week.level }})</span>
+      {{ src('Agenda · estimasi jammu') }}
+    </div>
+  </section>
+
+  <div class="db-grid">
+    <div class="db-col">
+      <section class="db-panel" aria-labelledby="db-due">
+        <header class="db-panel__head"><h2 id="db-due">Tenggat berikutnya</h2><a href="{{ url_for('focus.index') }}">Buka Agenda {{ icon('arrow-right') }}</a></header>
+        {%- if upcoming %}
+        <ol class="db-due" role="list">
+          {%- for t in upcoming %}
+          <li class="{{ 'is-late' if t.days < 0 else '' }}">
+            <span class="db-due__when"><b>{{ days(t.days) }}</b><small>{{ t.due }}</small></span>
+            <span class="db-due__what"><b>{{ t.name }}</b>
+              <a class="db-due__course" href="{{ orbit_course_for_text(t.course) or '#' }}">{{ t.course }}</a></span>
+            <span class="db-due__meta">{{ t.hours|angka }} jam · <span class="db-chip" data-priority="{{ t.priority_label }}">{{ t.priority_label }}</span></span>
+          </li>
+          {%- endfor %}
+        </ol>
+        {%- if view.active|length > upcoming|length %}<p class="db-fine">{{ view.active|length - upcoming|length }} tugas aktif lain ada di Agenda.</p>{% endif %}
+        {%- else %}
+        <p class="db-empty">Tidak ada tugas aktif. <a href="{{ url_for('focus.index', _anchor='tambah') }}">Tambahkan tugas</a> untuk melihat prioritas dan beban mingguan.</p>
+        {%- endif %}
+      </section>
+
+      <section class="db-panel" aria-labelledby="db-courses">
+        <header class="db-panel__head"><h2 id="db-courses">Mata kuliah</h2><span class="db-fine">{{ courses|length }} dari Kalkulator IP, Agenda, dan SCELE</span></header>
+        {%- if courses %}
+        <ul class="db-courses" role="list">
+          {%- for c in courses %}
+          {%- set e = c.entry %}
+          <li>
+            <a class="db-course" href="{{ url_for('dasbor.course', key=e.key) }}">
+              <span class="db-course__name"><b>{{ e.name }}</b><small>{{ e.code or 'Tanpa kode kurikulum' }}</small></span>
+              <span class="db-course__grade">
+                {%- set gr = c.grades|selectattr('kind', 'ne', 'none')|list %}
+                {%- if gr %}{% set gv = gr[0] %}<span class="db-letter" data-kind="{{ gv.kind }}">{{ gv.letter }}</span><small>{{ 'akhir' if gv.kind == 'final' else 'perkiraan' }}</small>
+                {%- elif c.grades %}<small>belum dinilai</small>{% else %}<small>—</small>{% endif %}
+              </span>
+              <span class="db-course__tasks">{% if c.active %}{{ c.active }} tugas aktif{% else %}<small>tanpa tugas aktif</small>{% endif %}</span>
+              <span class="db-course__map" data-state="{{ c.mapping }}">{% if c.status %}{{ status_labels[c.status] }}{% else %}{{ mapping_labels[c.mapping] }}{% endif %}{% if e.needs_review %} · perlu konfirmasi{% endif %}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ul>
+        {%- else %}
+        <p class="db-empty">Belum ada mata kuliah. Mata kuliah muncul di sini setelah kamu menambahkannya di <a href="{{ url_for('akademik.index') }}">Kalkulator IP</a>, membuat tugas di <a href="{{ url_for('focus.index') }}">Agenda</a>, atau mengambil kelas dari SCELE.</p>
+        {%- endif %}
+      </section>
+    </div>
+
+    <div class="db-col">
+      <section class="db-panel" aria-labelledby="db-plan">
+        <header class="db-panel__head"><h2 id="db-plan">Rencana studi</h2><a href="{{ url_for('roadmap.index', tampilan='rencana') }}">Buka Rencana {{ icon('arrow-right') }}</a></header>
+        {%- if not rm %}
+        <p class="db-empty">Dataset kurikulum belum dipasang di komputer ini, jadi rencana dan prasyarat belum bisa dibaca. <a href="{{ url_for('roadmap.index') }}">Lihat cara memasangnya</a> atau <a href="{{ url_for('roadmap.index', kurikulum='demo') }}">coba data sintetis</a>.</p>
+        {%- else %}
+        <p class="db-meter"><span>Mata kuliah wajib lulus</span><b>{{ rm.summary.mandatory_passed }} dari {{ rm.summary.mandatory_total }}</b></p>
+        <div class="db-bar" role="presentation"><i style="width:{{ (rm.summary.mandatory_passed / rm.summary.mandatory_total * 100) if rm.summary.mandatory_total else 0 }}%"></i></div>
+        <p class="db-fine">{{ rm.summary.known }} dari {{ rm.total }} mata kuliah sudah kamu beri status. Status hanya berubah bila kamu menandainya di Roadmap; nilai Kalkulator tidak mengubahnya otomatis.</p>
+        {%- if rm.next_semester %}
+        <h3 class="db-sub">Semester {{ rm.next_semester }} dalam rencana</h3>
+        <ul class="db-list" role="list">{% for code in rm.next %}<li><a href="{{ url_for('dasbor.course', key=code) }}">{{ rm.labels[code] }}</a> <span>· {{ code }}</span></li>{% endfor %}</ul>
+        {%- else %}<p class="db-empty">Rencana semester masih kosong. <a href="{{ url_for('roadmap.index', tampilan='rencana') }}">Susun rencana</a>.</p>{% endif %}
+        {%- if rm.risks %}
+        <h3 class="db-sub">Prasyarat yang perlu diperhatikan</h3>
+        <ul class="db-list db-list--risk" role="list">
+          {%- for item in rm.risks %}<li><a href="{{ url_for('roadmap.index', tampilan='analisis', matkul=item.code) }}">{{ rm.labels[item.code] }}</a> <span>· {{ item.conflicts|length }} mata kuliah di rencanamu ditempatkan sebelum atau bersamaan dengan prasyarat ini</span></li>{% endfor %}
+        </ul>
+        {%- endif %}
+        {%- endif %}
+      </section>
+
+      <section class="db-panel" aria-labelledby="db-galaxy">
+        <header class="db-panel__head"><h2 id="db-galaxy">Galaksi Karier</h2><a href="{{ url_for('roadmap.galaxy') }}">Jelajahi {{ icon('arrow-right') }}</a></header>
+        {%- if rm and rm.galaxy.installed %}
+        {%- if rm.galaxy.fields %}
+        <p class="db-fine">Bidang dengan kemajuan terbanyak menurut status lulus yang kamu catat. Orbit tidak menyimpan pilihan bidang.</p>
+        <ul class="db-fields" role="list">
+          {%- for f in rm.galaxy.fields %}
+          <li><a href="{{ url_for('roadmap.galaxy', bidang=f.field.id) }}"><i class="db-orb" data-palette="{{ f.field.visual.palette }}" aria-hidden="true"></i><b>{{ f.field.name }}</b><span>{{ f.passed }} dari {{ f.closure }} mata kuliah jalur dasar lulus</span></a></li>
+          {%- endfor %}
+        </ul>
+        {%- else %}<p class="db-empty">{{ rm.galaxy.count }} bidang bisa dijelajahi. Kemajuan per bidang muncul setelah kamu menandai mata kuliah yang lulus di Roadmap.</p>{% endif %}
+        {%- else %}<p class="db-empty">Katalog bidang untuk kurikulum ini belum dipasang. <a href="{{ url_for('roadmap.galaxy', kurikulum='demo') }}">Coba Galaksi dengan data sintetis</a>.</p>{% endif %}
+      </section>
+
+      <section class="db-panel" aria-labelledby="db-sync">
+        <header class="db-panel__head"><h2 id="db-sync">SCELE</h2><a href="{{ url_for('dasbor.sync_page') }}">Detail {{ icon('arrow-right') }}</a></header>
+        <dl class="db-facts">
+          <div><dt>Koneksi</dt><dd>{% if scele.connected %}<span class="db-dot db-dot--ok"></span>Terhubung sebagai {{ scele.account.nama }}{% elif profile.kind == 'akun' %}Sesi SCELE perlu masuk ulang{% else %}Tidak terhubung · <a href="{{ url_for('akun.login') }}">Masuk</a>{% endif %}</dd></div>
+          <div><dt>Nilai terakhir diambil</dt><dd>{{ scele.when or 'Belum pernah' }}{% if scele.warnings %} · <span class="db-warn">{{ scele.warnings|length }} kelas gagal dibaca</span>{% endif %}</dd></div>
+          <div><dt>Tenggat dari kalender</dt><dd>{% if deadlines and deadlines.last_ok %}{{ deadlines.summary.found if deadlines.ok else '—' }} ditemukan pada pengambilan terakhir{% elif deadlines %}<span class="db-warn">Pengambilan terakhir gagal</span>{% else %}Belum pernah diambil{% endif %}</dd></div>
+        </dl>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

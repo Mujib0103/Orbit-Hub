@@ -1,0 +1,31 @@
+{#-
+  Orbit Hub — one application navigation for every academic workspace (v3.0).
+  Used by akademik_layout.html (Kalkulator IP, Agenda, Nilai SCELE, Dasbor) and roadmap/app.html
+  (Roadmap, Simulasi, Analisis, Galaksi Karier). Same destinations, same order, same active rules,
+  so moving between modules never changes the map. Galaksi Karier is a Roadmap workspace: it is
+  reached from the Roadmap header and the Dasbor, and marks "Roadmap" as current.
+
+    app_nav(icons=True)   icons + labels (module tabs)
+    app_nav(icons=False)  labels only (compact Roadmap header)
+-#}
+{% from "components/icons.html" import icon %}
+{% macro _glyph(name) -%}
+{%- if name == "dasbor" -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="8" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="5" rx="1.5"/><rect x="13.5" y="11.5" width="7" height="9" rx="1.5"/><rect x="3.5" y="14.5" width="7" height="6" rx="1.5"/></svg>
+{%- elif name == "roadmap" -%}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="7" r="2.25"/><circle cx="12" cy="17" r="2.25"/><circle cx="19" cy="7" r="2.25"/><path d="M7.25 7h9.5M6.2 9l4.6 6.1M17.8 9l-4.6 6.1"/></svg>
+{%- else -%}{{ icon(name) }}{%- endif -%}
+{%- endmacro %}
+{% macro app_nav(icons=True) -%}
+{%- set ep = request.endpoint or '' -%}
+{%- set items = [
+  (url_for('dasbor.index'), 'Dasbor', 'dasbor', request.blueprint == 'dasbor'),
+  (url_for('akademik.index'), 'Kalkulator IP', 'orbit', ep in ['akademik.index', 'akademik.editor']),
+  (url_for('focus.index'), 'Agenda', 'calendar', request.blueprint == 'focus' or ep == 'akademik.agenda'),
+  (url_for('roadmap.index'), 'Roadmap', 'roadmap', request.blueprint == 'roadmap'),
+  (url_for('akademik.dashboard'), 'Nilai SCELE', 'download', ep == 'akademik.dashboard'),
+] -%}
+{%- for href, label, glyph, current in items %}
+<a href="{{ href }}"{% if current %} aria-current="page"{% endif %}>{% if icons %}{{ _glyph(glyph) }} {% endif %}{{ label }}</a>
+{%- endfor %}
+{%- endmacro %}

@@ -2,7 +2,7 @@
 {% block judul %}{{ course.name }} · Kalkulator IP{% endblock %}
 {% block skrip %}<script type="module" src="{{ url_for('static',filename='js/nilai.js', v='nilai-edit-3') }}"></script>{% endblock %}
 {% block workspace %}
-<a class="small-link back-work" href="{{ url_for('akademik.index') }}">{{ icon("arrow-left") }} Ringkasan semester</a>
+<a class="small-link back-work" href="{{ url_for('akademik.index') }}">{{ icon("arrow-left") }} Ringkasan semester</a>{% set orbit_link = orbit_course_for_record(course) %}{% if orbit_link %} <a class="small-link back-work" href="{{ orbit_link }}">Roadmap, tugas, dan SCELE untuk mata kuliah ini {{ icon("arrow-right") }}</a>{% endif %}
 <header class="work-head"><div><p class="eyebrow">Mata kuliah</p><h1 id="course-title">{{ course.name }}</h1><p>{{ ('Nilai terhubung ke ' ~ source.name ~ '.') if source else 'Atur SKS, bobot, dan nilai sesuai kontrak kuliahmu.' }}</p></div><a class="small-link" href="#result">Lihat hasil {{ icon("arrow-down") }}</a></header>
 <div class="edit-grid"><div class="stack">
 <section class="sheet"><div class="sheet-title"><h2>Pengaturan mata kuliah</h2></div>

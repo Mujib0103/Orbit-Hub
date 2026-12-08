@@ -13,8 +13,11 @@
 {% from "components/brand.html" import brand %}
 {% from "components/icons.html" import icon %}
 {% from "components/ui.html" import theme_switch %}
+{% from "components/app_nav.html" import app_nav with context %}
 {% block gaya %}<link rel="stylesheet" href="{{ url_for('static', filename='css/roadmap.css') }}">{% endblock %}
 {% block kelas_badan %}rm-body{% endblock %}
+{% block langit_aset %}{% endblock %}
+{% block langit %}{% endblock %}
 {% block badan %}
 <a class="skip-link" href="#rm-main">Langsung ke ruang kerja</a>
 {%- block rm_before %}{% endblock %}
@@ -32,10 +35,7 @@
     <button type="button" class="icon-button rm-top__menu js-only" data-menu-toggle aria-controls="rm-menu" aria-expanded="false" aria-label="Buka menu">{{ icon("menu") }}</button>
     <div class="rm-top__panel" id="rm-menu">
       <nav class="rm-top__nav" aria-label="Ruang akademik">
-        <a href="{{ url_for('akademik.index') }}">Kalkulator IP</a>
-        <a href="{{ url_for('roadmap.index') }}" aria-current="page">Roadmap</a>
-        <a href="{{ url_for('akademik.agenda') }}">Agenda</a>
-        <a href="{{ url_for('akademik.dashboard') }}">Nilai SCELE</a>
+        {{ app_nav(icons=False) }}
       </nav>
       {%- block rm_tools %}{% endblock %}
       {{ theme_switch() }}

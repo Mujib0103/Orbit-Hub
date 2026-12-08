@@ -120,6 +120,9 @@
   </section>
 
   {#- 5. Tindakan -#}
+  {%- if not demo %}
+  <p class="rm-block rm-crosslink"><a class="small-link" href="{{ url_for('dasbor.course', key=c.code, kembali=url_for('roadmap.index', matkul=c.code)) }}">Nilai, tugas, dan SCELE untuk mata kuliah ini {{ icon("arrow-right") }}</a></p>
+  {%- endif %}
   <section class="rm-block rm-actions" aria-labelledby="rm-act-title">
     <h3 id="rm-act-title">Rencana dan catatan</h3>
     <form class="rm-plan-form" method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>

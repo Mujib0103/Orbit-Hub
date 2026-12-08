@@ -153,25 +153,28 @@ def parse_row(row, curriculum):
             "settings": clean_settings(settings)}
 
 
-def read_progress(curriculum):
-    """Baca tanpa menulis apa pun: GET tidak membuat berkas atau tabel."""
+def read_progress(curriculum, owner=None):
+    """Baca tanpa menulis apa pun: GET tidak membuat berkas atau tabel.
+
+    ``owner`` hanya diisi oleh layanan server (mis. pemindahan data tamu v3.0), tidak pernah dari klien.
+    """
     path = store_path()
     if not path.exists():
         return parse_row(None, curriculum)
     try:
         with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=10)) as con:
             row = con.execute("SELECT statuses, plan, settings FROM roadmap_progress WHERE owner=? AND program=?",
-                              (akademik.owner(), curriculum.program)).fetchone()
+                              (owner or akademik.owner(), curriculum.program)).fetchone()
     except sqlite3.Error:
         row = None
     return parse_row(row, curriculum)
 
 
-def change_progress(curriculum, mutate):
-    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup."""
+def change_progress(curriculum, mutate, owner=None):
+    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup. ``owner``: lihat read_progress."""
     path = store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    owner = akademik.owner()
+    owner = owner or akademik.owner()
     with closing(sqlite3.connect(path, timeout=10)) as con:
         con.execute(SCHEMA)
         con.execute("BEGIN IMMEDIATE")

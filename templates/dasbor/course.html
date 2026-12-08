@@ -1,0 +1,161 @@
+{#- Ringkasan Mata Kuliah Terhubung (v3.0): one course across Roadmap, Kalkulator IP, Agenda and SCELE.
+    Each block names its source. Grade kinds (final, estimate) stay distinct; nothing is inferred. -#}
+{% extends "akademik_layout.html" %}
+{% from "components/icons.html" import icon %}
+{% block judul %}{{ entry.name }} · Dasbor · Orbit Hub{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/dasbor.css') }}">{% endblock %}
+{% block kelas_badan %}academic-work db-body{% endblock %}
+{% block langit_aset %}{% endblock %}
+{% block langit %}{% endblock %}
+{% macro csrf_field() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
+{% macro src(text) %}<span class="db-src">{{ text }}</span>{% endmacro %}
+{% block workspace %}
+{%- set here = request.full_path.rstrip('?') %}
+<div class="db db--course">
+  <nav class="db-crumbs" aria-label="Lokasi">
+    <a href="{{ back or url_for('dasbor.index') }}">{{ icon('arrow-left') }}<span>{{ 'Kembali' if back else 'Dasbor' }}</span></a>
+  </nav>
+  <header class="db-head db-head--course">
+    <div>
+      <p class="db-kicker">{{ entry.code or 'Tanpa kode kurikulum' }}{% if rm %} · {{ (rm.course.credits ~ ' SKS') if rm.course.credits is not none else 'SKS tidak tercantum' }}{% if rm.course.elective %} · pilihan{% elif rm.course.semester %} · semester {{ rm.course.semester }}{% endif %}{% endif %}</p>
+      <h1>{{ entry.name }}</h1>
+    </div>
+    <nav class="db-quick" aria-label="Buka di modul">
+      {%- if entry.code %}
+      <a class="db-btn" href="{{ url_for('roadmap.index', matkul=entry.code) }}">Roadmap</a>
+      <a class="db-btn" href="{{ url_for('roadmap.index', tampilan='simulasi', andai=entry.code ~ '.tidak-lulus', matkul=entry.code) }}">Simulasikan</a>
+      {%- endif %}
+      <a class="db-btn" href="{{ url_for('focus.index', course=agenda_text, _anchor='tambah') }}">{{ icon('plus') }}<span>Tugas</span></a>
+    </nav>
+  </header>
+
+  {%- set review = entry.refs|selectattr('match.status', 'equalto', 'ambigu')|list %}
+  {%- if review or entry.refs|selectattr('match.stale')|list %}
+  <section class="db-panel db-panel--review" aria-labelledby="db-review">
+    <h2 id="db-review">Perlu konfirmasimu</h2>
+    <p>Orbit menemukan lebih dari satu mata kuliah kurikulum yang namanya persis cocok, atau konfirmasi lama merujuk kode yang tidak ada lagi. Orbit tidak memilih sendiri.</p>
+    {%- for ref in entry.refs if ref.match.status == 'ambigu' or ref.match.stale %}
+    <form method="post" action="{{ url_for('dasbor.link') }}" class="db-choice">
+      {{ csrf_field() }}<input type="hidden" name="source" value="{{ ref.source }}"><input type="hidden" name="source_key" value="{{ ref.key }}"><input type="hidden" name="kembali" value="{{ back or '' }}">
+      <p><b>{{ source_labels[ref.source] }}:</b> “{{ ref.label }}”</p>
+      <div class="db-choice__opts">
+        {%- for code in ref.match.candidates %}<button class="db-btn" name="code" value="{{ code }}">{{ reg.courses[code].name }} <small>{{ code }}</small></button>{% endfor %}
+        <button class="db-btn db-btn--quiet" name="code" value="manual">Bukan mata kuliah kurikulum</button>
+      </div>
+    </form>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  <div class="db-grid">
+    <div class="db-col">
+      <section class="db-panel" aria-labelledby="db-grades">
+        <header class="db-panel__head"><h2 id="db-grades">Nilai</h2>{{ src('Kalkulator IP') }}</header>
+        {%- for g in grades %}
+        {%- set r = g.record %}
+        <article class="db-grade">
+          <div class="db-grade__main">
+            <span class="db-letter db-letter--lg" data-kind="{{ g.grade.kind }}">{{ g.grade.letter or '—' }}</span>
+            <div><b>{{ g.grade.label }}</b>
+              {%- if g.grade.value is not none %}<span class="db-fine">Skor {{ g.grade.value|angka }}{% if g.grade.kind == 'estimate' and g.report.minimum is not none %} · rentang akhir yang masih mungkin {{ g.report.minimum|angka }}–{{ g.report.maximum|angka }}{% endif %}</span>{% endif %}
+              <span class="db-fine">“{{ r.name }}” · {{ r.sks ~ ' SKS' if r.sks else 'SKS belum diisi' }}{% if r.source %} · terhubung ke kelas SCELE{% endif %}</span></div>
+          </div>
+          <a class="db-link" href="{{ url_for('akademik.editor', key=r.id) }}">Buka di Kalkulator {{ icon('arrow-right') }}</a>
+        </article>
+        {%- else %}
+        <p class="db-empty">Belum ada nilai untuk mata kuliah ini di Kalkulator IP. <a href="{{ url_for('akademik.index', _anchor='tambah') }}">Tambahkan</a></p>
+        {%- endfor %}
+        {%- if grades %}<p class="db-fine">Perkiraan bukan nilai resmi. Status lulus di Roadmap hanya berubah bila kamu menandainya sendiri.</p>{% endif %}
+      </section>
+
+      <section class="db-panel" aria-labelledby="db-tasks">
+        <header class="db-panel__head"><h2 id="db-tasks">Tugas</h2>{{ src('Agenda') }}</header>
+        {%- if tasks %}
+        <p class="db-meter"><span>Aktif · selesai</span><b>{{ tasks.active|length }} · {{ done }}</b></p>
+        <p class="db-fine">Sisa estimasi {{ remaining|angka }} jam untuk tugas aktif. Prioritas memakai rumus Agenda yang sama.</p>
+        <ol class="db-due" role="list">
+          {%- for t in tasks.active %}
+          <li class="{{ 'is-late' if t.days < 0 else '' }}">
+            <span class="db-due__when"><b>{{ 'Terlambat ' ~ (-t.days) ~ ' hari' if t.days < 0 else 'Hari ini' if t.days == 0 else t.days ~ ' hari lagi' }}</b><small>{{ t.due }}</small></span>
+            <span class="db-due__what"><b>{{ t.name }}</b><small>{{ t.kind }}{% if t.id in imported %} · dari SCELE{% if imported[t.id].due_at %}, tenggat {{ imported[t.id].due_at|wib }}{% endif %}{% endif %}</small></span>
+            <span class="db-due__meta">{{ t.hours|angka }} jam · <span class="db-chip" data-priority="{{ t.priority_label }}">{{ t.priority_label }}</span></span>
+          </li>
+          {%- else %}<li class="db-empty">Tidak ada tugas aktif.</li>{% endfor %}
+        </ol>
+        <a class="db-link" href="{{ url_for('focus.index') }}">Buka Agenda {{ icon('arrow-right') }}</a>
+        {%- else %}
+        <p class="db-empty">Belum ada tugas untuk mata kuliah ini. <a href="{{ url_for('focus.index', course=agenda_text, _anchor='tambah') }}">Buat tugas</a></p>
+        {%- endif %}
+      </section>
+    </div>
+
+    <div class="db-col">
+      <section class="db-panel" aria-labelledby="db-roadmap">
+        <header class="db-panel__head"><h2 id="db-roadmap">Kurikulum</h2>{{ src('Roadmap · dataset belum diverifikasi resmi') }}</header>
+        {%- if rm %}
+        <dl class="db-facts">
+          <div><dt>Statusmu</dt><dd>{{ status_labels[rm.status] }}</dd></div>
+          <div><dt>Rencana</dt><dd>{{ 'Semester ' ~ rm.planned if rm.planned else 'Belum direncanakan' }}</dd></div>
+          <div><dt>Prasyarat langsung</dt><dd>{% for c in rm.before %}<a href="{{ url_for('dasbor.course', key=c, kembali=here) }}">{{ rm.names[c] }}</a>{{ ', ' if not loop.last }}{% else %}Tidak ada yang tercantum{% endfor %}</dd></div>
+          <div><dt>Membuka langsung</dt><dd>{% for c in rm.after %}<a href="{{ url_for('dasbor.course', key=c, kembali=here) }}">{{ rm.names[c] }}</a>{{ ', ' if not loop.last }}{% else %}Tidak ada{% endfor %}</dd></div>
+          {%- if rm.metrics %}<div><dt>Jangkauan hilir</dt><dd>{{ rm.metrics.down_total }} mata kuliah bergantung padanya (langsung atau tidak) · rantai hilir {{ rm.metrics.depth_down }} langkah</dd></div>{% endif %}
+        </dl>
+        <p class="db-fine">Ukuran graf, bukan tingkat kesulitan.</p>
+        {%- if rm.fields %}
+        <h3 class="db-sub">Bidang terkait</h3>
+        <ul class="db-list" role="list">{% for f in rm.fields %}<li><a href="{{ f.url }}">{{ f.name }}</a> <span>· {{ f.role }}</span></li>{% endfor %}</ul>
+        {%- endif %}
+        {%- elif entry.code %}
+        <p class="db-empty">Dataset kurikulum belum dipasang.</p>
+        {%- else %}
+        <p class="db-empty">Mata kuliah ini belum terhubung ke kurikulum. Catatanmu tetap utuh di modul asalnya.</p>
+        {%- if reg.program %}
+        <form method="get" class="db-search" role="search"><label for="db-cari">Cari mata kuliah kurikulum</label><input id="db-cari" name="cari" value="{{ query }}" maxlength="60" placeholder="Nama, kode, atau singkatan">{% if back %}<input type="hidden" name="kembali" value="{{ back }}">{% endif %}<button class="db-btn">Cari</button></form>
+        {%- if query and not search %}<p class="db-fine">Tidak ada yang cocok dengan “{{ query }}”.</p>{% endif %}
+        {%- for ref in entry.refs %}
+        {%- if search %}
+        <form method="post" action="{{ url_for('dasbor.link') }}" class="db-choice">
+          {{ csrf_field() }}<input type="hidden" name="source" value="{{ ref.source }}"><input type="hidden" name="source_key" value="{{ ref.key }}"><input type="hidden" name="kembali" value="{{ back or '' }}">
+          <p>Hubungkan <b>{{ source_labels[ref.source] }} “{{ ref.label }}”</b> ke:</p>
+          <div class="db-choice__opts">{% for code in search %}<button class="db-btn" name="code" value="{{ code }}">{{ reg.courses[code].name }} <small>{{ code }}</small></button>{% endfor %}</div>
+        </form>
+        {%- endif %}
+        {%- endfor %}
+        {%- endif %}
+        {%- endif %}
+      </section>
+
+      <section class="db-panel" aria-labelledby="db-scele">
+        <header class="db-panel__head"><h2 id="db-scele">SCELE</h2>{{ src('Sinkronisasi nilai SCELE') }}</header>
+        {%- for s in entry.scele %}
+        <dl class="db-facts">
+          <div><dt>Kelas</dt><dd>{{ s.name }}{% if s.short %} <small>({{ s.short }})</small>{% endif %}</dd></div>
+          <div><dt>Komponen nilai terbaca</dt><dd>{{ s.grades|length }}</dd></div>
+          <div><dt>Diambil</dt><dd>{{ scele.when or 'tidak diketahui' }}{% if s.name in scele.warnings %} · <span class="db-warn">pengambilan terakhir gagal; data lama dipakai</span>{% endif %}</dd></div>
+          <div><dt>Di Kalkulator</dt><dd>{{ 'Terhubung' if s.sync else 'Belum dipakai di Kalkulator IP' }}</dd></div>
+        </dl>
+        {%- else %}
+        <p class="db-empty">Tidak ada kelas SCELE yang terhubung ke mata kuliah ini.{% if not scele.account %} Masuk dengan SCELE bila ingin mengambil nilai komponen.{% endif %}</p>
+        {%- endfor %}
+      </section>
+
+      {%- set confirmable = entry.refs|selectattr('match.status', 'in', ['dikonfirmasi', 'manual'])|list %}
+      <section class="db-panel" aria-labelledby="db-map">
+        <header class="db-panel__head"><h2 id="db-map">Asal catatan</h2></header>
+        <ul class="db-refs" role="list">
+          {%- for ref in entry.refs %}
+          <li><span><b>{{ source_labels[ref.source] }}</b> “{{ ref.label }}”</span><span class="db-course__map" data-state="{{ ref.match.status }}">{{ mapping_labels[ref.match.status] }}</span>
+            {%- if ref.match.status in ['dikonfirmasi', 'manual'] %}
+            <form method="post" action="{{ url_for('dasbor.link') }}">{{ csrf_field() }}<input type="hidden" name="source" value="{{ ref.source }}"><input type="hidden" name="source_key" value="{{ ref.key }}"><input type="hidden" name="kembali" value="{{ back or '' }}"><button class="db-btn db-btn--quiet" name="code" value="hapus">Lepas konfirmasi</button></form>
+            {%- elif ref.match.status in ['kode', 'nama', 'alias', 'tidak-terpetakan'] and reg.program %}
+            <form method="post" action="{{ url_for('dasbor.link') }}">{{ csrf_field() }}<input type="hidden" name="source" value="{{ ref.source }}"><input type="hidden" name="source_key" value="{{ ref.key }}"><input type="hidden" name="kembali" value="{{ back or '' }}"><button class="db-btn db-btn--quiet" name="code" value="manual">{{ 'Ini bukan mata kuliah ini' if ref.match.status != 'tidak-terpetakan' else 'Tandai sebagai manual' }}</button></form>
+            {%- endif %}
+          </li>
+          {%- else %}<li class="db-empty">Belum ada catatan pribadi untuk mata kuliah ini.</li>{% endfor %}
+        </ul>
+        <p class="db-fine">Pencocokan otomatis hanya menerima kode, nama persis, atau alias terverifikasi. Nama yang mirip tidak pernah dianggap sama.</p>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

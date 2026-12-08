@@ -1,0 +1,65 @@
+{#- SCELE status (v3.0): what is verified, when it last worked, and optional deadline import. -#}
+{% extends "akademik_layout.html" %}
+{% from "components/icons.html" import icon %}
+{% block judul %}SCELE · Dasbor · Orbit Hub{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/dasbor.css') }}">{% endblock %}
+{% block kelas_badan %}academic-work db-body{% endblock %}
+{% block langit_aset %}{% endblock %}
+{% block langit %}{% endblock %}
+{% block workspace %}
+<div class="db db--narrow">
+  <nav class="db-crumbs" aria-label="Lokasi"><a href="{{ url_for('dasbor.index') }}">{{ icon('arrow-left') }}<span>Dasbor</span></a></nav>
+  <header class="db-head"><div><p class="db-kicker">Sinkronisasi</p><h1>SCELE</h1></div></header>
+
+  <section class="db-panel" aria-labelledby="sy-grades">
+    <header class="db-panel__head"><h2 id="sy-grades">Nilai komponen</h2><a href="{{ url_for('akademik.dashboard') }}">Buka Nilai SCELE {{ icon('arrow-right') }}</a></header>
+    <dl class="db-facts">
+      <div><dt>Koneksi</dt><dd>{% if scele.connected %}<span class="db-dot db-dot--ok"></span>Terhubung sebagai {{ scele.account.nama }}{% elif profile.kind == 'akun' %}Sesi perlu masuk ulang{% else %}Tidak terhubung · <a href="{{ url_for('akun.login') }}">Masuk dengan SCELE</a>{% endif %}</dd></div>
+      <div><dt>Terakhir berhasil</dt><dd>{{ scele.when or 'Belum pernah' }}</dd></div>
+      <div><dt>Kelas terbaca</dt><dd>{{ scele.courses|length }}{% if scele.warnings %} · <span class="db-warn">gagal: {{ scele.warnings|join(', ') }} (data lama dipakai)</span>{% endif %}</dd></div>
+    </dl>
+    <p class="db-fine">Terverifikasi: daftar kelas (<code>core_enrol_get_users_courses</code>) dan nilai (<code>gradereport_user_get_grade_items</code>). Sinkron nilai dijalankan modul Nilai SCELE.</p>
+  </section>
+
+  <section class="db-panel" aria-labelledby="sy-due">
+    <header class="db-panel__head"><h2 id="sy-due">Tenggat dari kalender SCELE</h2><span class="db-src">opsional</span></header>
+    <p class="db-fine">Belum terverifikasi untuk semua akun. Orbit memeriksa izin tokenmu (<code>core_webservice_get_site_info</code>) setiap kali kamu meminta, lalu membaca <code>core_calendar_get_action_events_by_timesort</code> bila diizinkan. Tenggat baru tidak otomatis menjadi tugas: kamu menambahkannya dengan estimasimu sendiri. Tanggal tugas yang sudah ditambahkan mengikuti SCELE; nama, estimasi, kesulitan, dan status selesai tetap milikmu. Tugas tidak pernah dihapus karena hilang dari SCELE.</p>
+    {%- if scele.connected %}
+    <form method="post" action="{{ url_for('dasbor.sync_deadlines') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="db-btn db-btn--primary">Ambil tenggat 60 hari ke depan</button></form>
+    {%- else %}<p class="db-empty">Masuk dengan SCELE untuk mengambil tenggat. Agenda manual tetap bisa dipakai.</p>{% endif %}
+    {%- if state %}
+    <dl class="db-facts">
+      <div><dt>Percobaan terakhir</dt><dd>{{ state.at|wib }} · {% if state.ok %}berhasil{% else %}<span class="db-warn">gagal</span>{% endif %}</dd></div>
+      <div><dt>Terakhir berhasil</dt><dd>{{ state.last_ok|wib if state.last_ok else 'Belum pernah' }}</dd></div>
+    </dl>
+    {%- if state.summary.error %}<p class="db-note">{{ icon('warning') }}<span>{{ state.summary.error }}</span></p>{% endif %}
+    {%- for n in state.summary.notes or [] %}<p class="db-fine">{{ n }}</p>{% endfor %}
+    {%- for ch in state.summary.changes or [] %}<p class="db-fine">Tanggal “{{ ch[4] }}” di Agenda diperbarui dari {{ ch[2] }} ke {{ ch[3] }}{% if ch|length > 5 and ch[5] %} (tenggat SCELE: {{ ch[5]|wib }}){% endif %}.</p>{% endfor %}
+    {%- endif %}
+    {%- if candidates %}
+    <h3 class="db-sub">Belum ada di Agenda ({{ candidates|length }})</h3>
+    <ul class="db-cands" role="list">
+      {%- for c in candidates %}
+      <li id="c-{{ c.external_id|replace('/', '-') }}">
+        <p><b>{{ c.name }}</b><span>{{ c.course_name }} · tenggat {{ c.due_text }}{% if c.midnight %} (di Agenda dihitung sebagai akhir hari sebelumnya){% endif %}</span></p>
+        <form method="post" action="{{ url_for('dasbor.add_deadline') }}" class="db-cand-form">
+          <input type="hidden" name="csrf" value="{{ session.csrf }}"><input type="hidden" name="external_id" value="{{ c.external_id }}">
+          <label>Jenis<select name="kind">{% for k in types %}<option{% if k == c.kind %} selected{% endif %}>{{ k }}</option>{% endfor %}</select></label>
+          <label>Estimasi jam<input type="number" name="hours" min="0.25" max="200" step="0.25" required></label>
+          <label>Kesulitan<select name="difficulty" required><option value="" selected disabled>Pilih</option>{% for d in range(1, 6) %}<option value="{{ d }}">{{ d }}</option>{% endfor %}</select></label>
+          <label>Bobot % <input type="number" name="weight" min="0" max="100" step="any" placeholder="opsional"></label>
+          <button class="db-btn">Tambahkan ke Agenda</button>
+        </form>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+    {%- if links %}
+    <h3 class="db-sub">Sudah di Agenda</h3>
+    <ul class="db-list" role="list">
+      {%- for ext, l in links.items() %}<li>{{ tasks[l.task_id].name if l.task_id in tasks else 'Tugas sudah kamu hapus' }} <span>· tenggat SCELE {{ l.due_at|wib if l.due_at else l.due }}{% if l.due_at and (l.due_at|wib).endswith('00:00 WIB') %} (di Agenda: akhir hari sebelumnya, {{ l.due }}){% endif %}{% if l.state == 'tidak-terlihat' %} · tidak lagi terlihat di kalender SCELE (mungkin sudah dikumpulkan atau dihapus){% endif %}</span></li>{% endfor %}
+    </ul>
+    {%- endif %}
+  </section>
+</div>
+{% endblock %}

@@ -42,6 +42,7 @@
           {{ nav_link(url_for('beranda', _anchor='fitur'), "Fitur") }}
           {{ nav_link(url_for('beranda', _anchor='orbit'), "Cara kerja") }}
           {{ nav_link(url_for('beranda', _anchor='faq'), "FAQ") }}
+          {{ nav_link(url_for('dasbor.index'), "Dasbor", current=request.blueprint == 'dasbor') }}
           {{ nav_link(url_for('akun.login'), "Akun saya" if session.get("akun") else "Masuk", current=request.endpoint == "akun.login") }}
           {%- endblock %}
         </ul>

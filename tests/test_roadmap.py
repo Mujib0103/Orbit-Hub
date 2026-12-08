@@ -423,7 +423,8 @@ class UjiRuangKerja(unittest.TestCase):
         self.assertIn('href="#rm-main"', html)
         self.assertIn('id="rm-main"', html)
         nav = re.search(r'<nav class="rm-top__nav"[^>]*>(.*?)</nav>', html, re.S)[1]
-        for path in ("/kalkulator", "/modul/roadmap/", "/agenda"):
+        # v3.0: navigasi bersama (components/app_nav.html); Agenda ditautkan langsung tanpa dua pengalihan.
+        for path in ("/dashboard", "/kalkulator", "/modul/focus/", "/modul/roadmap/", "/scele"):
             self.assertIn(f'href="{path}', nav)
         self.assertEqual(nav.count('aria-current="page"'), 1)
         self.assertIn("data-theme-option", html)
