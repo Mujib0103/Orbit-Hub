@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from "components/icons.html" import icon %}
+{% from "components/app_nav.html" import app_nav with context %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
 {% macro badge(letter) -%}<span class="mark" data-grade="{{ letter }}">{{ letter or "—" }}</span>{%- endmacro %}
 {% block gaya %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v='nilai-edit-3') }}">{% endblock %}
@@ -9,10 +10,7 @@
 
 <div class="container work">
   <nav class="work-tabs" aria-label="Ruang akademik">
-    <a href="{{ url_for('akademik.index') }}" {% if request.endpoint in ['akademik.index','akademik.editor'] %}aria-current="page"{% endif %}>{{ icon("orbit") }} Kalkulator IP</a>
-    <a href="{{ url_for('roadmap.index') }}" {% if request.blueprint == 'roadmap' %}aria-current="page"{% endif %}><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="5" cy="7" r="2.25"/><circle cx="12" cy="17" r="2.25"/><circle cx="19" cy="7" r="2.25"/><path d="M7.25 7h9.5M6.2 9l4.6 6.1M17.8 9l-4.6 6.1"/></svg> Roadmap</a>
-    <a href="{{ url_for('akademik.agenda') }}" {% if request.endpoint == 'akademik.agenda' or request.blueprint == 'focus' %}aria-current="page"{% endif %}>{{ icon("calendar") }} Agenda</a>
-    <a href="{{ url_for('akademik.dashboard') }}" {% if request.endpoint == 'akademik.dashboard' %}aria-current="page"{% endif %}>{{ icon("download") }} Nilai SCELE</a>
+    {{ app_nav(icons=True) }}
     {% if is_calculator %}<label class="sky-control"><input type="checkbox"> Jeda latar</label>{% endif %}
   </nav>
   {% for message in get_flashed_messages() %}<p class="message" role="status">{{ message }}</p>{% endfor %}

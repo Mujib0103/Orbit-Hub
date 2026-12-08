@@ -1,0 +1,123 @@
+{#- Orbit Simulation Lab body. Rendered by the page (works without JavaScript) and by GET /simulasi.
+    Overview: new entry -> scenario -> impact -> before/after -> grouped results.
+    With ?matkul= the body is the impact inspector of that course instead. -#}
+{%- from "roadmap/_macros.html" import status_icon, glyph, sim_form -%}
+{%- from "components/icons.html" import icon -%}
+{%- set r = sim.result -%}
+{%- set s = r.summary -%}
+{%- set names = cur.courses -%}
+{%- if sim.course %}{% include "roadmap/_sim_course.html" %}{% else -%}
+<div class="rm-lab" data-rm-lab data-course="" data-baseline="{{ r.baseline }}">
+  {%- if sim.baseline_changed %}<p class="rm-lab__notice" data-tone="info" role="status">Catatan aslimu berubah sejak hasil sebelumnya. Hasil di bawah sudah dihitung ulang dari data terbaru.</p>{% endif %}
+  {%- for text in sim.problems %}<p class="rm-lab__notice" data-tone="warn" role="status">{{ text }}</p>{% endfor %}
+  {%- for text in sim.notes %}<p class="rm-lab__notice" role="status">{{ text }}</p>{% endfor %}
+
+  {%- if not r.scenario %}
+  <section class="rm-lab__sec rm-lab__intro" aria-labelledby="rm-lab-intro">
+    <h3 class="rm-lab__display" id="rm-lab-intro">Bagaimana jika rencanamu tidak berjalan mulus?</h3>
+    <p class="rm-lab__lead">Andaikan sebuah mata kuliah tidak lulus, ditunda, atau lulus. Orbit menelusuri prasyarat yang tercantum dan menunjukkan apa yang berpotensi terdampak, tanpa mengubah catatan atau rencana aslimu.</p>
+    {%- if sim.suggestions %}
+    <p class="rm-lab__kicker">Coba mulai dari</p>
+    <ul class="rm-suggestions" role="list">
+      {%- for o in sim.suggestions %}
+      <li><a class="rm-suggestion" href="{{ sim_url(sim.tokens + [o.token]) }}" data-rm-simadd="{{ o.token }}">
+        <span class="rm-mark" data-kind="{{ o.kind }}" aria-hidden="true"></span>
+        <span class="rm-suggestion__text"><span class="rm-suggestion__name">{{ names[o.code].name }}</span><span class="rm-suggestion__kind">{{ o.describe() }}</span></span></a></li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- if not r.scenario %}
+  <section class="rm-lab__sec" aria-labelledby="rm-lab-new">
+    <h3 class="rm-lab__h" id="rm-lab-new">{{ 'Atau pilih sendiri' if sim.suggestions else 'Tambah andaian' }}</h3>
+    {{ sim_form(cur, sim.course_groups, sim, max_semester, demo) }}
+  </section>
+  {%- endif %}
+  {%- if r.scenario %}
+  <section class="rm-lab__sec rm-impact" aria-labelledby="rm-lab-impact">
+    <p class="rm-lab__kicker">Dampak skenario</p>
+    <h3 class="rm-impact__head" id="rm-lab-impact" tabindex="-1"><b>{{ s.related_total }}</b> <span>mata kuliah berpotensi terdampak</span></h3>
+    <p class="rm-impact__split">
+      <span><i class="rm-key rm-key--related" aria-hidden="true"></i>{{ s.direct }} langsung</span>
+      <span><i class="rm-key rm-key--related rm-key--dashed" aria-hidden="true"></i>{{ s.indirect_only }} tidak langsung</span>
+      {%- if s.kept %}<span><i class="rm-key rm-key--kept" aria-hidden="true"></i>{{ s.kept }} sudah lulus, tetap</span>{% endif %}
+    </p>
+    <dl class="rm-impact__facts">
+      <div data-tone="conflict"><dt>Rencana perlu ditinjau</dt><dd><b>{{ s.plan_review }}</b>{% if s.plan_review %} <span>· {{ s.plan_review_credits }} SKS</span>{% endif %}</dd></div>
+      <div data-tone="unmet"><dt>Prasyarat diketahui jadi belum terpenuhi</dt><dd><b>{{ s.newly_unmet }}</b></dd></div>
+      <div data-tone="satisfied"><dt>Prasyarat diketahui baru terpenuhi</dt><dd><b>{{ s.newly_satisfied }}</b></dd></div>
+      <div><dt>Masih ada syarat yang belum pasti</dt><dd><b>{{ s.unresolved }}</b></dd></div>
+    </dl>
+    <div class="rm-impact__actions js-only">
+      <button type="button" class="button button--secondary button--sm" data-rm-simfocus>{{ glyph('fit') }}<span>Bingkai di peta</span></button>
+    </div>
+    {%- if s.blocked %}<p class="rm-fine">Secara struktural {{ s.structural_total }} mata kuliah berada di hilir skenario. {{ s.blocked }} di antaranya hanya terhubung lewat mata kuliah yang sudah lulus, jadi tidak dihitung terdampak.</p>{% endif %}
+  </section>
+
+  <section class="rm-lab__sec" aria-labelledby="rm-lab-scn">
+    <div class="rm-lab__row">
+      <h3 class="rm-lab__h" id="rm-lab-scn" tabindex="-1">Skenario <span class="rm-count">{{ r.scenario|length }} dari {{ max_inputs }}</span></h3>
+      <a class="small-link" href="{{ sim_url([]) }}" data-rm-simreset>Atur ulang</a>
+    </div>
+    <ol class="rm-scn" role="list">
+      {%- for e in r.scenario %}
+      <li class="rm-scn__item" data-kind="{{ e.kind }}" data-code="{{ e.code }}"{% if not e.effective %} data-inert{% endif %}>
+        <span class="rm-mark" data-kind="{{ e.kind }}" aria-hidden="true"></span>
+        <div class="rm-scn__text">
+          <a class="rm-scn__name" href="{{ sim_url(sim.tokens, matkul=e.code) }}" data-select="{{ e.code }}">{{ names[e.code].name }}</a>
+          <p class="rm-scn__what"><b>{{ e.label }}</b>{% if e.kind == 'postpone' and e.planned %} · dari semester {{ e.planned }}{% endif %} · catatan asli: {{ status_labels[e.actual]|lower }}</p>
+          {%- if e.note %}<p class="rm-scn__note">{{ e.note }}</p>{% endif %}
+        </div>
+        <div class="rm-scn__tools">
+          <a class="rm-textbtn" href="{{ sim_url(sim.tokens, matkul=e.code) }}" data-select="{{ e.code }}" aria-label="Ubah andaian {{ names[e.code].name }}">Ubah</a>
+          <a class="icon-button rm-iconbtn" href="{{ sim_url(sim.tokens|reject('equalto', e.token)|list) }}" data-rm-simremove="{{ e.code }}" aria-label="Hapus andaian {{ names[e.code].name }}" title="Hapus andaian">{{ icon('close') }}</a>
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+    <details class="rm-lab__add"{% if sim.builder.code %} open{% endif %}>
+      <summary><span class="rm-lab__h" id="rm-lab-new">Tambah andaian</span></summary>
+      {{ sim_form(cur, sim.course_groups, sim, max_semester, demo) }}
+    </details>
+  </section>
+
+  <section class="rm-lab__sec" aria-labelledby="rm-lab-cmp">
+    <h3 class="rm-lab__h" id="rm-lab-cmp">Sebelum dan sesudah</h3>
+    <table class="rm-cmp">
+      <thead><tr><th scope="col"><span class="visually-hidden">Ukuran</span></th><th scope="col">Data asli</th><th scope="col">Andaikan</th></tr></thead>
+      <tbody>
+        {%- for row in r.comparison %}
+        <tr{% if row.delta %} data-changed{% endif %}><th scope="row">{{ row.label }}</th><td>{{ row.before }}</td><td>{{ row.after }}{% if row.delta %} <small>{{ '%+d'|format(row.delta) }}</small>{% endif %}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+    <p class="rm-fine">SKS rencana mengikuti susunan rencana andaikan. SKS mata kuliah yang perlu ditinjau tidak dikurangi otomatis{% if s.plan_review %}; {{ s.plan_review_credits }} SKS di antaranya perlu ditinjau{% endif %}.</p>
+  </section>
+
+  {%- set group_defs = [('review', 'Rencana perlu ditinjau', 'conflict', True), ('unmet', 'Prasyarat yang diketahui belum terpenuhi', 'unmet', True),
+                        ('satisfied', 'Prasyarat yang diketahui baru terpenuhi', 'satisfied', True), ('direct', 'Berpotensi terdampak · langsung', 'related', False),
+                        ('indirect', 'Berpotensi terdampak · tidak langsung', 'related', False), ('kept', 'Sudah lulus, tidak dibatalkan', 'kept', False)] %}
+  <section class="rm-lab__sec rm-lab__results" aria-labelledby="rm-lab-res">
+    <h3 class="rm-lab__h" id="rm-lab-res">Mata kuliah dalam hasil</h3>
+    {%- for key, title, tone, open in group_defs if r.groups[key] %}
+    <details class="rm-resgroup" data-tone="{{ tone }}"{% if open or loop.first %} open{% endif %}>
+      <summary><span class="rm-resgroup__title"><i class="rm-key rm-key--{{ tone }}{% if key == 'indirect' %} rm-key--dashed{% endif %}" aria-hidden="true"></i>{{ title }}</span><span class="rm-count">{{ r.groups[key]|length }}</span></summary>
+      <ul class="rm-res" role="list">
+        {%- for code in r.groups[key] %}{% set item = r.impacts[code] %}
+        <li data-code="{{ code }}"><a class="rm-res__link" href="{{ sim_url(sim.tokens, matkul=code) }}" data-select="{{ code }}">
+          {{ status_icon(item.actual, status_labels) }}
+          <span class="rm-res__text"><span class="rm-res__name">{{ names[code].name }}</span><span class="rm-res__why">{{ item.brief }}</span></span></a></li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- else %}
+    <p class="rm-empty">Skenario ini tidak menjangkau mata kuliah lain di dataset.</p>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  <p class="rm-fine rm-lab__foot">Simulasi tidak menyimpan apa pun dan tidak mengubah status atau rencana aslimu. Hasilnya perkiraan dari daftar prasyarat sumber yang belum diverifikasi sebagai aturan resmi, bukan keputusan registrasi. Jarak ketergantungan bukan jumlah semester.</p>
+</div>
+{%- endif %}

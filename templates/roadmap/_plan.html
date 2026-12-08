@@ -1,17 +1,18 @@
-{%- from "roadmap/_macros.html" import status_icon -%}
+{%- from "roadmap/_macros.html" import status_icon, glyph -%}
 {%- set target = analysis.target -%}
 {%- set by_semester = {} -%}
 {%- for s in analysis.semesters %}{% set _ = by_semester.update({s.semester: s}) %}{% endfor -%}
 {%- set last = [8] + analysis.semesters|map(attribute='semester')|list -%}
 {%- set last = last|max -%}
+{%- set base = {'kurikulum': 'demo'} if demo else {} -%}
 {%- macro hidden(code=None) -%}
-<input type="hidden" name="csrf" value="{{ session.csrf }}">{% if code %}<input type="hidden" name="code" value="{{ code }}">{% endif %}{% if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+<input type="hidden" name="csrf" value="{{ session.csrf }}">{% if code %}<input type="hidden" name="code" value="{{ code }}">{% endif %}{% if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}<input type="hidden" name="tampilan" value="rencana">
+{%- for t in scenario_tokens %}<input type="hidden" name="andai" value="{{ t }}">{% endfor %}
 {%- endmacro -%}
 <div class="rm-plan__head">
-  <div>
-    <p class="eyebrow">Perencana pribadi</p>
-    <h2 id="rm-plan-title">Rencana <em>semester.</em></h2>
-    <p class="rm-plan__lead">{% if plan %}{{ plan|length }} mata kuliah · {{ analysis.total_credits }} SKS direncanakan.{% else %}Pilih mata kuliah di peta, lalu tambahkan ke semester rencana dari panel detail.{% endif %}
+  <div class="rm-plan__intro">
+    <h2 id="rm-plan-title">Rencana semester</h2>
+    <p class="rm-plan__lead">{% if plan %}<b>{{ plan|length }}</b> mata kuliah · <b>{{ analysis.total_credits }}</b> SKS direncanakan.{% else %}Belum ada rencana. Pilih mata kuliah di Peta atau Daftar, lalu tambahkan dari panel detail.{% endif %}
       Rencana ini tidak mendaftarkan apa pun dan tidak memeriksa jadwal kelas.</p>
   </div>
   <div class="rm-plan__tools">
@@ -36,10 +37,12 @@
 <div class="rm-sems" role="list" aria-label="Semester rencana">
   {%- for n in range(1, last + 1) %}
   {%- set s = by_semester.get(n) %}
-  <section class="rm-sem{% if s and s.over_target %} is-over{% endif %}" role="listitem" aria-labelledby="rm-sem-{{ n }}" data-semester="{{ n }}">
+  {%- set load = (s.credits / target * 100) if (s and target) else 0 %}
+  <section class="rm-sem{% if s and s.over_target %} is-over{% endif %}{% if not s %} is-empty{% endif %}" role="listitem" aria-labelledby="rm-sem-{{ n }}" data-semester="{{ n }}" tabindex="-1">
     <header class="rm-sem__head">
       <h3 id="rm-sem-{{ n }}">Semester {{ n }}</h3>
-      <p class="rm-sem__sks">{% if s %}<b>{{ s.credits }}</b> SKS{% else %}—{% endif %}{% if target %} <span class="rm-sem__target">/ {{ target }}</span>{% endif %}</p>
+      <p class="rm-sem__sks">{% if s %}<b>{{ s.credits }}</b> SKS{% else %}<span aria-hidden="true">—</span><span class="visually-hidden">0 SKS</span>{% endif %}{% if target %} <span class="rm-sem__target">/ {{ target }}</span>{% endif %}</p>
+      {%- if target %}<span class="rm-sem__meter" aria-hidden="true"><i style="inline-size: {{ [load, 100]|min|round(1) }}%"></i></span>{% endif %}
       {%- if s and s.over_target %}<p class="rm-sem__flag">Melebihi target pribadimu</p>{% endif %}
     </header>
     {%- if s %}
@@ -49,9 +52,9 @@
       {%- set notes = analysis.notes[code] %}
       {%- set alerts = notes|selectattr(0, 'in', ['warning', 'unknown'])|list %}
       <li class="rm-plan-item" data-code="{{ code }}"{% if alerts %} data-alert{% endif %}>
-        <a class="rm-plan-item__name" href="?{{ {'matkul': code, 'kurikulum': 'demo'}|urlencode if demo else {'matkul': code}|urlencode }}#detail" data-select="{{ code }}">
+        <a class="rm-plan-item__name" href="?{{ dict(base, matkul=code, tampilan='rencana')|urlencode }}#detail" data-select="{{ code }}">
           {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}<span>{{ course.name }}</span></a>
-        <p class="rm-plan-item__meta">{{ code }} · {{ course.credits if course.credits is not none else '?' }} SKS{% if course.elective %} · pilihan{% endif %}</p>
+        <p class="rm-plan-item__meta">{{ code }} · {{ course.credits if course.credits is not none else '?' }} SKS{% if course.elective %} · pilihan{% elif course.semester and course.semester != n %} · rekomendasi sem. {{ course.semester }}{% endif %}</p>
         {%- if notes %}
         <details class="rm-plan-item__notes"{% if alerts %} open{% endif %}>
           <summary>{% if alerts %}{{ alerts|length }} perlu dicek{% else %}{{ notes|length }} catatan{% endif %}</summary>
@@ -59,14 +62,19 @@
         </details>
         {%- endif %}
         <div class="rm-plan-item__tools">
+          <a class="icon-button rm-iconbtn js-only" href="?{{ dict(base, matkul=code)|urlencode }}" data-rm-locate="{{ code }}" aria-label="Lihat {{ course.name }} di peta" title="Lihat di peta">{{ glyph("pin") }}</a>
+          {%- if n < max_semester and statuses.get(code) != 'passed' %}
+          {%- set token = code ~ '.tunda-' ~ (n + 1) %}
+          <a class="icon-button rm-iconbtn" href="{{ sim_url(scenario_tokens + [token], matkul=code) }}" data-rm-simadd="{{ token }}" aria-label="Simulasikan {{ course.name }} ditunda ke semester {{ n + 1 }}" title="Andaikan ditunda ke semester {{ n + 1 }}">{{ glyph("sim") }}</a>
+          {%- endif %}
           <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
             {{ hidden(code) }}<input type="hidden" name="aksi" value="pindah">
-            <button class="icon-button" type="submit" name="semester" value="{{ n - 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n - 1 }}" title="Ke semester {{ n - 1 }}"{% if n == 1 %} disabled{% endif %}>←</button>
-            <button class="icon-button" type="submit" name="semester" value="{{ n + 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n + 1 }}" title="Ke semester {{ n + 1 }}"{% if n == max_semester %} disabled{% endif %}>→</button>
+            <button class="icon-button rm-iconbtn" type="submit" name="semester" value="{{ n - 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n - 1 }}" title="Ke semester {{ n - 1 }}"{% if n == 1 %} disabled{% endif %}>←</button>
+            <button class="icon-button rm-iconbtn" type="submit" name="semester" value="{{ n + 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n + 1 }}" title="Ke semester {{ n + 1 }}"{% if n == max_semester %} disabled{% endif %}>→</button>
           </form>
           <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
             {{ hidden(code) }}<input type="hidden" name="aksi" value="hapus">
-            <button class="icon-button" type="submit" aria-label="Keluarkan {{ course.name }} dari rencana" title="Keluarkan dari rencana">×</button>
+            <button class="icon-button rm-iconbtn" type="submit" aria-label="Keluarkan {{ course.name }} dari rencana" title="Keluarkan dari rencana">×</button>
           </form>
         </div>
       </li>

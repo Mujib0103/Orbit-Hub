@@ -1,0 +1,104 @@
+{#- Analytical inspector for one course. Progressive disclosure:
+    value + rank -> why (sentences from roadmap_analytics.explain) -> structural facts ->
+    personal relevance -> longest chain through it -> direct successors -> actions. -#}
+{%- from "roadmap/_macros.html" import status_icon, glyph, an_form -%}
+{%- from "components/icons.html" import icon -%}
+{%- set names = cur.courses -%}
+{%- set k = an.course -%}
+{%- set code = k.code -%}
+{%- set c = cur.courses[code] -%}
+{%- set m = k.metrics -%}
+{%- set item = k.personal -%}
+<article class="rm-lab rm-simcourse rm-ancourse" data-rm-anlab data-course="{{ code }}" aria-labelledby="rm-ancourse-title">
+  <a class="rm-lab__back" href="{{ an.url() }}" data-rm-anback>{{ icon('arrow-left') }}<span>Ringkasan analisis</span></a>
+  {%- for text in an.problems %}<p class="rm-lab__notice" data-tone="warn" role="status">{{ text }}</p>{% endfor %}
+
+  <header class="rm-simcourse__head">
+    <p class="rm-detail__code">{{ code }}<span aria-hidden="true"> · </span>{{ c.credits if c.credits is not none else '?' }} SKS<span aria-hidden="true"> · </span>{{ (c.cluster or 'Pilihan') if c.elective else 'Rekomendasi semester ' ~ c.semester }}</p>
+    <h3 class="rm-simcourse__title" id="rm-ancourse-title" tabindex="-1">{{ c.name }}</h3>
+    {%- if k.in_scope and an.available %}
+    <p class="rm-anvalue" data-heat="{{ k.level }}"><i aria-hidden="true"></i><b>{{ an.fmt(k.row.value) }}</b> <span>{{ an.info.unit }}</span>
+      {%- if k.row.value %}<span class="rm-anvalue__rank">peringkat {{ k.row.rank }} dari {{ an.ranked }}{% if k.row.tied %} · seri{% endif %}</span>{% endif %}</p>
+    {%- endif %}
+  </header>
+
+  {%- if not k.in_scope %}
+  <p class="rm-simcourse__why">Mata kuliah ini berada di luar cakupan "{{ an.scope_label }}", jadi tidak dihitung di analisis ini.</p>
+  <a class="button button--secondary button--sm rm-anscope" href="{{ an.url(scope='semua', matkul=code) }}" data-rm-anscope="semua">Analisis di seluruh kurikulum</a>
+  {%- else %}
+  <div class="rm-anwhy">
+    {%- if not an.available %}<p>{{ an.info.label }} tidak tersedia karena dataset memiliki siklus prasyarat.</p>{% endif %}
+    {%- for sentence in k.explanation %}<p>{{ sentence }}</p>{% endfor %}
+  </div>
+
+  <dl class="rm-simcourse__facts rm-anfacts">
+    <div><dt>Status asli</dt><dd>{{ status_icon(k.status, status_labels, visible=True) }}</dd></div>
+    <div><dt>Mata kuliah turunan</dt><dd><b>{{ m.down_total }}</b> · {{ m.down_direct }} langsung, {{ m.down_indirect }} tidak langsung</dd></div>
+    <div><dt>Turunan wajib · pilihan</dt><dd>{{ m.down_mandatory }} wajib · {{ m.down_elective }} pilihan</dd></div>
+    <div><dt>Prasyarat yang diketahui</dt><dd>{{ m.up_direct }} langsung · {{ m.up_total }} total</dd></div>
+    <div><dt>Peran penghubung</dt><dd>{{ an.fmt(m.betweenness) }} pasangan <span class="rm-anfacts__aux">({{ '%.3f'|format(m.betweenness_norm)|replace('.', ',') }} ternormalisasi)</span></dd></div>
+    <div><dt>Rantai terpanjang</dt><dd>{% if m.depth_up is none %}Tidak tersedia (siklus){% else %}{{ m.depth_up }} langkah ke sini · {{ m.depth_down }} dari sini{% endif %}</dd></div>
+  </dl>
+
+  <section class="rm-lab__sec" aria-labelledby="rm-ac-me">
+    <h4 class="rm-lab__h" id="rm-ac-me">Relevansi terhadap rencanamu</h4>
+    {%- if k.passed %}
+    <p>Sudah lulus menurut catatanmu. Pengaruh strukturalnya tetap seperti di atas, tetapi ia bukan hambatan pribadi dan tidak dibatalkan oleh analisis ini.</p>
+    {%- elif an.personal.empty %}
+    <p>Rencanamu masih kosong, jadi belum ada mata kuliah rencana yang bisa dihubungkan. <a href="?{{ dict({'kurikulum': 'demo'} if demo else {}, tampilan='rencana')|urlencode }}" data-rm-gomode="rencana">Buka Rencana</a>.</p>
+    {%- elif not item %}
+    <p>Tidak ada mata kuliah di rencanamu yang berada di hilirnya{% if an.scope != 'semua' %} dalam cakupan ini{% endif %}. Status asli: {{ status_labels[k.status]|lower }}.</p>
+    {%- else %}
+    <p>{{ item.reached|length }} mata kuliah di rencanamu berada di hilirnya ({{ item.credits }} SKS{% if item.unknown_credits %}, {{ item.unknown_credits }} tanpa data SKS{% endif %}).{% if item.status == 'unknown' %} Statusnya belum diketahui: informasi belum cukup, bukan berarti tidak lulus.{% endif %}</p>
+    <ul class="rm-eval__list rm-reqlist" role="list">
+      {%- for other in item.reached %}
+      <li{% if other in item.conflicts %} data-kind="warn"{% endif %}><a href="{{ an.url(matkul=other) }}" data-select="{{ other }}">{{ names[other].name }}</a> · semester {{ plan[other].semester }}{% if other in item.direct %} · langsung{% endif %}
+        {%- if other in item.conflicts %} · <b>urutan perlu ditinjau</b>{% elif other in item.unknown_for %} · informasi belum cukup{% endif %}</li>
+      {%- endfor %}
+    </ul>
+    {%- if item.conflicts %}<p class="rm-fine">Catatan urutan berasal dari pemeriksaan rencana yang sama dengan mode Rencana. Orbit tidak memindahkan apa pun.</p>{% endif %}
+    {%- endif %}
+  </section>
+
+  {%- if k.chain and k.chain|length > 1 %}
+  <details class="rm-lab__sec rm-more" open>
+    <summary>Rantai terpanjang melalui mata kuliah ini <span class="rm-count">{{ k.chain|length }} mata kuliah · {{ k.chain|length - 1 }} langkah</span></summary>
+    <ol class="rm-path__list rm-chainlist" role="list">
+      {%- for other in k.chain %}
+      <li{% if other == code %} aria-current="true"{% endif %}><a href="{{ an.url(matkul=other) }}" data-select="{{ other }}"><span class="rm-chainlist__name">{{ names[other].name }}</span><span class="rm-path__code">{{ other }}</span></a>
+        <span class="rm-chainlist__meta">{{ status_icon(statuses.get(other, 'unknown'), status_labels) }}{{ 'Pilihan' if names[other].elective else 'Wajib' }}{% if other == code %} · <b>mata kuliah ini</b>{% endif %}</span></li>
+      {%- endfor %}
+    </ol>
+    <p class="rm-fine">Hulu terpanjang yang berakhir di sini, lalu hilir terpanjang yang dimulai dari sini. Bila seri, dipilih menurut urutan kode. Langkah adalah relasi prasyarat, bukan semester.</p>
+  </details>
+  {%- endif %}
+
+  {%- if k.direct_down %}
+  <details class="rm-lab__sec rm-more">
+    <summary>Turunan langsung <span class="rm-count">{{ k.direct_down|length }}</span></summary>
+    <ul class="rm-res" role="list">
+      {%- for other in k.direct_down %}
+      <li data-code="{{ other }}"><a class="rm-res__link" href="{{ an.url(matkul=other) }}" data-select="{{ other }}">{{ status_icon(statuses.get(other, 'unknown'), status_labels) }}<span class="rm-res__text"><span class="rm-res__name">{{ names[other].name }}</span><span class="rm-res__why">{{ other }}{% if names[other].elective %} · pilihan{% endif %}</span></span></a></li>
+      {%- endfor %}
+    </ul>
+  </details>
+  {%- endif %}
+  {%- endif %}
+
+  <section class="rm-lab__sec" aria-labelledby="rm-ac-act">
+    <h4 class="rm-lab__h" id="rm-ac-act">Telusuri lebih lanjut</h4>
+    <div class="rm-simcourse__nav">
+      <button type="button" class="button button--secondary button--sm js-only" data-rm-ancenter>{{ glyph('target') }}<span>Pusatkan</span></button>
+      <button type="button" class="button button--secondary button--sm js-only" data-rm-anframe>{{ glyph('fit') }}<span>Bingkai relasinya</span></button>
+      {%- if k.chain and k.chain|length > 1 %}<button type="button" class="button button--secondary button--sm js-only" data-rm-anchain="course" aria-pressed="false">{{ glyph('route') }}<span>Sorot rantai</span></button>{% endif %}
+      <a class="button button--ghost button--sm" href="{{ url_for('roadmap.index', **dict({'kurikulum': 'demo'} if demo else {}, matkul=code, andai=(scenario_tokens or None))) }}#detail" data-rm-andetail="{{ code }}">Detail lengkap</a>
+    </div>
+    <div class="rm-ansim">
+      <p class="rm-fine">Ingin tahu dampaknya pada rencanamu? Simulation Lab memakai data aslimu tanpa mengubahnya.</p>
+      <div class="rm-simcourse__nav">
+        <a class="button button--primary button--sm" href="{{ sim_url(scenario_tokens, matkul=code) }}" data-rm-simopen="{{ code }}">{{ glyph('sim') }}<span>Simulasikan</span></a>
+        {%- if not k.passed %}<a class="button button--ghost button--sm" href="{{ sim_url(scenario_tokens + [code ~ '.tidak-lulus'], matkul=code) }}" data-rm-simadd="{{ code }}.tidak-lulus">Andaikan tidak lulus</a>{% endif %}
+      </div>
+    </div>
+  </section>
+</article>

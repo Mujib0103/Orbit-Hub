@@ -1,0 +1,10 @@
+{#- Where am I: galaxy > field > course. Each level is a link one step back. -#}
+<ol class="gx-crumbs__list" role="list">
+  <li><a href="{{ gx.link(field=None, view='galaksi', course=None, targets=(), compare=None) }}" data-gx-go="galaxy"{% if not gx.field %} aria-current="page"{% endif %}>Galaksi</a></li>
+  {%- if gx.field %}
+  <li><a href="{{ gx.link(course=None) }}" data-gx-go="field"{% if not gx.code %} aria-current="page"{% endif %}><i class="gx-swatch" data-palette="{{ gx.field.visual.palette }}" aria-hidden="true"></i>{{ gx.field.name }}</a></li>
+  {%- endif %}
+  {%- if gx.code %}
+  <li><a href="{{ gx.link() }}" aria-current="page">{{ cur.courses[gx.code].name }}</a></li>
+  {%- endif %}
+</ol>

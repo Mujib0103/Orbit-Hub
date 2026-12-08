@@ -223,3 +223,11 @@
 .direct-letter { display:none; }
 .scheme-picker:has([value="letter"]:checked) .direct-letter { display:grid; grid-template-columns:1fr 1fr; gap:.7rem; }
 .scheme-picker:has([value="letter"]:checked) .scheme-examples { display:none; }
+/* v3.0 integrasi: navigasi bersama punya lima tujuan. Di layar sempit kelimanya tetap satu baris (ikon
+   disembunyikan) dan kontrol latar Kalkulator turun ke baris sendiri. Tambahan saja; aturan di atas tetap. */
+@media (max-width:34rem) {
+  .work-tabs { display:grid; grid-template-columns:repeat(5, auto); justify-content:space-between; gap:0 .4rem; }
+  .work-tabs a { font-size:.76rem; white-space:nowrap; }
+  .work-tabs a .icon { display:none; }
+  .work-tabs .sky-control { grid-column:1 / -1; }
+}

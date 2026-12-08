@@ -14,7 +14,78 @@
   <symbol id="rm-ic-focus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="4.5" cy="7" r="1.6"/><circle cx="4.5" cy="17" r="1.6"/><circle cx="19.5" cy="12" r="1.6"/><path d="M6 7.8 9.4 10.5M6 16.2l3.4-2.7M15 12h2.9"/></symbol>
   <symbol id="rm-ic-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
   <symbol id="rm-ic-reset" viewBox="0 0 24 24"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9"/><path d="M4.5 4.5V9H9"/></symbol>
+  <symbol id="rm-ic-map" viewBox="0 0 24 24"><rect x="2.5" y="5" width="6" height="4" rx="1.2"/><rect x="15.5" y="3" width="6" height="4" rx="1.2"/><rect x="15.5" y="15" width="6" height="4" rx="1.2"/><path d="M8.5 7c4 0 3-2 7-2M8.5 7c4 0 3 10 7 10"/></symbol>
+  <symbol id="rm-ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></symbol>
+  <symbol id="rm-ic-plan" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+  <symbol id="rm-ic-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></symbol>
+  <symbol id="rm-ic-swap" viewBox="0 0 24 24"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></symbol>
+  <symbol id="rm-ic-minimap" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="11" y="10" width="7" height="6" rx="1"/></symbol>
+  <symbol id="rm-ic-plus" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="rm-ic-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></symbol>
+  {#- Simulasi: one course, two possible continuations (the plan, and the "what if" branch drawn dashed). #}
+  <symbol id="rm-ic-sim" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2.3"/><path d="M7.3 12h2.2c3 0 3.4-5.5 7-5.5H21"/><path d="M9.5 12c3 0 3.4 5.5 7 5.5H21" stroke-dasharray="2.1 2.4"/></symbol>
+  {#- Analisis: one course and the reach of its influence (solid = direct, dashed = further downstream). #}
+  <symbol id="rm-ic-reach" viewBox="0 0 24 24"><circle cx="7" cy="12" r="2.4"/><path d="M10.4 8.2a6 6 0 0 1 0 7.6"/><path d="M13.6 5.4a10 10 0 0 1 0 13.2" stroke-dasharray="2.2 2.3"/><circle cx="18.5" cy="12" r="1.3"/></symbol>
+  <symbol id="rm-ic-spark" viewBox="0 0 24 24"><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4M6 6l2.4 2.4M15.6 15.6 18 18M18 6l-2.4 2.4M8.4 15.6 6 18"/></symbol>
+  {#- Galaksi Karier: a field (planet) with its orbit; the ring breaks behind the planet. #}
+  <symbol id="rm-ic-galaxy" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M7.6 13.6C3.9 15.4 1.9 17.2 2.5 18.3c.9 1.6 6.4.3 12.3-3S24.4 7.3 23.5 5.7c-.6-1.1-3.2-.9-6.7.4"/></symbol>
 </svg>
+{%- endmacro %}
+
+{#- Orbit Simulation Lab: one scenario entry. A GET form, so it also works without JavaScript
+    (the server merges it into ?andai= and redirects). With JavaScript, main.js handles it in place. -#}
+{% macro sim_form(cur, groups, sim, max_semester, demo, fixed=False) -%}
+{%- set b = sim.builder -%}
+<form class="rm-simform" method="get" action="{{ url_for('roadmap.index') }}" data-rm-simform>
+  {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+  <input type="hidden" name="tampilan" value="simulasi">
+  {%- for t in sim.tokens %}<input type="hidden" name="andai" value="{{ t }}">{% endfor %}
+  {%- for key, value in sim.filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  {%- if fixed %}<input type="hidden" name="tambah" value="{{ b.code }}">
+  {%- else %}
+  <label class="rm-field rm-simform__course"><span>Mata kuliah</span>
+    <select class="select" name="tambah" required>
+      <option value="" disabled{% if not b.code %} selected{% endif %}>Pilih mata kuliah</option>
+      {%- for title, codes, _ in groups %}<optgroup label="{{ title }}">{% for code in codes %}<option value="{{ code }}"{% if code == b.code %} selected{% endif %}>{{ cur.courses[code].name }} · {{ code }}</option>{% endfor %}</optgroup>{% endfor %}
+    </select></label>
+  {%- endif %}
+  <fieldset class="rm-simform__kinds">
+    <legend>Andaikan</legend>
+    <div class="rm-seg">
+      {%- for slug, text in [('tidak-lulus', 'Tidak lulus'), ('tunda', 'Ditunda'), ('lulus', 'Lulus')] %}
+      <label class="rm-seg__opt" data-kind="{{ slug }}"><input type="radio" name="andaian" value="{{ slug }}" required{% if b.slug == slug %} checked{% endif %}><span>{{ text }}</span></label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+  <label class="rm-field rm-simform__sem"><span>Ditunda ke semester</span>
+    <select class="select" name="ke_semester">{% for s in range(1, max_semester + 1) %}<option value="{{ s }}"{% if s == b.semester %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}</select></label>
+  <button class="button button--primary button--sm rm-simform__go" type="submit">{{ 'Simpan andaian' if fixed and b.editing else 'Tambahkan ke skenario' }}</button>
+</form>
+{%- endmacro %}
+
+{#- Orbit Academic Intelligence: metric + scope. A GET form, so it also works without JavaScript;
+    with JavaScript analysis.js recalculates in place as soon as a value changes. -#}
+{% macro an_form(an, demo) -%}
+<form class="rm-anform" method="get" action="{{ url_for('roadmap.index') }}" data-rm-anform>
+  {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+  <input type="hidden" name="tampilan" value="analisis">
+  {%- for key, value in an.filters.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+  {%- if an.course %}<input type="hidden" name="matkul" value="{{ an.course.code }}">{% endif %}
+  <label class="rm-field rm-anform__metric"><span>Ukuran</span>
+    <select class="select" name="ukuran" aria-describedby="rm-an-q">
+      {%- for key, m in an.metrics.items() %}<option value="{{ key }}"{% if key == an.metric %} selected{% endif %}>{{ m.label }}{% if m.personal %} (pribadi){% endif %}</option>{% endfor %}
+    </select></label>
+  <fieldset class="rm-anform__scope">
+    <legend>Cakupan</legend>
+    <div class="rm-seg rm-seg--2">
+      {%- for key, label in an.scopes.items() %}
+      <label class="rm-seg__opt" title="{{ label }}"><input type="radio" name="cakupan" value="{{ key }}"{% if key == an.scope %} checked{% endif %}><span>{{ 'Semua' if key == 'semua' else 'Wajib saja' }}</span></label>
+      {%- endfor %}
+    </div>
+  </fieldset>
+  <p class="visually-hidden" id="rm-an-q">{{ an.info.definition }}</p>
+  <button class="button button--secondary button--sm rm-anform__go no-js-only" type="submit">Terapkan</button>
+</form>
 {%- endmacro %}
 
 {% macro glyph(name, class="rm-ic") -%}

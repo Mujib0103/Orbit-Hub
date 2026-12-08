@@ -1,0 +1,136 @@
+{#- Stage content for the current view. Rendered by the page and by /galaksi/data (in-place navigation).
+    galaksi: the DOM layer of the canvas (real links; galaxy.js positions them over projected bodies).
+    jalur:   the server-laid-out pathway graph. banding: two fields compared. -#}
+{%- from "roadmap/_macros.html" import status_icon, glyph -%}
+{%- set f = gx.field -%}
+{%- set pw = gx.pathway -%}
+{%- set names = cur.courses -%}
+{%- macro sr_course(code, role) -%}<span class="visually-hidden">. {{ gx.role_labels[role] }}. Status: {{ status_labels[statuses.get(code, 'unknown')] }}.</span>{%- endmacro -%}
+
+{%- if gx.mode == 'galaksi' and not f %}
+{#- ---------------------------------------------------------------- galaxy overview #}
+<div class="gx-index">
+  <p class="gx-index__lede no-js-only">Tanpa JavaScript, galaksi tampil sebagai indeks. Setiap bidang tetap bisa dibuka.</p>
+  <ol class="gx-nodes gx-nodes--galaxy" role="list" aria-label="Bidang di galaksi ({{ gx.overview|length }})" data-gx-nodes>
+    {%- for item in gx.overview %}
+    {%- set fi = item.field %}
+    <li><a class="gx-node gx-node--planet" href="{{ gx.link(field=fi.id, view='galaksi', course=None, targets=(), compare=None) }}" data-gx-node="@{{ fi.id }}" data-palette="{{ fi.visual.palette }}">
+      <i class="gx-node__glyph" aria-hidden="true"></i>
+      <span class="gx-node__name">{{ fi.name }}</span>
+      <span class="gx-node__meta">{{ item.counts.fondasi + item.counts.inti + item.counts.pilihan }} mata kuliah{% if item.passed %} · {{ item.passed }}/{{ item.closure }} lulus{% endif %}</span>
+    </a></li>
+    {%- endfor %}
+  </ol>
+  {%- if not gx.overview %}<p class="gx-empty">Belum ada bidang yang bisa ditampilkan untuk kurikulum ini.{% if gx.cat.issues %} Lihat catatan katalog di panel.{% endif %}</p>{% endif %}
+</div>
+
+{%- elif gx.mode == 'galaksi' %}
+{#- ---------------------------------------------------------------- one field as a solar system #}
+{%- set groups = [('fondasi', f.by_role.fondasi), ('prasyarat', pw.support), ('inti', f.by_role.inti), ('sasaran', pw.targets), ('pilihan', pw.optional)] %}
+<div class="gx-index">
+  <ol class="gx-nodes gx-nodes--system" role="list" aria-label="Sistem {{ f.name }}: planet bidang dan {{ pw.shown|length }} mata kuliah" data-gx-nodes>
+    <li><a class="gx-node gx-node--planet gx-node--home" href="{{ gx.link(course=None) }}" data-gx-node="@{{ f.id }}" data-palette="{{ f.visual.palette }}"{% if not gx.code %} aria-current="true"{% endif %}>
+      <i class="gx-node__glyph" aria-hidden="true"></i><span class="gx-node__name">{{ f.name }}</span><span class="visually-hidden">. Ringkasan bidang.</span></a></li>
+    {%- for role, codes in groups if codes %}
+    <li class="gx-orbit" data-orbit="{{ role }}">
+      <p class="gx-orbit__title" id="gx-orbit-{{ role }}"><i class="gx-mark gx-mark--{{ role }}" aria-hidden="true"></i>{{ gx.role_labels[role] }} <span>{{ codes|length }}</span></p>
+      <ol role="list" aria-labelledby="gx-orbit-{{ role }}">
+        {%- for code in codes %}
+        <li><a class="gx-node gx-node--moon" href="{{ gx.link(course=code) }}" data-gx-node="{{ code }}" data-role="{{ role }}" data-status="{{ statuses.get(code, 'unknown') }}"{% if code == gx.code %} aria-current="true"{% endif %}>
+          {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}<span class="gx-node__name">{{ names[code].name }}</span>{{ sr_course(code, role) }}</a></li>
+        {%- endfor %}
+      </ol>
+    </li>
+    {%- endfor %}
+  </ol>
+</div>
+
+{%- elif gx.mode == 'jalur' %}
+{#- ---------------------------------------------------------------- pathway graph #}
+{%- set L = gx.layout -%}
+{%- set sel = gx.code -%}
+{%- set up = gx.inspector.prereq_chain if sel else [] -%}
+{%- set down = gx.inspector.unlocks if sel else [] -%}
+<div class="gx-path" data-gx-path>
+  <header class="gx-path__head">
+    <p class="gx-path__sum"><b>{{ pw.closure|length }}</b> mata kuliah di jalur · <b>{{ gx.credits[0] }}</b> SKS{% if gx.credits[1] %} (+{{ gx.credits[1] }} tanpa data SKS){% endif %}{% if pw.optional %} · {{ pw.optional|length }} pilihan belum dipilih{% endif %}</p>
+    <ul class="gx-path__legend" role="list" aria-label="Peran di jalur">
+      {%- for role in ['fondasi', 'prasyarat', 'inti', 'sasaran', 'pilihan'] %}<li><i class="gx-mark gx-mark--{{ role }}" aria-hidden="true"></i>{{ gx.role_labels[role] }}</li>{% endfor %}
+    </ul>
+  </header>
+  {%- if pw.cycle %}<p class="gx-warn" role="note">Dataset memuat siklus prasyarat ({{ pw.cycle|join(' → ') }}). Kolom memakai semester rekomendasi; tidak ada relasi yang dibuang.</p>{% endif %}
+  <div class="gx-path__scroll" tabindex="0" role="region" aria-label="Graf jalur {{ f.name }}. Gulir ke samping untuk melihat lanjutan." data-gx-pathscroll>
+    <div class="gx-path__plane" style="inline-size: {{ L.width }}px; block-size: {{ L.height }}px">
+      <svg class="gx-path__edges" width="{{ L.width }}" height="{{ L.height }}" viewBox="0 0 {{ L.width }} {{ L.height }}" aria-hidden="true" focusable="false">
+        {%- for e in L.edges %}
+        {%- set hot = 'up' if sel and e.to in up + [sel] and e['from'] in up else ('down' if sel and e['from'] == sel and e.to in down else '') %}
+        <path d="{{ e.d }}" data-from="{{ e['from'] }}" data-to="{{ e.to }}" class="gx-edge{% if e.optional %} gx-edge--optional{% endif %}{% if hot %} is-{{ hot }}{% endif %}"/>
+        {%- endfor %}
+      </svg>
+      <ol class="gx-path__nodes" role="list" aria-label="Mata kuliah jalur, urut dari prasyarat">
+        {%- for code in gx.path_order %}
+        {%- set n = L.nodes[code] %}
+        <li style="inset-inline-start: {{ n.x }}px; inset-block-start: {{ n.y }}px; inline-size: {{ L.node_w }}px; block-size: {{ L.node_h }}px">
+          <a class="gx-pnode{% if code == sel %} is-sel{% elif code in up %} is-up{% elif code in down %} is-down{% endif %}" href="{{ gx.link(course=code) }}" data-gx-node="{{ code }}" data-role="{{ n.role }}"{% if code == sel %} aria-current="true"{% endif %}>
+            <i class="gx-mark gx-mark--{{ n.role }}" aria-hidden="true"></i>
+            <span class="gx-pnode__name">{{ names[code].name }}</span>
+            <span class="gx-pnode__meta">{{ status_icon(statuses.get(code, 'unknown'), status_labels) }}{{ code }} · {{ names[code].credits if names[code].credits is not none else '?' }} SKS{% if names[code].semester and not names[code].elective %} · smt {{ names[code].semester }}{% endif %}</span>
+            <span class="visually-hidden">. {{ gx.role_labels[n.role] }}. Status: {{ status_labels[statuses.get(code, 'unknown')] }}.</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ol>
+    </div>
+  </div>
+  <p class="gx-fine">Kolom = kedalaman prasyarat terpanjang di jalur ini, bukan semester yang wajib. Pilihan yang belum dipilih digambar putus-putus dan tidak ikut dihitung.</p>
+</div>
+
+{%- elif gx.mode == 'banding' %}
+{#- ---------------------------------------------------------------- compare two fields #}
+{%- set C = gx.comparison -%}
+{%- if not C %}
+<div class="gx-pick">
+  <h3 class="gx-pick__title">Bandingkan {{ f.name }} dengan</h3>
+  <ul class="gx-pick__list" role="list">
+    {%- for other in gx.others %}
+    <li><a class="gx-pick__item" href="{{ gx.link(view='banding', compare=other.id, course=None) }}" data-palette="{{ other.visual.palette }}"><i class="gx-swatch" data-palette="{{ other.visual.palette }}" aria-hidden="true"></i><span>{{ other.name }}</span></a></li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- else %}
+{%- set g = gx.cat.fields[C.b] -%}
+<div class="gx-cmp" data-gx-cmp>
+  <header class="gx-cmp__head">
+    <h3 class="gx-cmp__title"><span data-palette="{{ f.visual.palette }}">{{ f.name }}</span> <span class="gx-cmp__vs">dan</span> <span data-palette="{{ g.visual.palette }}">{{ g.name }}</span></h3>
+    <p class="gx-cmp__actions"><a class="small-link" href="{{ gx.link(field=g.id, compare=f.id, targets=(), course=None) }}">Tukar sisi</a> · <a class="small-link" href="{{ gx.link(view='banding', compare=None, course=None) }}">Pilih bidang lain</a></p>
+  </header>
+  {%- for layer, data, title, hint in [('kurasi', C.curated, 'Kurasi bidang', 'Semua mata kuliah yang dikurasi, termasuk pilihan yang tidak wajib.'), ('jalur', C.pathway, 'Jalur prasyarat', 'Fondasi + inti' ~ (' + sasaranmu' if pw.targets else '') ~ ' beserta semua prasyaratnya menurut graf.')] %}
+  {%- set a_n, s_n, b_n = data.only_a.codes|length, data.shared.codes|length, data.only_b.codes|length %}
+  <section class="gx-cmp__layer" aria-labelledby="gx-cmp-{{ layer }}">
+    <h4 id="gx-cmp-{{ layer }}">{{ title }} <small>{{ hint }}</small></h4>
+    <svg class="gx-venn" viewBox="0 0 320 150" role="img" aria-label="{{ title }}: {{ a_n }} hanya {{ f.name }}, {{ s_n }} bersama, {{ b_n }} hanya {{ g.name }}.">
+      <circle class="gx-venn__a" data-palette="{{ f.visual.palette }}" cx="118" cy="75" r="66"/>
+      <circle class="gx-venn__b" data-palette="{{ g.visual.palette }}" cx="202" cy="75" r="66"/>
+      <text x="86" y="82" class="gx-venn__n">{{ a_n }}</text>
+      <text x="160" y="82" class="gx-venn__n gx-venn__n--shared">{{ s_n }}</text>
+      <text x="234" y="82" class="gx-venn__n">{{ b_n }}</text>
+    </svg>
+    <div class="gx-cmp__cols">
+      {%- for key, label in [('only_a', 'Hanya ' ~ f.name), ('shared', 'Bersama'), ('only_b', 'Hanya ' ~ g.name)] %}
+      {%- set part = data[key] %}
+      <div class="gx-cmp__col" data-part="{{ key }}">
+        <p class="gx-cmp__colhead"><b>{{ label }}</b> <span>{{ part.codes|length }} mata kuliah · {{ part.credits }} SKS{% if part.unknown_credits %} (+{{ part.unknown_credits }} tanpa SKS){% endif %}{% if part.passed %} · {{ part.passed }} lulus{% endif %}</span></p>
+        {%- if part.codes %}
+        <ul class="gx-chips" role="list">
+          {%- for code in part.codes %}<li>{{ status_icon(statuses.get(code, 'unknown'), status_labels) }}<span>{{ names[code].name }}</span></li>{% endfor %}
+        </ul>
+        {%- else %}<p class="gx-empty">Tidak ada.</p>{% endif %}
+      </div>
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endfor %}
+  <p class="gx-fine">{{ g.name }} dihitung tanpa sasaran pilihan{% if pw.targets %}; sasaranmu hanya berlaku untuk {{ f.name }}{% endif %}. Irisan menunjukkan mata kuliah yang sama, bukan seberapa mirip bidangnya.</p>
+</div>
+{%- endif %}
+{%- endif %}

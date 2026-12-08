@@ -9,3 +9,8 @@ Thumbs.db
 .venv-1/
 
 instance/
+
+# Data kurikulum terbatas (izin redistribusi belum jelas): dataset hasil ekstraksi dan katalog
+# bidang Galaksi Karier untuk dataset itu dipasang di instance/ (lihat docs/ROADMAP_MODULE.md).
+/data/roadmap/specializations.json
+csui_curriculum_complete.json

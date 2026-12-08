@@ -1,0 +1,49 @@
+{#- Explicit guest -> account copy (v3.0). Preview first; nothing is merged without this form. -#}
+{% extends "akademik_layout.html" %}
+{% from "components/icons.html" import icon %}
+{% block judul %}Data tamu · Dasbor · Orbit Hub{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/dasbor.css') }}">{% endblock %}
+{% block kelas_badan %}academic-work db-body{% endblock %}
+{% block langit_aset %}{% endblock %}
+{% block langit %}{% endblock %}
+{% block workspace %}
+<div class="db db--narrow">
+  <nav class="db-crumbs" aria-label="Lokasi"><a href="{{ url_for('dasbor.index') }}">{{ icon('arrow-left') }}<span>Dasbor</span></a></nav>
+  <header class="db-head"><div><p class="db-kicker">Masuk sebagai {{ profile.name }}</p><h1>Data tamu di browser ini</h1></div></header>
+  {%- if not preview or preview.empty %}
+  <p class="db-empty">Tidak ada data tamu baru yang bisa disalin dari browser ini. Data yang sudah pernah disalin tidak disalin lagi.</p>
+  {%- else %}
+  <p class="db-lede">Sebelum masuk, kamu memakai Orbit sebagai tamu di browser ini. Orbit tidak menggabungkan data itu dengan akunmu secara otomatis. Pilih yang ingin disalin. Data akun tidak pernah ditimpa, dan data tamu tetap ada setelah disalin.</p>
+  {%- if preview.calculator.new %}
+  <section class="db-panel">
+    <header class="db-panel__head"><h2>Kalkulator IP</h2><span class="db-src">{{ preview.calculator.new|length }} mata kuliah baru</span></header>
+    <p>{{ preview.calculator.new|join(', ') }}.{% if preview.calculator.skipped %} {{ preview.calculator.skipped }} dilewati karena namanya sudah ada di akun.{% endif %}</p>
+    <form method="post" action="{{ url_for('akademik.copy_guest') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="db-btn">Salin lewat Kalkulator IP</button></form>
+    <p class="db-fine">Memakai fitur "salin data tamu" milik Kalkulator IP, tanpa perubahan.</p>
+  </section>
+  {%- endif %}
+  <form method="post" class="db-panel db-transfer">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <h2>Roadmap dan Agenda</h2>
+    {%- set r = preview.roadmap %}
+    {%- set differ = r and (r.conflicts or r.plan_conflicts) %}
+    {%- set conflict_note %}{% if differ %} {{ r.conflicts|length + r.plan_conflicts|length }} catatan berbeda dengan akun: <b>nilai akun dipertahankan</b> ({% for c in (r.conflicts + r.plan_conflicts)[:6] %}{{ names.get(c, c) }}{{ ', ' if not loop.last }}{% endfor %}).{% endif %}{% endset %}
+    {%- if r and (r.statuses or r.plan) %}
+    <label class="db-check"><input type="checkbox" name="bagian" value="roadmap" checked>
+      <span><b>Roadmap:</b> {{ r.statuses|length }} status dan {{ r.plan|length }} rencana semester baru.{{ conflict_note }}</span></label>
+    {%- elif differ %}
+    <p class="db-fine"><b>Roadmap:</b> tidak ada catatan baru.{{ conflict_note }}</p>
+    {%- endif %}
+    {%- set a = preview.agenda %}
+    {%- if a.new %}
+    <label class="db-check"><input type="checkbox" name="bagian" value="agenda" checked>
+      <span><b>Agenda:</b> {{ a.new|length }} tugas ({% for t in a.new[:5] %}{{ t.name }}{{ ', ' if not loop.last }}{% endfor %}{% if a.new|length > 5 %}, …{% endif %}).{% if a.skipped %} {{ a.skipped }} dilewati karena tugas yang sama sudah ada.{% endif %}</span></label>
+    {%- endif %}
+    {%- if (r and (r.statuses or r.plan)) or a.new %}
+    <label class="db-check db-check--confirm"><input type="checkbox" name="setuju" value="ya" required><span>Saya pemilik data tamu di browser ini dan ingin menyalinnya ke akun ini.</span></label>
+    <button class="db-btn db-btn--primary">Salin yang dipilih</button>
+    {%- else %}<p class="db-empty">Tidak ada status Roadmap atau tugas Agenda baru untuk disalin.</p>{% endif %}
+  </form>
+  {%- endif %}
+</div>
+{% endblock %}

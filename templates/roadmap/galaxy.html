@@ -1,0 +1,92 @@
+{#-
+  Orbit Career Galaxy (v2.3). Fields of interest are planets, curated courses are their satellites.
+  One page with three synchronized views of the same validated state (?bidang=, ?tampilan=, ?sasaran=,
+  ?banding=, ?matkul=):
+    galaksi  procedural 2.5D canvas (galaxy-render.js) over a DOM layer of real links (keyboard, screen
+             readers, no-JS: the same links render as a readable index without the canvas)
+    jalur    server-rendered layered pathway (pathway_layout), works without JavaScript
+    banding  two fields compared: curated overlap and prerequisite-pathway overlap kept separate
+  Everything academic is computed in Python (roadmap_specialization); the canvas only draws it.
+-#}
+{% extends "roadmap/app.html" %}
+{% from "roadmap/_macros.html" import sprite, glyph %}
+{% from "components/icons.html" import icon %}
+{%- set f = gx.field -%}
+{%- set q = {'kurikulum': 'demo'} if demo else {} -%}
+{% block judul %}{{ page_title }}{% endblock %}
+{% block gaya %}{{ super() }}<link rel="stylesheet" href="{{ url_for('static', filename='css/galaxy.css') }}">{% endblock %}
+{% block skrip %}<script type="module" src="{{ url_for('static', filename='js/roadmap/galaxy.js') }}"></script>{% endblock %}
+{% block kelas_badan %}rm-body gx-body{% endblock %}
+{% block rm_root_attrs %}data-gx-root data-gx-view="{{ gx.mode }}"{% if f %} data-gx-field="{{ f.id }}"{% endif %}{% endblock %}
+{% block rm_before %}{{ sprite() }}{% endblock %}
+{% block rm_title %}Galaksi Karier{% endblock %}
+
+{% block rm_program %}
+<p class="rm-top__program" title="{{ cur.program_name }}"><a class="gx-up" href="{{ url_for('roadmap.index', **q) }}">{{ icon("arrow-left") }}<span>Roadmap</span></a><span class="gx-up__sep" aria-hidden="true">·</span><span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>
+{% endblock %}
+
+{% block rm_tools %}
+<details class="rm-pop rm-help" data-rm-pop>
+  <summary class="rm-top__help" aria-label="Bantuan: cara membaca Galaksi Karier">{{ icon("info") }}<span>Bantuan</span></summary>
+  <div class="rm-pop__panel rm-help__panel">
+    <h2 class="rm-pop__title">Cara membaca Galaksi Karier</h2>
+    <p>Setiap <b>planet</b> adalah satu bidang minat yang dikurasi Orbit dari isi mata kuliah di dataset. Setiap <b>satelit</b> adalah mata kuliah asli dari dataset. Bidang bukan peminatan resmi, bukan prediksi karier, dan tidak menjamin pekerjaan.</p>
+    <h3>Orbit dan peran</h3>
+    <ul class="rm-legend gx-legend" role="list">
+      {%- for role in ['fondasi', 'prasyarat', 'inti', 'sasaran', 'pilihan'] %}
+      <li><i class="gx-mark gx-mark--{{ role }}" aria-hidden="true"></i><span><b>{{ gx.role_labels[role] }}.</b> {{ gx.role_hints[role] }}</span></li>
+      {%- endfor %}
+    </ul>
+    <h3>Garis</h3>
+    <p>Garis di tampilan Jalur adalah relasi prasyarat langsung dari dataset, dari kiri (prasyarat) ke kanan. Orbit tidak menambah relasi. Kedekatan di langit galaksi hanya tata letak, bukan kemiripan.</p>
+    <h3>Papan ketik</h3>
+    <p id="gx-keys">Tab berpindah antarplanet atau satelit, Enter membuka. Esc mundur satu tingkat (mata kuliah, bidang, galaksi). Panah kiri dan kanan memutar sistem bidang. F memfokuskan kamera ke yang terpilih.</p>
+  </div>
+</details>
+{% endblock %}
+
+{% block rm_app %}
+<div class="gx-bar">
+  <nav class="gx-crumbs" aria-label="Posisi di galaksi" data-gx-crumbs>
+    {% include "roadmap/_galaxy_crumbs.html" %}
+  </nav>
+  <div class="gx-views" data-gx-views>{% include "roadmap/_galaxy_views.html" %}</div>
+  <div class="gx-bar__end js-only">
+    <button type="button" class="rm-chipbtn" data-gx-effects aria-pressed="false" title="Tanpa cahaya pendar dan transisi kamera, resolusi kanvas lebih rendah">{{ glyph("spark") }}<span>Efek ringan</span></button>
+  </div>
+</div>
+
+<main class="gx-main" id="rm-main" tabindex="-1">
+  <div class="gx-work">
+    <section class="gx-stage" aria-labelledby="gx-stage-title" data-gx-stage>
+      <h2 class="visually-hidden" id="gx-stage-title" data-gx-stagetitle>{{ stage_title }}</h2>
+      <div class="gx-sky js-only" data-gx-sky aria-hidden="true">
+        <canvas class="gx-canvas" data-gx-canvas></canvas>
+      </div>
+      <div class="gx-stage__content" data-gx-content>
+        {% include "roadmap/_galaxy_stage.html" %}
+      </div>
+      <p class="gx-hint js-only" data-gx-hint aria-hidden="true">Seret untuk memutar · klik planet atau satelit untuk membuka</p>
+    </section>
+
+    <aside class="gx-panel" id="gx-panel" aria-labelledby="gx-panel-title" data-gx-panel tabindex="-1">
+      <div class="gx-panel__grip js-only">
+        <button type="button" class="gx-grip" data-gx-sheet aria-expanded="true" aria-controls="gx-panel-body"><span class="gx-grip__bar" aria-hidden="true"></span><span class="gx-grip__peek" data-gx-peek></span><span class="visually-hidden" data-gx-sheetlabel>Ciutkan panel</span></button>
+      </div>
+      <div class="gx-panel__body" id="gx-panel-body" data-gx-body>
+        {% include "roadmap/_galaxy_panel.html" %}
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="rm-foot gx-foot">
+  <p class="gx-foot__note">{% if demo %}<b>Data sintetis.</b> Bidang dan mata kuliah contoh, bukan kurikulum resmi.{% else %}<b>Kurasi Orbit</b> · bukan peminatan resmi, bukan jaminan karier. Relasi dari dataset yang belum diverifikasi.{% endif %}</p>
+</footer>
+{% endblock %}
+
+{% block rm_after %}
+<div class="rm-toast" role="status" aria-live="polite" data-rm-toast></div>
+<p class="visually-hidden" aria-live="polite" data-gx-live></p>
+<script type="application/json" id="gx-data">{{ payload|tojson }}</script>
+{% endblock %}

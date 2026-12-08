@@ -1,0 +1,49 @@
+{
+  "_catatan": "Katalog bidang SINTETIS untuk kurikulum demo (DEMO). Semua bidang, mata kuliah, dan alasannya adalah contoh, bukan data akademik nyata.",
+  "versi": 1,
+  "program": "DEMO",
+  "sintetis": true,
+  "bidang": [
+    {
+      "id": "contoh-pemrograman",
+      "nama": "Bidang Contoh Pemrograman",
+      "nama_en": "Example field: programming",
+      "ringkas": "Bidang sintetis untuk mencoba Career Galaxy: rangkaian mata kuliah pemrograman contoh.",
+      "kompetensi": ["Contoh kompetensi A", "Contoh kompetensi B"],
+      "visual": {"palet": "lavender", "pola": "pita", "cincin": 1, "miring": -14},
+      "matkul": [
+        {"kode": "DEMO101", "nama": "Pemrograman Contoh 1", "peran": "fondasi", "alasan": "Contoh fondasi: topik variabel, percabangan, dan perulangan di data sintetis.", "bukti": ["Variabel", "Perulangan"]},
+        {"kode": "DEMO201", "nama": "Pemrograman Contoh 2", "peran": "inti", "alasan": "Contoh mata kuliah inti bidang ini (data sintetis).", "bukti": []},
+        {"kode": "DEMO301", "nama": "Struktur Data Contoh", "peran": "inti", "alasan": "Contoh mata kuliah inti kedua (data sintetis).", "bukti": []},
+        {"kode": "DEMO901", "nama": "Pilihan Contoh A", "peran": "pilihan", "alasan": "Contoh pilihan peminatan yang membutuhkan Struktur Data Contoh (data sintetis).", "bukti": []},
+        {"kode": "DEMO902", "nama": "Pilihan Contoh B", "peran": "pilihan", "alasan": "Contoh pilihan peminatan kedua (data sintetis).", "bukti": []}
+      ]
+    },
+    {
+      "id": "contoh-analitik",
+      "nama": "Bidang Contoh Analitik",
+      "nama_en": "Example field: analytics",
+      "ringkas": "Bidang sintetis kedua untuk mencoba perbandingan bidang.",
+      "kompetensi": ["Contoh kompetensi C"],
+      "visual": {"palet": "zamrud", "pola": "arus", "cincin": 1, "miring": 10},
+      "matkul": [
+        {"kode": "DEMO102", "nama": "Matematika Contoh 1", "peran": "fondasi", "alasan": "Contoh fondasi matematika (data sintetis).", "bukti": []},
+        {"kode": "DEMO302", "nama": "Statistika Contoh", "peran": "inti", "alasan": "Contoh mata kuliah inti bidang analitik (data sintetis).", "bukti": []},
+        {"kode": "DEMO301", "nama": "Struktur Data Contoh", "peran": "inti", "alasan": "Contoh mata kuliah yang dimiliki dua bidang sekaligus (data sintetis).", "bukti": []},
+        {"kode": "DEMO903", "nama": "Pilihan Contoh C", "peran": "pilihan", "alasan": "Contoh pilihan tanpa prasyarat (data sintetis).", "bukti": []}
+      ]
+    },
+    {
+      "id": "contoh-proyek",
+      "nama": "Bidang Contoh Proyek",
+      "nama_en": "Example field: projects",
+      "ringkas": "Bidang sintetis ketiga dengan satu mata kuliah proyek.",
+      "kompetensi": ["Contoh kompetensi D"],
+      "visual": {"palet": "tembaga", "pola": "perisai", "cincin": 1, "miring": 20},
+      "matkul": [
+        {"kode": "DEMO401", "nama": "Proyek Contoh", "peran": "inti", "alasan": "Contoh mata kuliah proyek yang membutuhkan dua rantai prasyarat (data sintetis).", "bukti": []},
+        {"kode": "DEMO902", "nama": "Pilihan Contoh B", "peran": "pilihan", "alasan": "Contoh pilihan yang juga ada di bidang lain (data sintetis).", "bukti": []}
+      ]
+    }
+  ]
+}

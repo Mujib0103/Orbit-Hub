@@ -1,0 +1,32 @@
+{#-
+  Career Galaxy without a field catalogue for the installed curriculum. The real catalogue holds labels
+  derived from the extracted dataset, so like the dataset it is installed per machine (instance/) and is
+  not in Git. Without it Orbit shows how to install it and never guesses fields or recommendations.
+  The rest of the Roadmap (Peta, Simulasi, Analisis) keeps working.
+-#}
+{% extends "roadmap/app.html" %}
+{% from "components/icons.html" import icon %}
+{%- set q = {'kurikulum': 'demo'} if demo else {} -%}
+{% block judul %}Galaksi Karier · katalog belum dipasang · Orbit Hub{% endblock %}
+{% block rm_root_attrs %}data-view="setup"{% endblock %}
+{% block rm_title %}Galaksi Karier{% endblock %}
+{% block rm_program %}<p class="rm-top__program" title="{{ cur.program_name }}"><span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>{% endblock %}
+{% block rm_app %}
+<main class="rm-main rm-main--setup" id="rm-main" tabindex="-1">
+  <section class="rm-setup" aria-labelledby="rm-setup-title">
+    <p class="rm-setup__kicker">Galaksi Karier</p>
+    <h2 id="rm-setup-title">Katalog bidang belum dipasang</h2>
+    {%- if error %}<p class="rm-setup__error" role="alert">{{ icon("warning") }}<span>Berkas {{ catalogue_file }} ada tetapi tidak bisa dipakai. {{ error }}</span></p>{% endif %}
+    <p>Galaksi Karier membutuhkan katalog bidang yang disusun untuk kurikulum {{ cur.program_name }}. Katalog itu memuat label yang diturunkan dari dataset hasil ekstraksi, jadi seperti datasetnya ia tidak disimpan di repositori sampai izin redistribusinya jelas. Tanpa katalog, Orbit tidak menebak bidang atau mata kuliah yang relevan.</p>
+    <ol>
+      <li>Minta berkas <code>specializations.json</code> dari anggota tim yang menyimpannya. Berkas ini tidak ada di repositori.</li>
+      <li>Di folder proyek, jalankan <code>python roadmap_import.py --katalog jalur/ke/specializations.json</code>.</li>
+      <li>Perintah itu memvalidasi setiap kode, peran, dan istilah bukti terhadap dataset yang terpasang, lalu menolak katalog yang bermasalah. Muat ulang halaman ini setelah berhasil.</li>
+    </ol>
+    <p>Peta prasyarat, Simulasi, dan Analisis tetap bisa dipakai tanpa katalog ini.</p>
+    <p class="rm-setup__demo"><a class="button button--secondary" href="{{ url_for('roadmap.index', **q) }}">Kembali ke Roadmap</a>
+      {%- if not demo %}<a class="button button--ghost" href="{{ url_for('roadmap.galaxy', kurikulum='demo') }}">Coba dengan data sintetis</a>{% endif %}
+      <span>Galaksi contoh memakai kurikulum dan bidang sintetis, bukan data resmi.</span></p>
+  </section>
+</main>
+{% endblock %}

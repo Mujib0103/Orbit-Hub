@@ -10,6 +10,9 @@
     skrip             page/module scripts (use type="module")
     kelas_badan       classes on <body>
     badan             the whole <body> content (layouts fill this)
+    langit_aset       site sky stylesheet + script (langit.css/js)
+    langit            site sky markup. Productivity workspaces (Roadmap, Galaksi, Dasbor) empty BOTH
+                      blocks: no animated background and no idle animation loop behind academic data.
 
   Load order matters: theme-boot.js runs before any stylesheet so the first
   paint already uses the stored theme (no flash).
@@ -35,16 +38,20 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
   {%- block gaya_tata_letak %}{% endblock %}
   {%- block gaya %}{% endblock %}
+  {%- block langit_aset %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/langit.css') }}">
   <script type="module" src="{{ url_for('static', filename='js/langit.js') }}"></script>
+  {%- endblock %}
   <script type="module" src="{{ url_for('static', filename='js/orbit.js') }}"></script>
   {%- block skrip_tata_letak %}{% endblock %}
   {%- block skrip %}{% endblock %}
 </head>
 <body class="{% block kelas_badan %}{% endblock %}">
+{%- block langit %}
 <div id="langit-situs" class="semesta" aria-hidden="true">
   <canvas></canvas><div class="langit__planet langit__planet--cincin"><i></i></div><div class="langit__planet langit__planet--bulan"></div>
 </div>
+{%- endblock %}
 {% block badan %}{% endblock %}
 </body>
 </html>

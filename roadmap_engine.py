@@ -129,6 +129,73 @@ class CourseGraph:
     def reachable(self, source, target):
         return source != target and target in self.dependents(source)
 
+    # --- analisis yang dipakai ulang (Simulasi v2.1; disiapkan untuk bottleneck v2.2 dan bidang v2.3)
+    def bfs_tree(self, start, forward=True, within=None, stop=None):
+        """BFS yang juga mencatat induk setiap simpul. Hasil: (jarak, induk), termasuk ``start``.
+
+        ``within``: himpunan kode opsional; penelusuran tidak keluar dari subgraf itu.
+        ``stop``:   himpunan kode yang dicapai tetapi tidak diteruskan (``start`` selalu diteruskan).
+        Induk dari simpul yang pertama kali dicapai memberi SATU jalur terpendek yang
+        deterministik, tanpa mendaftar semua jalur yang mungkin.
+        """
+        neighbours = self.after if forward else self.before
+        dist, parent = {start: 0}, {start: None}
+        queue = deque([start])
+        while queue:
+            current = queue.popleft()
+            if current != start and stop is not None and current in stop:
+                continue
+            for nxt in neighbours[current]:
+                if nxt in dist or (within is not None and nxt not in within):
+                    continue
+                dist[nxt] = dist[current] + 1
+                parent[nxt] = current
+                queue.append(nxt)
+        return dist, parent
+
+    @staticmethod
+    def path_in_tree(parent, target):
+        """Jalur dari akar pohon BFS ke ``target`` (urut arah penelusuran), atau None."""
+        if target not in parent:
+            return None
+        path = [target]
+        while parent[path[-1]] is not None:
+            path.append(parent[path[-1]])
+        return path[::-1]
+
+    def reach_union(self, sources, forward=True, within=None, stop=None):
+        """Gabungan simpul yang terjangkau dari beberapa sumber, tanpa hitung ganda.
+
+        Hasil: {kode: {"distance": jarak terkecil, "via": sumber terdekat,
+                       "sources": {sumber: jarak}, "path": jalur wakil dari ``via``}}.
+        Sumber hanya masuk hasil bila dijangkau dari sumber LAIN. Kompleksitas
+        O(k·(V+E)) untuk k sumber; tiap simpul tercatat sekali.
+        """
+        result = {}
+        for source in dict.fromkeys(sources):
+            dist, parent = self.bfs_tree(source, forward, within, stop)
+            for code, d in dist.items():
+                if code == source:
+                    continue
+                entry = result.get(code)
+                if entry is None or d < entry["distance"]:
+                    previous = entry["sources"] if entry else {}
+                    entry = result[code] = {"distance": d, "via": source, "sources": previous,
+                                            "path": self.path_in_tree(parent, code)}
+                entry["sources"][source] = d
+        return result
+
+    def induced_edges(self, codes):
+        """Sisi asli yang kedua ujungnya ada di ``codes`` (subgraf terinduksi)."""
+        keep = set(codes)
+        return [(s, t) for s, t in self.edges if s in keep and t in keep]
+
+    def dependency_counts(self, code):
+        """Jumlah relasi langsung dan total (langsung + tidak langsung) ke hulu dan hilir."""
+        up, down = self.prerequisites(code), self.dependents(code)
+        return {"up_direct": sum(d == 1 for d in up.values()), "up_total": len(up),
+                "down_direct": sum(d == 1 for d in down.values()), "down_total": len(down)}
+
     def shortest_path(self, source, target):
         """Jalur ketergantungan terpendek source -> target, atau None jika tidak ada."""
         if source == target:
