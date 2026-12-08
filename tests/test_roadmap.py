@@ -432,7 +432,7 @@ class UjiRuangKerja(unittest.TestCase):
 
     def test_mode_dipilih_dari_url_dan_tautannya_menjaga_konteks(self):
         for query, view in (("", "peta"), ("&tampilan=daftar", "daftar"), ("&tampilan=rencana", "rencana"),
-                            ("&tampilan=aneh", "peta")):
+                            ("&tampilan=simulasi", "simulasi"), ("&tampilan=analisis", "analisis"), ("&tampilan=aneh", "peta")):
             html = self.page(query)
             self.assertIn(f'data-rm-root data-view="{view}"', html, query)
             current = re.findall(r'data-rm-mode-link="(\w+)" aria-current="page"', html)
@@ -440,7 +440,7 @@ class UjiRuangKerja(unittest.TestCase):
         html = self.page("&semester=2&matkul=DEMO301")
         links = dict((mode, href.replace("&amp;", "&")) for href, mode in
                      re.findall(r'href="([^"]+)" data-rm-mode-link="(\w+)"', html))
-        self.assertEqual(set(links), {"peta", "daftar", "rencana"})
+        self.assertEqual(set(links), {"peta", "daftar", "rencana", "simulasi", "analisis"})
         for mode, href in links.items():
             for part in ("kurikulum=demo", "semester=2", "matkul=DEMO301"):
                 self.assertIn(part, href, mode)
@@ -510,14 +510,18 @@ class UjiRuangKerja(unittest.TestCase):
         node = shutil.which("node")
         if not node:
             self.skipTest("Node.js tidak tersedia")
-        html = self.page()
-        data = re.search(r'<script type="application/json" id="rm-data">(.*?)</script>', html, re.S)[1]
-        payload = Path(self.tmp.name) / "payload.json"
-        payload.write_text(data, encoding="utf-8")
         script = ROOT / "tests" / "js" / "roadmap_boot_smoke.mjs"
-        for view in ("peta", "daftar", "rencana"):
+        # Halaman biasa di kelima mode, lalu halaman Simulasi dan Analisis yang sudah membawa keadaan dari server.
+        cases = [("", view) for view in ("peta", "daftar", "rencana", "simulasi", "analisis")]
+        cases.append(("&tampilan=simulasi&andai=DEMO101.tidak-lulus&matkul=DEMO201", "simulasi"))
+        cases.append(("&tampilan=analisis&ukuran=perantara&cakupan=wajib&matkul=DEMO201", "analisis"))
+        for i, (query, view) in enumerate(cases):
+            html = self.page(query)
+            data = re.search(r'<script type="application/json" id="rm-data">(.*?)</script>', html, re.S)[1]
+            payload = Path(self.tmp.name) / f"payload{i}.json"
+            payload.write_text(data, encoding="utf-8")
             run = subprocess.run([node, str(script), str(payload), view], capture_output=True, text=True, timeout=60)
-            self.assertEqual(run.returncode, 0, f"{view}: {run.stdout}{run.stderr}")
+            self.assertEqual(run.returncode, 0, f"{view}{query}: {run.stdout}{run.stderr}")
             self.assertIn(f"OK view={view} nodes=12 edges=9", run.stdout)
 
     def test_halaman_dataset_hilang_memakai_cangkang(self):

@@ -1,0 +1,270 @@
+{#- Side panel (bottom sheet on phones): galaxy overview, one field, or one course inside a field.
+    Academic facts come from Python; the canvas never computes them. -#}
+{%- from "roadmap/_macros.html" import status_icon, glyph -%}
+{%- from "components/icons.html" import icon -%}
+{%- set f = gx.field -%}
+{%- set pw = gx.pathway -%}
+{%- set names = cur.courses -%}
+{%- macro course_row(code, role=None, note='') -%}
+{%- set c = names[code] -%}
+<a class="gx-row" href="{{ gx.link(course=code) }}" data-gx-node="{{ code }}">
+  {{ status_icon(statuses.get(code, 'unknown'), status_labels) }}
+  <span class="gx-row__name">{{ c.name }}</span>
+  <span class="gx-row__meta">{{ code }} · {{ c.credits if c.credits is not none else '?' }} SKS{% if c.semester and not c.elective %} · smt {{ c.semester }}{% elif c.elective %} · pilihan{% endif %}{% if note %} · {{ note }}{% endif %}</span>
+</a>
+{%- endmacro -%}
+{%- macro problems() -%}
+{%- if gx.state.problems %}<ul class="gx-problems" role="list">{% for p in gx.state.problems %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+{%- endmacro -%}
+
+{%- if not f %}
+{#- ================================================================ galaxy overview #}
+<article class="gx-sheet" data-gx-peek-text="{{ gx.overview|length }} bidang">
+  <header class="gx-sheet__head">
+    <p class="gx-kicker">Orbit Galaksi Karier</p>
+    <h2 class="gx-title" id="gx-panel-title" tabindex="-1">Setiap minat punya orbitnya</h2>
+    <p class="gx-lede">{% if gx.cat.synthetic %}Bidang contoh di atas kurikulum sintetis, untuk mencoba cara kerja galaksi.{% else %}{{ gx.overview|length }} bidang dikurasi dari isi mata kuliah di dataset. Buka sebuah planet untuk melihat fondasinya, mata kuliah intinya, pilihan untuk dijelajahi, dan prasyarat yang benar-benar dibutuhkan menurut graf.{% endif %}</p>
+  </header>
+  {{ problems() }}
+  <ol class="gx-fields" role="list">
+    {%- for item in gx.overview %}
+    {%- set fi = item.field %}
+    <li><a class="gx-field" href="{{ gx.link(field=fi.id, view='galaksi', course=None, targets=(), compare=None) }}" data-gx-node="@{{ fi.id }}" data-palette="{{ fi.visual.palette }}">
+      <i class="gx-orb" aria-hidden="true"></i>
+      <span class="gx-field__name">{{ fi.name }}</span>
+      <span class="gx-field__en" lang="en">{{ fi.name_en }}</span>
+      <span class="gx-field__meta">{{ item.counts.fondasi }} fondasi · {{ item.counts.inti }} inti · {{ item.counts.pilihan }} pilihan</span>
+      <span class="gx-field__progress">{% if item.passed %}{{ item.passed }} dari {{ item.closure }} mata kuliah jalur dasar lulus{% else %}Jalur dasar {{ item.closure }} mata kuliah · {{ item.credits[0] }} SKS{% endif %}</span>
+    </a></li>
+    {%- endfor %}
+  </ol>
+  <section class="gx-block" aria-labelledby="gx-howto">
+    <h3 id="gx-howto">Cara membaca</h3>
+    <ul class="gx-roles" role="list">
+      {%- for role in ['fondasi', 'inti', 'pilihan', 'prasyarat'] %}
+      <li><i class="gx-mark gx-mark--{{ role }}" aria-hidden="true"></i><span><b>{{ gx.role_labels[role] }}.</b> {{ gx.role_hints[role] }}</span></li>
+      {%- endfor %}
+    </ul>
+    <p class="gx-fine">“Jalur dasar” = fondasi + inti beserta semua prasyaratnya, tanpa pilihan. Bidang adalah kurasi Orbit untuk eksplorasi: bukan peminatan resmi, bukan prediksi karier, dan tidak menjamin pekerjaan. Relasi prasyarat selalu diambil dari dataset.</p>
+  </section>
+  {%- if gx.cat.issues %}
+  <details class="gx-more">
+    <summary>Catatan validasi katalog <span class="rm-count">{{ gx.cat.issues|length }}</span></summary>
+    <ul class="gx-issues" role="list">{% for text in gx.cat.issues %}<li>{{ text }}</li>{% endfor %}</ul>
+    <p class="gx-fine">Kode yang tidak ditemukan tidak diganti dengan mata kuliah lain.</p>
+  </details>
+  {%- endif %}
+</article>
+
+{%- elif gx.inspector %}
+{#- ================================================================ course inspector #}
+{%- set i = gx.inspector -%}
+{%- set c = i.course -%}
+{%- set e = i.evaluation -%}
+<article class="gx-sheet gx-sheet--course" data-gx-course="{{ i.code }}" data-gx-peek-text="{{ c.name }} · {{ i.role_label }}">
+  <header class="gx-sheet__head">
+    <p class="gx-kicker"><i class="gx-mark gx-mark--{{ i.role }}" aria-hidden="true"></i>{{ i.role_label }} · <a href="{{ gx.link(course=None) }}" data-gx-go="field">{{ f.name }}</a></p>
+    <h2 class="gx-title" id="gx-panel-title" tabindex="-1">{{ c.name }}</h2>
+    <ul class="gx-facts" role="list">
+      <li>{{ c.code }}</li>
+      <li><b>{{ c.credits if c.credits is not none else '?' }}</b> SKS</li>
+      <li>{% if c.elective %}Pilihan{% if c.cluster %} · {{ c.cluster }}{% endif %}{% elif c.semester %}Wajib · rekomendasi smt <b>{{ c.semester }}</b>{% else %}Wajib{% endif %}</li>
+      <li>{{ status_icon(i.status, status_labels, visible=True) }}</li>
+    </ul>
+  </header>
+  {{ problems() }}
+
+  <div class="gx-actions" role="group" aria-label="Tindakan untuk {{ c.name }}">
+    <button type="button" class="button button--secondary button--sm js-only" data-gx-act="focus">{{ glyph("target") }}<span>Fokus</span></button>
+    <button type="button" class="button button--secondary button--sm js-only" data-gx-act="prereq" aria-pressed="false"{% if not i.prereq_chain %} disabled title="Tidak ada prasyarat yang tercantum"{% endif %}>{{ glyph("focus") }}<span>Tampilkan prasyarat</span></button>
+    <a class="button button--secondary button--sm" href="{{ i.roadmap_url }}">{{ glyph("map") }}<span>Lihat di Roadmap</span></a>
+    <a class="button button--secondary button--sm" href="{{ i.analysis_url }}">{{ glyph("reach") }}<span>Analisis pengaruh</span></a>
+    <a class="button button--secondary button--sm" href="{{ i.sim_url }}">{{ glyph("sim") }}<span>Simulasikan</span></a>
+    {%- if i.is_target or i.can_target %}
+    <a class="button button--{{ 'ghost' if i.is_target else 'secondary' }} button--sm" href="{{ i.target_url }}" data-gx-target="{{ i.code }}" aria-pressed="{{ 'true' if i.is_target else 'false' }}">{{ glyph("pin") }}<span>{{ 'Lepas dari sasaran' if i.is_target else 'Jadikan sasaran' }}</span></a>
+    {%- endif %}
+  </div>
+
+  <section class="gx-block" aria-labelledby="gx-why">
+    <h3 id="gx-why">{{ 'Mengapa di bidang ini' if i.curated else 'Mengapa muncul di jalur ini' }}</h3>
+    {%- if i.curated %}
+    <p class="gx-prose">{{ i.curated.why }}</p>
+    {%- if i.curated.evidence %}
+    <p class="gx-evidence"><span>Istilah di data mata kuliah:</span>
+      {%- for ev in i.curated.evidence %} <span class="gx-term{% if not ev.source %} is-unverified{% endif %}">“{{ ev.term }}”<small>{{ ev.source or 'belum ditemukan di dataset' }}</small></span>{% endfor %}</p>
+    {%- endif %}
+    {%- if i.role == 'pilihan' %}<p class="gx-fine">Pilihan untuk dijelajahi, tidak wajib untuk bidang ini.{% if i.can_target %} Jadikan sasaran untuk memasukkan prasyaratnya ke jalur.{% endif %}</p>{% endif %}
+    {%- else %}
+    <p class="gx-prose">{{ i.role_hint }}</p>
+    {%- endif %}
+    {%- if i.unlocks %}<p class="gx-fine">Di jalur ini, menjadi prasyarat langsung untuk: {% for code in i.unlocks %}<a href="{{ gx.link(course=code) }}" data-gx-node="{{ code }}">{{ names[code].name }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+  </section>
+
+  <section class="gx-block" aria-labelledby="gx-ready">
+    <h3 id="gx-ready">Prasyarat <span class="rm-count">{{ i.prereq_direct|length }} langsung · {{ i.prereq_chain|length }} total</span></h3>
+    <p class="gx-eval" data-state="{{ e.state }}">{{ e.label }}</p>
+    {%- if i.prereq_chain %}
+    <ol class="gx-list" role="list">
+      {%- for code in i.prereq_chain %}<li>{{ course_row(code, note=(i.chain_depth[code] ~ ' langkah') if i.chain_depth[code] > 1 else 'langsung') }}</li>{% endfor %}
+    </ol>
+    {%- else %}<p class="gx-empty">Sumber tidak mencantumkan prasyarat mata kuliah. Itu bukan jaminan tidak ada syarat lain.</p>{% endif %}
+    {%- for text in e.extra %}<p class="gx-fine"><b>Syarat tambahan dari sumber:</b> “{{ text }}”. Perlu ditinjau sendiri.</p>{% endfor %}
+    {%- if i.outside %}<p class="gx-fine">Prasyarat yang belum ada di jalurmu: {% for code in i.outside %}{{ names[code].name }}{{ ', ' if not loop.last }}{% endfor %}.{% if i.can_target and not i.is_target %} Jadikan sasaran untuk menambahkannya.{% endif %}</p>{% endif %}
+  </section>
+
+  {%- if i.row %}
+  {%- set r = i.row %}
+  <section class="gx-block" aria-labelledby="gx-an">
+    <h3 id="gx-an">Di dalam jalur bidang</h3>
+    <dl class="gx-stats">
+      <div><dt>Mata kuliah jalur yang bergantung padanya</dt><dd><b>{{ r.value }}</b> <small>peringkat {{ r.rank }} dari {{ i.ranked }}{% if r.tied %}, seri{% endif %}</small></dd></div>
+      <div><dt>Di seluruh kurikulum</dt><dd><b>{{ r.global }}</b> <small>mata kuliah</small></dd></div>
+      <div><dt>{{ 'Sasaranmu' if gx.analysis.goal_is_targets else 'Mata kuliah inti' }} yang dibukanya</dt><dd><b>{{ r.goal|length }}</b> <small>dari {{ gx.analysis.goal|length }}</small></dd></div>
+    </dl>
+    <p class="gx-fine">Jumlah ketergantungan di graf, bukan tingkat kesulitan atau kepentingan karier.</p>
+  </section>
+  {%- endif %}
+
+  {%- if i.sim %}
+  <section class="gx-block" aria-labelledby="gx-sim">
+    <h3 id="gx-sim">Andaikan tidak lulus</h3>
+    <p class="gx-prose">Menurut Simulation Lab, <b>{{ i.sim.total }}</b> mata kuliah lain berpotensi terdampak{% if i.sim.in_pathway %}, <b>{{ i.sim.in_pathway|length }}</b> di antaranya ada di jalur ini{% endif %}.</p>
+    {%- if i.sim.passed_kept %}<p class="gx-fine">Kamu menandainya lulus; ini hanya penjelajahan, status aslimu tidak berubah.</p>{% endif %}
+    <p><a class="small-link" href="{{ i.sim_url }}">Buka skenario di Simulation Lab</a></p>
+  </section>
+  {%- endif %}
+
+  <section class="gx-block" aria-labelledby="gx-plan">
+    <h3 id="gx-plan">Rencana</h3>
+    <form class="gx-planform" method="post" action="{{ url_for('roadmap.plan') }}" data-gx-planform>
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <input type="hidden" name="code" value="{{ c.code }}">
+      <input type="hidden" name="aksi" value="tambah">
+      <input type="hidden" name="asal" value="{{ 'galaksi' if gx.mode == 'galaksi' else 'galaksi-jalur' }}">
+      <input type="hidden" name="bidang" value="{{ f.id }}">
+      {%- for t in pw.targets %}<input type="hidden" name="sasaran" value="{{ t }}">{% endfor %}
+      {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+      {%- if i.planned %}<p class="gx-fine">Sudah direncanakan di <b>semester {{ i.planned.semester }}</b>.</p>{% endif %}
+      {%- set default = i.planned.semester if i.planned else (c.semester or '') %}
+      <div class="gx-planform__row">
+        <label class="rm-field"><span>Semester rencana</span>
+          <select class="select" name="semester" required>
+            {%- if not default %}<option value="" selected disabled>Pilih semester</option>{% endif %}
+            {%- for s in range(1, max_semester + 1) %}<option value="{{ s }}"{% if s == default %} selected{% endif %}>Semester {{ s }}</option>{% endfor %}
+          </select></label>
+        <button class="button button--primary button--sm" type="submit">{{ 'Pindahkan' if i.planned else 'Tambahkan ke rencana' }}</button>
+      </div>
+      <p class="gx-fine">Hanya bertambah saat kamu menekan tombol. Rencana yang sama dengan di Roadmap, terpisah dari registrasi resmi.</p>
+    </form>
+  </section>
+
+  {%- if i.other_fields %}
+  <section class="gx-block" aria-labelledby="gx-also">
+    <h3 id="gx-also">Juga dikurasi di</h3>
+    <ul class="gx-also" role="list">
+      {%- for fid, name, role in i.other_fields %}
+      <li><a href="{{ gx.link(field=fid, view=gx.mode if gx.mode != 'banding' else 'galaksi', course=i.code, targets=(), compare=None) }}"><i class="gx-swatch" data-palette="{{ gx.cat.fields[fid].visual.palette }}" aria-hidden="true"></i>{{ name }} <small>{{ gx.role_labels[role] }}</small></a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+</article>
+
+{%- else %}
+{#- ================================================================ one field #}
+{%- set P = gx.progress -%}
+<article class="gx-sheet" data-gx-peek-text="{{ f.name }} · {{ P.passed }}/{{ P.total }} lulus">
+  <header class="gx-sheet__head">
+    <p class="gx-kicker"><i class="gx-swatch" data-palette="{{ f.visual.palette }}" aria-hidden="true"></i><span lang="en">{{ f.name_en }}</span></p>
+    <h2 class="gx-title" id="gx-panel-title" tabindex="-1">{{ f.name }}</h2>
+    <p class="gx-lede">{{ f.summary }}</p>
+    {%- if f.note %}<p class="gx-note">{{ f.note }}</p>{% endif %}
+  </header>
+  {{ problems() }}
+
+  {%- if f.competencies %}
+  <section class="gx-block" aria-labelledby="gx-comp">
+    <h3 id="gx-comp">Yang dilatih</h3>
+    <ul class="gx-comp" role="list">{% for item in f.competencies %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  {%- endif %}
+
+  <section class="gx-block" aria-labelledby="gx-progress">
+    <h3 id="gx-progress">Kemajuanmu di jalur ini</h3>
+    <p class="gx-big"><b>{{ P.passed }}</b> dari <b>{{ P.total }}</b> mata kuliah jalur lulus <small>· {{ P.passed_credits }} dari {{ P.credits }} SKS{% if P.unknown_credits %} (+{{ P.unknown_credits }} tanpa data SKS){% endif %}</small></p>
+    <div class="gx-meter" aria-hidden="true"><i style="inline-size: {{ ((P.passed / P.total * 100) if P.total else 0)|round(1) }}%"></i></div>
+    <table class="gx-table">
+      <caption class="visually-hidden">Status per kelompok jalur</caption>
+      <thead><tr><th scope="col">Kelompok</th><th scope="col">Lulus</th><th scope="col">Diambil</th><th scope="col">Rencana</th><th scope="col">Belum diketahui</th></tr></thead>
+      <tbody>
+        {%- for g in P.groups if g.total %}
+        <tr><th scope="row"><i class="gx-mark gx-mark--{{ g.key }}" aria-hidden="true"></i>{{ g.label }}</th><td>{{ g.passed }}/{{ g.total }}</td><td>{{ g.counts.in_progress }}</td><td>{{ g.counts.planned }}</td><td>{{ g.counts.unknown }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+    {%- if P.optional_passed %}<p class="gx-fine">Pilihan lain yang sudah lulus (tidak dihitung di atas): {% for code in P.optional_passed %}{{ names[code].name }}{{ ', ' if not loop.last }}{% endfor %}.</p>{% endif %}
+    {%- if P.empty %}<p class="gx-fine">Belum ada status yang ditandai untuk mata kuliah bidang ini. “Belum diketahui” tidak berarti tidak lulus. <a class="small-link" href="{{ url_for('roadmap.index', **({'kurikulum': 'demo'} if demo else {})) }}">Tandai status di Roadmap</a></p>{% endif %}
+  </section>
+
+  {%- if f.by_role.pilihan %}
+  <section class="gx-block" aria-labelledby="gx-targets">
+    <h3 id="gx-targets">Pilihan peminatan <span class="rm-count">{{ pw.targets|length }} sasaran</span></h3>
+    <p class="gx-fine">Tidak ada yang wajib. Centang yang ingin kamu tuju: prasyaratnya ikut masuk jalur. Paling banyak {{ gx.max_targets }}.</p>
+    <form class="gx-targets" method="get" action="{{ url_for('roadmap.galaxy') }}" data-gx-targets>
+      {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
+      <input type="hidden" name="bidang" value="{{ f.id }}">
+      {%- if gx.mode != 'galaksi' %}<input type="hidden" name="tampilan" value="{{ gx.mode }}">{% endif %}
+      {%- if gx.state.other %}<input type="hidden" name="banding" value="{{ gx.state.other }}">{% endif %}
+      <ul class="gx-checks" role="list">
+        {%- for code in f.by_role.pilihan %}
+        {%- set outside = pw.outside.get(code, []) %}
+        <li><label class="gx-check">
+          <input type="checkbox" name="sasaran" value="{{ code }}"{% if code in pw.targets %} checked{% endif %}>
+          <span class="gx-check__name">{{ names[code].name }}</span>
+          <span class="gx-check__meta">{{ status_icon(statuses.get(code, 'unknown'), status_labels) }}{{ names[code].credits if names[code].credits is not none else '?' }} SKS{% if outside %} · +{{ outside|length }} prasyarat{% endif %}</span>
+        </label></li>
+        {%- endfor %}
+      </ul>
+      <button class="button button--secondary button--sm no-js-only" type="submit">Perbarui jalur</button>
+    </form>
+  </section>
+  {%- endif %}
+
+  <section class="gx-block" aria-labelledby="gx-roles">
+    <h3 id="gx-roles">Mata kuliah di jalur</h3>
+    {%- for key, codes in [('fondasi', f.by_role.fondasi), ('inti', f.by_role.inti), ('sasaran', pw.targets), ('prasyarat', pw.support)] if codes %}
+    <h4 class="gx-subhead"><i class="gx-mark gx-mark--{{ key }}" aria-hidden="true"></i>{{ gx.role_labels[key] }} <span class="rm-count">{{ codes|length }}</span></h4>
+    {%- if key == 'prasyarat' %}<p class="gx-fine">{{ gx.role_hints.prasyarat }}</p>{% endif %}
+    <ul class="gx-list" role="list">{% for code in codes %}<li>{{ course_row(code) }}</li>{% endfor %}</ul>
+    {%- endfor %}
+    {%- if pw.extra %}
+    <div class="gx-extra"><p><b>Syarat tambahan dari sumber di jalur ini</b></p>
+      <ul role="list">{% for x in pw.extra %}<li>{{ names[x.code].name }}: {% for t in x.texts %}“{{ t }}”{{ '; ' if not loop.last }}{% endfor %}{% if x.minimum_credits %} (minimum {{ x.minimum_credits }} SKS){% endif %}</li>{% endfor %}</ul>
+    </div>
+    {%- endif %}
+  </section>
+
+  {%- set A = gx.analysis %}
+  {%- if A.rows %}
+  <section class="gx-block" aria-labelledby="gx-anf">
+    <h3 id="gx-anf">Titik tumpu jalur</h3>
+    <p class="gx-fine">Mata kuliah jalur yang paling banyak menjadi prasyarat (langsung atau tidak) mata kuliah jalur lain. Ukuran graf, bukan tingkat kesulitan.</p>
+    <ol class="gx-rank" role="list">
+      {%- for r in A.rows[:5] if r.value %}
+      <li><a href="{{ gx.link(course=r.code) }}" data-gx-node="{{ r.code }}"><span class="gx-rank__n">{{ r.rank }}</span><span class="gx-rank__name">{{ names[r.code].name }}</span><span class="gx-rank__v"><b>{{ r.value }}</b> di jalur · {{ r.global }} total</span><span class="gx-rank__bar" aria-hidden="true"><i style="--w: {{ (r.value / A.max * 100)|round(1) if A.max else 0 }}%"></i></span></a></li>
+      {%- endfor %}
+    </ol>
+    {%- if A.chain %}<p class="gx-fine">Rantai prasyarat terpanjang di jalur: {{ A.chain.steps + 1 }} mata kuliah ({% for code in A.chain.path %}{{ names[code].name }}{{ ' → ' if not loop.last }}{% endfor %}).</p>{% endif %}
+  </section>
+  {%- endif %}
+
+  <section class="gx-block" aria-labelledby="gx-cmp">
+    <h3 id="gx-cmp">Bandingkan</h3>
+    <ul class="gx-also" role="list">
+      {%- for other in gx.others %}
+      <li><a href="{{ gx.link(view='banding', compare=other.id, course=None) }}"><i class="gx-swatch" data-palette="{{ other.visual.palette }}" aria-hidden="true"></i>{{ other.name }}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+</article>
+{%- endif %}

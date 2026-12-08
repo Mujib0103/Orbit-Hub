@@ -6,6 +6,7 @@
 {%- macro keep() -%}
 {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
 {%- if workspace and workspace != 'peta' %}<input type="hidden" name="tampilan" value="{{ workspace }}">{% endif %}
+{%- for t in scenario_tokens %}<input type="hidden" name="andai" value="{{ t }}">{% endfor %}
 {%- endmacro -%}
 <article class="rm-detail" data-code="{{ c.code }}" aria-labelledby="rm-detail-title">
   {#- 1. Identitas -#}
@@ -21,10 +22,12 @@
       {%- endif %}
     </ul>
     {%- if c.elective %}<p class="rm-fine">Sumber tidak menetapkan semester untuk mata kuliah pilihan.</p>{% endif %}
-    <div class="rm-detail__map js-only">
-      <button type="button" class="button button--secondary button--sm" data-rm-action="center">{{ glyph("target") }}<span>Pusatkan di peta</span></button>
-      <button type="button" class="button button--secondary button--sm" data-rm-action="related">{{ glyph("fit") }}<span>Bingkai relasinya</span></button>
-      <button type="button" class="button button--secondary button--sm" data-rm-action="focus" aria-pressed="false">{{ glyph("focus") }}<span>Telusuri rantai</span></button>
+    <div class="rm-detail__map">
+      <button type="button" class="button button--secondary button--sm js-only" data-rm-action="center">{{ glyph("target") }}<span>Pusatkan di peta</span></button>
+      <button type="button" class="button button--secondary button--sm js-only" data-rm-action="related">{{ glyph("fit") }}<span>Bingkai relasinya</span></button>
+      <button type="button" class="button button--secondary button--sm js-only" data-rm-action="focus" aria-pressed="false">{{ glyph("focus") }}<span>Telusuri rantai</span></button>
+      <a class="button button--secondary button--sm" href="{{ sim_url(scenario_tokens, matkul=c.code) }}" data-rm-simopen="{{ c.code }}">{{ glyph("sim") }}<span>Simulasikan</span></a>
+      <a class="button button--secondary button--sm" href="{{ url_for('roadmap.index', **dict({'kurikulum': 'demo'} if demo else {}, tampilan='analisis', matkul=c.code, andai=(scenario_tokens or None))) }}" data-rm-anopen="{{ c.code }}">{{ glyph("reach") }}<span>Pengaruh</span></a>
     </div>
   </header>
 
@@ -89,6 +92,19 @@
     </details>
     {%- endif %}
   </section>
+
+  {#- Career Galaxy: bidang yang mengkurasi mata kuliah ini. Kurasi Orbit, bukan peminatan resmi. -#}
+  {%- if view.fields %}
+  <section class="rm-block rm-fieldrefs" aria-labelledby="rm-fields-title">
+    <h3 id="rm-fields-title"><span class="rm-rel__title">{{ glyph("galaxy") }}Bidang terkait</span> <span class="rm-count">{{ view.fields|length }} bidang</span></h3>
+    <ul class="rm-fieldrefs__list" role="list">
+      {%- for fid, name, role in view.fields %}
+      <li><a href="{{ url_for('roadmap.galaxy', **dict({'kurikulum': 'demo'} if demo else {}, bidang=fid, matkul=c.code)) }}"><span>{{ name }}</span><small>{{ view.field_roles[role] }}</small></a></li>
+      {%- endfor %}
+    </ul>
+    <p class="rm-fine">Pengelompokan eksplorasi dari Orbit Galaksi Karier, bukan peminatan resmi dan bukan jaminan karier.</p>
+  </section>
+  {%- endif %}
 
   {#- 4. Isi akademik (diungkap bertahap) -#}
   {%- set a = c.academic %}

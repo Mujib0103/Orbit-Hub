@@ -6,15 +6,27 @@
  * plan checks) always come from Python through the embedded payload or the
  * small JSON endpoints. This file only presents them and sends user actions back.
  *
- * Workspace modes (Peta / Daftar / Rencana) are real links (?tampilan=…), so
- * they work without JavaScript. Here they switch in place, keep the selection
+ * Workspace modes (Peta / Daftar / Rencana / Simulasi) are real links (?tampilan=…),
+ * so they work without JavaScript. Here they switch in place, keep the selection
  * and the camera, and add a browser-history entry.
+ *
+ * Simulasi reuses the same graph canvas. Its temporary scenario lives only in the
+ * URL (?andai=…) and in memory (simulation.js); it is never saved.
+ *
+ * Analisis (Orbit Academic Intelligence) also reuses the canvas: a heat layer for one
+ * structural or personal metric, computed in Python (analysis.js asks /analisis).
+ * Only the metric, scope and course travel in the URL (?ukuran=, ?cakupan=, ?matkul=).
  */
 import { Camera } from "./camera.js";
 import { GraphView, zoomLevel } from "./graph.js";
+import { SimulationLab, tokenCode } from "./simulation.js";
+import { AnalysisLab } from "./analysis.js";
 import { load as loadPersonal } from "../storage.js";
 
-const VIEWS = ["peta", "daftar", "rencana"];
+const VIEWS = ["peta", "daftar", "rencana", "simulasi", "analisis"];
+const GRAPH_VIEWS = ["peta", "simulasi", "analisis"];
+// Modes whose side panel (lab) replaces the course detail panel and draws its own graph layer.
+const LAYER_VIEWS = ["simulasi", "analisis"];
 const normaliseView = (value) => (value === "list" ? "daftar" : VIEWS.includes(value) ? value : "peta");
 
 function init(data) {
@@ -56,6 +68,15 @@ function init(data) {
     filters: readFilters(),
     savedCamera: null,
     cameraReady: false,
+    detailFor: null,      // course whose detail HTML the panel currently holds
+    simReturn: null,      // {view, selected, camera} to restore when leaving the simulation
+    // Opened from Career Galaxy (?asal=galaksi…): the server-validated way back. Used while no
+    // in-page simReturn exists; the origin parameters stay in the URL so a reload keeps it.
+    galaxyReturn: data.galaxyReturn || null,
+    galaxyParams: data.galaxyReturn
+      ? [...new URLSearchParams(location.search)].filter(([key]) => ["asal", "bidang", "sasaran"].includes(key))
+      : [],
+    chain: null,          // Analisis: {kind: "global" | "course", for: code} chain highlighted on the map
   };
 
   /* ---------------------------------------------------------- graph + camera */
@@ -70,7 +91,8 @@ function init(data) {
     ruler: $("[data-rm-ruler]"),
     onSelect: (code) => select(code, { source: "graph" }),
     onHover: (code) => {
-      if (viewport.classList.contains("is-dragging")) return;
+      // The simulation and analysis layers are the highlight there; hover previews would hide them.
+      if (viewport.classList.contains("is-dragging") || LAYER_VIEWS.includes(state.view)) return;
       state.hover = code;
       applyHighlight();
     },
@@ -103,6 +125,35 @@ function init(data) {
     onUserMove: () => quietHint(),
   });
   camera.setBounds(graph.worldBounds());
+
+  /* ---------------------------------------------------------- simulation lab */
+  // Declared before any function below can run applyHighlight() or openArea(), which read it.
+  const lab = new SimulationLab({
+    root,
+    data,
+    hooks: {
+      onResult: (result, info) => simulationResult(result, info),
+      onBack: () => simulationBack(),
+      onExit: () => exitSimulation(),
+      onFrame: () => frameSimulation(true),
+      onCenter: () => flashSelected(),
+      onDetail: (code) => { setView("peta"); select(code, { source: "link" }); },
+    },
+  });
+  // Same rule as the lab above: declared before anything can call applyHighlight() or openArea().
+  const an = new AnalysisLab({
+    root,
+    data,
+    hooks: {
+      onResult: (result, info) => analysisResult(result, info),
+      onBack: () => analysisBack(),
+      onExit: () => exitAnalysis(),
+      onFrame: () => frameAnalysisRelated(),
+      onCenter: () => flashSelected(),
+      onChain: (kind) => toggleChain(kind),
+      onDetail: (code) => { setView("peta"); select(code, { source: "link" }); },
+    },
+  });
   if (matchMedia("(pointer: coarse)").matches) {
     hint.textContent = locked.matches ? "Geser dengan satu jari · cubit untuk zoom · ketuk mata kuliah untuk menelusuri" : "Geser ke samping atau pakai dua jari · cubit untuk zoom";
   } else if (locked.matches) {
@@ -115,7 +166,7 @@ function init(data) {
     setTimeout(() => hint.classList.add("is-quiet"), 1200);
   }
 
-  const canvasVisible = () => state.view === "peta" && viewport.clientWidth > 0 && viewport.clientHeight > 0;
+  const canvasVisible = () => GRAPH_VIEWS.includes(state.view) && viewport.clientWidth > 0 && viewport.clientHeight > 0;
 
   /** Default framing: the mandatory curriculum, readable — never a tiny whole-map fit. */
   function overviewCamera(animate = false) {
@@ -145,6 +196,21 @@ function init(data) {
 
   /* ---------------------------------------------------------- highlight */
   function applyHighlight() {
+    if (state.view === "simulasi") {
+      graph.clearAnalysis();
+      graph.showSimulation(lab.result?.graph, { selected: state.selected, labels: data.toneLabels });
+      updateFilterNote();
+      return;
+    }
+    if (state.view === "analisis") {
+      graph.clearSimulation();
+      graph.showAnalysis(an.result?.graph, { selected: state.selected, chain: chainPath() });
+      syncAnalysisPanel();
+      updateFilterNote();
+      return;
+    }
+    graph.clearAnalysis();
+    graph.clearSimulation();
     if (state.hover && !state.path && state.hover !== state.selected) {
       graph.highlight({ selected: state.hover, anchor: state.selected, relations: data.relations, mode: "direct", hoverOnly: true });
     } else {
@@ -184,6 +250,23 @@ function init(data) {
     state.path = null;
     state.hover = null;
     graph.setRoving(code);
+    if (state.view === "simulasi") {
+      // In Simulasi a selection opens the impact inspector, computed by the server.
+      applyHighlight();
+      lab.run({ course: code, reason: "select", keyboard: source === "link-keyboard" });
+      if (source !== "graph" || narrow.matches) requestAnimationFrame(() => centerSelected(false));
+      syncUrl();
+      return;
+    }
+    if (state.view === "analisis") {
+      // In Analisis a selection opens the analytical inspector, computed by the server.
+      if (state.chain?.kind === "course") state.chain = null;
+      applyHighlight();
+      an.run({ course: code, reason: "select", keyboard: source === "link-keyboard" });
+      if (source !== "graph" || narrow.matches) requestAnimationFrame(() => centerSelected(false));
+      syncUrl();
+      return;
+    }
     if (state.focus) {
       graph.enterFocus(code);
       camera.setBounds(graph.worldBounds());
@@ -231,11 +314,13 @@ function init(data) {
     detailRequest = new AbortController();
     $("[data-rm-crumb]").textContent = courses.get(code).name;
     panel.setAttribute("aria-busy", "true");
+    state.detailFor = null;
     try {
       const url = data.urls.detail.replace("__CODE__", encodeURIComponent(code));
       const response = await fetch(url, { signal: detailRequest.signal, headers: { Accept: "text/html" } });
       if (!response.ok) throw new Error(String(response.status));
       detailBody.innerHTML = await response.text();
+      state.detailFor = code;
       syncDetailActions();
       panel.scrollTop = 0;
       if (narrow.matches || source === "link-keyboard") $("#rm-detail-title", panel)?.focus({ preventScroll: true });
@@ -250,11 +335,17 @@ function init(data) {
   function openArea() {
     const v = viewport.getBoundingClientRect();
     const area = { left: 0, top: 0, right: v.width, bottom: v.height };
-    if (stage.classList.contains("has-panel") && getComputedStyle(panel).position !== "static") {
-      const p = panel.getBoundingClientRect();
-      if (getComputedStyle(panel).position === "fixed") area.bottom = Math.max(120, Math.min(area.bottom, p.top - v.top));
-      else if (p.left > v.left + v.width / 2 && p.left < v.right) area.right = Math.max(160, p.left - v.left);
-    }
+    const cover = (el) => {
+      const position = getComputedStyle(el).position;
+      if (position === "static" || position === "relative") return;
+      const p = el.getBoundingClientRect();
+      if (!p.width || !p.height) return;
+      if (position === "fixed") area.bottom = Math.max(120, Math.min(area.bottom, p.top - v.top));
+      else if (p.left > v.left + v.width / 2 && p.left < v.right) area.right = Math.max(160, Math.min(area.right, p.left - v.left));
+    };
+    if (state.view === "simulasi") cover(lab.el);
+    else if (state.view === "analisis") cover(an.el);
+    else if (stage.classList.contains("has-panel")) cover(panel);
     return area;
   }
 
@@ -303,6 +394,7 @@ function init(data) {
 
   function toggleFocus(on = !state.focus) {
     if (on && !state.selected) return;
+    if (on && LAYER_VIEWS.includes(state.view)) return;   // focus layout and the lab layers do not mix
     if (on === state.focus) return;
     if (on && state.view !== "peta") setView("peta");
     // Focus mode hides unrelated nodes; keep keyboard focus on a visible node.
@@ -369,7 +461,7 @@ function init(data) {
     badge.textContent = String(panelFilters);
     badge.hidden = panelFilters === 0;
     $(".rm-filterpop").toggleAttribute("data-active", panelFilters > 0);
-    if (fit && shown && shown < data.courses.length && state.view === "peta") fitVisible();
+    if (fit && shown && shown < data.courses.length && canvasVisible()) fitVisible();
     updateFilterNote();
     syncUrl();
   }
@@ -379,7 +471,9 @@ function init(data) {
     const active = Object.values(state.filters).some(Boolean);
     if (!active) { filterNote.hidden = true; return; }
     let hiddenRelated = 0;
-    if (state.selected) {
+    if (LAYER_VIEWS.includes(state.view)) {
+      hiddenRelated = [...(graph.lastRel?.keys() || [])].filter((code) => graph.out.has(code)).length;
+    } else if (state.selected) {
       const rel = data.relations[state.selected];
       const codes = [...(state.mode !== "down" ? Object.entries(rel.up) : []), ...(state.mode !== "up" ? Object.entries(rel.down) : [])]
         .filter(([, d]) => state.mode !== "direct" || d === 1).map(([code]) => code);
@@ -387,7 +481,11 @@ function init(data) {
     }
     const text = document.createElement("span");
     if (hiddenRelated) {
-      text.append(`${hiddenRelated} mata kuliah terkait diredupkan oleh saringan.`);
+      text.append(state.view === "simulasi"
+        ? `${hiddenRelated} mata kuliah dalam hasil simulasi diredupkan oleh saringan.`
+        : state.view === "analisis"
+          ? `${hiddenRelated} mata kuliah bernilai di atas 0 diredupkan oleh saringan.`
+          : `${hiddenRelated} mata kuliah terkait diredupkan oleh saringan.`);
     } else {
       const strong = document.createElement("b");
       strong.textContent = `${state.shown ?? data.courses.length} dari ${data.courses.length}`;
@@ -416,7 +514,7 @@ function init(data) {
     state.matches = null;
     renderSuggestions([]);
     applyFilters();
-    if (state.view === "peta" && !state.selected) overviewCamera(true);
+    if (canvasVisible() && !state.selected) overviewCamera(true);
     if (restoreFocus) (state.selected ? graph.nodes.get(state.selected)?.el : viewport)?.focus({ preventScroll: true });
   }
 
@@ -519,16 +617,51 @@ function init(data) {
   });
 
   /* ---------------------------------------------------------- workspace modes */
-  function setView(view, { push = true, focusTab = false } = {}) {
+  /**
+   * simCourse: when entering Simulasi, open this course's impact inspector ("" = overview).
+   * simReason: the lab request reason for that entry ("enter" by default, "edit" after a shortcut).
+   */
+  function setView(view, { push = true, focusTab = false, simCourse, simReason = "enter", anCourse } = {}) {
     view = normaliseView(view);
-    const changed = view !== state.view;
+    const previous = state.view;
+    const changed = view !== previous;
+    if (changed && view === "simulasi") {
+      // Remember where the user came from; "Keluar" returns there (an analysis keeps its metric and scope).
+      state.simReturn = { view: previous, selected: state.selected, camera: state.cameraReady ? { x: camera.x, y: camera.y, k: camera.k } : null };
+      if (simCourse !== undefined) {
+        state.selected = courses.has(simCourse) ? simCourse : null;
+        if (state.selected) graph.setRoving(state.selected);
+      }
+    }
+    if (changed && previous === "simulasi") state.galaxyReturn = null;   // left the lab another way
+    if (changed && view === "analisis" && anCourse !== undefined) {
+      state.selected = courses.has(anCourse) ? anCourse : null;
+      if (state.selected) graph.setRoving(state.selected);
+    }
     state.view = view;
     root.dataset.view = view;
     for (const link of $$("[data-rm-mode-link]")) {
       if (link.dataset.rmModeLink === view) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
     }
     if (view !== "peta" && state.focus) toggleFocus(false);
-    if (view === "peta") {
+    if (changed && (LAYER_VIEWS.includes(view) || LAYER_VIEWS.includes(previous))) {
+      state.path = null;
+      state.hover = null;
+      applyHighlight();
+      if (view === "simulasi") {
+        if (lab.dirty || lab.shown === null || lab.shown !== (state.selected || "")) {
+          lab.run({ course: state.selected || "", reason: simReason });
+        }
+      } else if (view === "analisis") {
+        if (an.dirty || an.shown === null || an.shown !== (state.selected || "")) {
+          an.run({ course: state.selected || "", reason: "enter" });
+        }
+      } else if (state.selected) {
+        openPanel();
+        if (state.detailFor !== state.selected) loadDetail(state.selected, "link");
+      }
+    }
+    if (GRAPH_VIEWS.includes(view)) {
       requestAnimationFrame(() => {
         if (!state.cameraReady && !state.focus) {
           overviewCamera(false);
@@ -553,8 +686,29 @@ function init(data) {
   }
   window.addEventListener("popstate", () => {
     const params = new URLSearchParams(location.search);
-    setView(params.get("tampilan"), { push: false });
+    lab.setTokens(params.getAll("andai"));
     const code = params.get("matkul");
+    const view = normaliseView(params.get("tampilan"));
+    if (view === "analisis") an.setChoice({ metric: params.get("ukuran"), scope: params.get("cakupan") });
+    if (view === "analisis" && state.view === "analisis") {
+      state.selected = code && courses.has(code) ? code : null;
+      if (state.selected) graph.setRoving(state.selected);
+      if (an.dirty || an.shown !== (state.selected || "")) an.run({ course: state.selected || "", reason: "refresh" });
+      applyHighlight();
+      return;
+    }
+    if (view === "analisis") state.selected = code && courses.has(code) ? code : null;
+    if (view === "simulasi" && state.view === "simulasi") {
+      // Same mode: the URL may carry another scenario or another inspected course.
+      state.selected = code && courses.has(code) ? code : null;
+      if (state.selected) graph.setRoving(state.selected);
+      if (lab.dirty || lab.shown !== (state.selected || "")) lab.run({ course: state.selected || "", reason: "refresh" });
+      applyHighlight();
+      return;
+    }
+    if (view === "simulasi") state.selected = code && courses.has(code) ? code : null;
+    setView(view, { push: false });
+    if (LAYER_VIEWS.includes(view)) return;
     if (code && courses.has(code) && code !== state.selected) select(code, { push: false });
     else if (!code && state.selected) clearSelection();
   });
@@ -599,11 +753,7 @@ function init(data) {
     if (!action || !state.selected) return;
     if (action.dataset.rmAction === "center") {
       if (state.view !== "peta") setView("peta");
-      requestAnimationFrame(() => {
-        centerSelected(true);
-        graph.nodes.get(state.selected)?.el.classList.remove("is-flash");
-        requestAnimationFrame(() => graph.nodes.get(state.selected)?.el.classList.add("is-flash"));
-      });
+      flashSelected();
     } else if (action.dataset.rmAction === "related") {
       if (state.view !== "peta") setView("peta");
       if (state.path) clearPath();
@@ -669,6 +819,31 @@ function init(data) {
   /* ---------------------------------------------------------- delegated links + forms */
   root.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const simAdd = e.target.closest("[data-rm-simadd]");
+    if (simAdd) {
+      // Planner and suggestion shortcuts: add one assumption, never change the real plan.
+      e.preventDefault();
+      addAssumption(simAdd.dataset.rmSimadd, { stay: lab.el.contains(simAdd) });
+      return;
+    }
+    const simOpen = e.target.closest("[data-rm-simopen]");
+    if (simOpen) {
+      e.preventDefault();
+      setView("simulasi", { simCourse: simOpen.dataset.rmSimopen });
+      return;
+    }
+    const anOpen = e.target.closest("[data-rm-anopen]");
+    if (anOpen) {
+      e.preventDefault();
+      setView("analisis", { anCourse: anOpen.dataset.rmAnopen });
+      return;
+    }
+    const goMode = e.target.closest("[data-rm-gomode]");
+    if (goMode) {
+      e.preventDefault();
+      setView(goMode.dataset.rmGomode, { focusTab: true });
+      return;
+    }
     const locate = e.target.closest("[data-rm-locate]");
     if (locate) {
       e.preventDefault();
@@ -769,6 +944,12 @@ function init(data) {
     applyHighlight();
     if (state.filters.status) applyFilters();
     if (result.message) showToast(result.message);
+    // Real records or the plan changed: any scenario must be recomputed from the new baseline.
+    lab.markDirty();
+    if (state.view === "simulasi" && lab.tokens.length) lab.run({ reason: "recheck" });
+    // Structural analysis does not depend on records, but personal relevance does.
+    an.markDirty();
+    if (state.view === "analisis") an.run({ reason: "recheck" });
     checkMigration();
   }
 
@@ -810,6 +991,17 @@ function init(data) {
     if (typing) return;
     if (pathBox.contains(e.target)) { setPathOpen(false); pathToggle.focus(); return; }
     if (!viewport.contains(e.target) && !panel.contains(e.target) && !stage.contains(e.target)) return;
+    if (state.view === "simulasi") {
+      // Esc steps back one level: inspector → overview. It never discards the scenario.
+      if (state.selected) simulationBack({ fromGraph: viewport.contains(e.target) });
+      return;
+    }
+    if (state.view === "analisis") {
+      // Esc steps back one level: inspector → overview, then a highlighted chain is cleared.
+      if (state.selected) analysisBack({ fromGraph: viewport.contains(e.target) });
+      else if (state.chain) toggleChain(state.chain.kind);
+      return;
+    }
     if (state.path) { clearPath(); return; }
     if (state.focus) { toggleFocus(false); return; }
     if (state.selected) {
@@ -823,7 +1015,7 @@ function init(data) {
   function returnFocus(code) {
     if (!code) return;
     let target = null;
-    if (state.view === "peta") target = graph.nodes.get(code)?.el;
+    if (GRAPH_VIEWS.includes(state.view)) target = graph.nodes.get(code)?.el;
     else if (state.view === "daftar") target = $(`.rm-row[data-code="${CSS.escape(code)}"] .rm-row__main`);
     else target = $(`.rm-plan-item[data-code="${CSS.escape(code)}"] .rm-plan-item__name`) || $("#rm-plan-title");
     if (target && target.matches("h2")) target.tabIndex = -1;
@@ -885,10 +1077,229 @@ function init(data) {
     for (const [key, value] of Object.entries(state.filters)) if (value) params.set(key, value);
     if (state.selected) params.set("matkul", state.selected);
     if (state.view !== "peta") params.set("tampilan", state.view);
+    if (state.view === "analisis") for (const [key, value] of an.params()) params.set(key, value);
+    // The scenario travels in the URL (shareable, back/forward), never in storage.
+    for (const token of lab.tokens) params.append("andai", token);
+    if (state.view === "simulasi" && !state.simReturn && state.galaxyReturn) {
+      for (const [key, value] of state.galaxyParams) params.append(key, value);
+    }
+    syncScenarioLinks();
     const next = `${location.pathname}${params.size ? `?${params}` : ""}`;
     if (next === `${location.pathname}${location.search}`) return;
     if (push) history.pushState(null, "", next); else history.replaceState(null, "", next);
   }
+
+  /** Keep the mode tabs (real links) and the scenario badge in step with the current scenario. */
+  function syncScenarioLinks() {
+    const count = $("[data-rm-simcount]");
+    count.firstChild.nodeValue = String(lab.tokens.length);
+    count.hidden = lab.tokens.length === 0;
+    for (const link of $$("[data-rm-mode-link]")) {
+      const url = new URL(link.href, location.href);
+      url.searchParams.delete("andai");
+      for (const token of lab.tokens) url.searchParams.append("andai", token);
+      if (link.dataset.rmModeLink === "analisis") {
+        url.searchParams.delete("ukuran");
+        url.searchParams.delete("cakupan");
+        for (const [key, value] of an.params()) url.searchParams.set(key, value);
+      }
+      link.href = `${url.pathname}${url.search}`;
+    }
+  }
+
+  /* ---------------------------------------------------------- analysis glue */
+  /** The chain to draw: the global longest chain, or the one through the inspected course. */
+  function chainPath() {
+    if (!state.chain || !an.result?.graph) return null;
+    const path = state.chain.kind === "global" ? an.result.graph.chain : an.result.graph.course_chain;
+    return path?.length > 1 ? path : null;
+  }
+
+  /** Graph → panel synchronisation: mark the selected course in the ranking, reflect the chain toggle. */
+  function syncAnalysisPanel() {
+    for (const item of $$("[data-rm-anlab] li[data-code]", an.el)) {
+      if (item.dataset.code === state.selected) item.setAttribute("aria-current", "true"); else item.removeAttribute("aria-current");
+    }
+    for (const button of $$("[data-rm-anchain]", an.el)) {
+      button.setAttribute("aria-pressed", String(state.chain?.kind === button.dataset.rmAnchain && Boolean(chainPath())));
+    }
+  }
+
+  function analysisResult(result, { reason }) {
+    if (result.course && courses.has(result.course)) state.selected = result.course;
+    else if (!result.course && reason !== "select") state.selected = null;
+    // A course chain belongs to one course; a new inspector starts without it.
+    if (state.chain?.kind === "course" && state.chain.for !== (result.course || null)) state.chain = null;
+    applyHighlight();
+    // Choosing another metric or scope gets its own history entry, so Back returns to the previous one.
+    syncUrl({ push: reason === "metric" || reason === "scope" });
+    if (reason === "metric" || reason === "scope") announce(`Analisis diperbarui: ${result.peek}.`);
+    else if (reason === "recheck") announce("Analisis dihitung ulang dari data pribadimu yang terbaru.");
+    else if (reason === "select" && state.selected) {
+      const label = graph.nodes.get(state.selected)?.anLabel;
+      announce(`${courses.get(state.selected).name}: ${label || "di luar cakupan analisis"}.`);
+    }
+  }
+
+  /** Inspector → overview, keeping metric and scope. Focus returns to where the user was. */
+  function analysisBack({ fromGraph = false } = {}) {
+    const code = state.selected;
+    state.selected = null;
+    if (state.chain?.kind === "course") state.chain = null;
+    applyHighlight();
+    an.run({ course: "", reason: "back", focusCode: code, moveFocus: !fromGraph });
+    if (fromGraph && code) graph.nodes.get(code)?.el.focus({ preventScroll: true });
+    syncUrl();
+  }
+
+  /** Back to the normal map. Selection and camera stay; nothing is discarded because nothing was changed. */
+  function exitAnalysis() {
+    setView("peta", { focusTab: true });
+    announce("Kembali ke peta.");
+  }
+
+  function toggleChain(kind) {
+    const on = !(state.chain?.kind === kind);
+    state.chain = on ? { kind, for: kind === "course" ? state.selected : null } : null;
+    const path = chainPath();
+    if (on && !path) { state.chain = null; return; }
+    applyHighlight();
+    if (on) fitCodes(path);
+    announce(on ? `Rantai ${path.length} mata kuliah disorot di peta, ${path.length - 1} langkah.` : "Sorotan rantai dihapus.");
+  }
+
+  /** "Bingkai relasinya": the inspected course with its prerequisites and successors (from Python's relations). */
+  function frameAnalysisRelated() {
+    if (!state.selected) return;
+    const rel = data.relations[state.selected];
+    fitCodes([state.selected, ...Object.keys(rel.up), ...Object.keys(rel.down)]);
+  }
+
+  /* ---------------------------------------------------------- simulation glue */
+  function addAssumption(token, { stay = false } = {}) {
+    const code = tokenCode(token);
+    if (!courses.has(code)) return;
+    const known = lab.tokens.some((t) => tokenCode(t) === code);
+    if (!known && lab.tokens.length >= (data.maxInputs || 12)) {
+      showToast(`Skenario dibatasi ${data.maxInputs || 12} andaian. Hapus salah satu dulu.`, true);
+      return;
+    }
+    const course = stay ? "" : code;
+    if (state.view !== "simulasi") {
+      lab.tokens = lab.withToken(token);
+      lab.markDirty();
+      setView("simulasi", { simCourse: course, simReason: "edit" });
+      return;
+    }
+    state.selected = course || null;
+    if (course) graph.setRoving(course);
+    applyHighlight();
+    lab.run({ tokens: lab.withToken(token), course, reason: "edit" });
+  }
+
+  function simulationResult(result, { reason, changed }) {
+    if (result.course && courses.has(result.course)) state.selected = result.course;
+    else if (!result.course && reason !== "select") state.selected = null;
+    applyHighlight();
+    // Scenario edits get their own history entry, so Back undoes them one at a time.
+    syncUrl({ push: reason === "edit" || reason === "remove" || reason === "reset" });
+    const s = result.summary;
+    if (changed) showToast("Data pribadimu berubah sejak simulasi dibuka. Hasil dihitung ulang dari data terbaru.");
+    if (reason !== "select" && reason !== "back" && !state.selected) requestAnimationFrame(() => frameSimulation(false));
+    if (reason === "edit" || reason === "remove" || reason === "reset" || reason === "recheck") {
+      announce(lab.tokens.length
+        ? `Simulasi diperbarui. ${s.related_total} mata kuliah berpotensi terdampak, ${s.plan_review} rencana perlu ditinjau.`
+        : "Skenario kosong. Belum ada andaian.");
+    } else if (reason === "select" && state.selected) {
+      const c = courses.get(state.selected);
+      const tone = graph.lastRel.get(state.selected);
+      announce(`Dampak simulasi untuk ${c.name}: ${tone ? data.toneLabels[tone.slice(4)] : "tidak ada perubahan persyaratan yang diketahui"}.`);
+    }
+  }
+
+  /** Inspector → overview, keeping the scenario. Focus returns to where the user was. */
+  function simulationBack({ fromGraph = false } = {}) {
+    const code = state.selected;
+    state.selected = null;
+    applyHighlight();
+    lab.run({ course: "", reason: "back", focusCode: code, moveFocus: !fromGraph });
+    if (fromGraph && code) graph.nodes.get(code)?.el.focus({ preventScroll: true });
+    syncUrl();
+  }
+
+  /** Keluar: discard the scenario and restore the mode, selection and camera from before. */
+  function exitSimulation() {
+    if (!state.simReturn && state.galaxyReturn) {
+      lab.discard();
+      location.assign(state.galaxyReturn);
+      return;
+    }
+    const back = state.simReturn || { view: "peta", selected: null, camera: null };
+    state.simReturn = null;
+    lab.discard();
+    state.selected = back.selected && courses.has(back.selected) ? back.selected : null;
+    const view = back.view === "simulasi" ? "peta" : back.view;
+    setView(view, { push: true });
+    if (!state.selected) closePanel();
+    applyHighlight();
+    if (back.camera && GRAPH_VIEWS.includes(view)) camera.set(back.camera.x, back.camera.y, back.camera.k, { animate: true });
+    syncUrl();
+    announce("Simulasi ditutup. Skenario dibuang; data pribadimu tidak berubah.");
+    $(`[data-rm-mode-link="${view}"]`)?.focus();
+  }
+
+  /** Frame the scenario and its affected courses; only when asked, or when none of them is on screen. */
+  function frameSimulation(force) {
+    if (!canvasVisible()) return;
+    const codes = [...(graph.lastRel?.keys() || [])].filter((code) => graph.positions.has(code));
+    if (!codes.length) return;
+    const area = openArea();
+    if (!force) {
+      const onScreen = codes.some((code) => {
+        const r = graph.rectOf(code);
+        const left = camera.x + r.x * camera.k;
+        const top = camera.y + r.y * camera.k;
+        return left + r.w * camera.k > area.left && left < area.right && top + r.h * camera.k > area.top && top < area.bottom;
+      });
+      if (onScreen) return;
+    }
+    fitCodes(codes, area);
+  }
+
+  /** Fit a set of courses into the part of the canvas no panel covers. */
+  function fitCodes(list, area = openArea()) {
+    if (!canvasVisible()) return;
+    const codes = list.filter((code) => graph.positions.has(code));
+    if (!codes.length) return;
+    const rect = graph.bounds(codes);
+    const pad = 48;
+    // The sticky semester ruler can cover the top band of the canvas; keep framed courses below it.
+    const top = area.top + Math.max(graph.ruler?.offsetHeight || 0, 36);
+    const width = area.right - area.left - pad * 2;
+    const height = area.bottom - top - pad * 2;
+    const k = Math.max(0.4, Math.min(1, width / rect.w, height / rect.h));
+    // Too big even at minimum zoom: anchor at the top-left (prerequisites come first) instead of centring,
+    // so the start of the set stays on screen rather than being cut on every side.
+    const x = rect.w * k > width ? area.left + pad - rect.x * k : (area.left + area.right) / 2 - (rect.x + rect.w / 2) * k;
+    const y = rect.h * k > height ? top + pad - rect.y * k : (top + area.bottom) / 2 - (rect.y + rect.h / 2) * k;
+    camera.set(x, y, k, { animate: true });
+    quietHint();
+  }
+
+  function flashSelected() {
+    requestAnimationFrame(() => {
+      centerSelected(true);
+      graph.nodes.get(state.selected)?.el.classList.remove("is-flash");
+      requestAnimationFrame(() => graph.nodes.get(state.selected)?.el.classList.add("is-flash"));
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    // Records may have changed in another tab; the server compares baselines (?dasar=).
+    if (document.visibilityState === "visible" && state.view === "simulasi" && lab.tokens.length) {
+      lab.run({ reason: "recheck", onlyIfChanged: true });
+    }
+  });
 
   let toastTimer = 0;
   function showToast(message, error = false) {
@@ -937,9 +1348,12 @@ function init(data) {
   if (data.selected) {
     state.selected = data.selected;
     graph.setRoving(data.selected);
-    openPanel();
-    syncDetailActions();
-    $("[data-rm-crumb]").textContent = courses.get(data.selected).name;
+    if (!LAYER_VIEWS.includes(state.view)) {
+      openPanel();
+      state.detailFor = data.selected;   // the server rendered this course's detail
+      syncDetailActions();
+      $("[data-rm-crumb]").textContent = courses.get(data.selected).name;
+    }
   }
   state.filters = readFilters();
   if (state.filters.q) runSearch(state.filters.q); else applyFilters();
@@ -947,8 +1361,12 @@ function init(data) {
   // Hash anchors (#detail, #rencana) only serve the no-JS redirects.
   if (location.hash) history.replaceState(null, "", `${location.pathname}${location.search}`);
   overviewCamera(false);
-  if (data.selected) requestAnimationFrame(() => centerSelected(true));
   applyHighlight();
+  if (data.selected) requestAnimationFrame(() => centerSelected(true));
+  else if (state.view === "simulasi") requestAnimationFrame(() => frameSimulation(false));
+  if (state.view === "simulasi" && lab.dirty) lab.run({ course: state.selected || "", reason: "enter" });
+  if (state.view === "analisis" && !an.result) an.run({ course: state.selected || "", reason: "enter" });
+  syncScenarioLinks();
   root.classList.add("is-ready");
 }
 

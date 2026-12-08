@@ -7,6 +7,7 @@
 {%- set base = {'kurikulum': 'demo'} if demo else {} -%}
 {%- macro hidden(code=None) -%}
 <input type="hidden" name="csrf" value="{{ session.csrf }}">{% if code %}<input type="hidden" name="code" value="{{ code }}">{% endif %}{% if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}<input type="hidden" name="tampilan" value="rencana">
+{%- for t in scenario_tokens %}<input type="hidden" name="andai" value="{{ t }}">{% endfor %}
 {%- endmacro -%}
 <div class="rm-plan__head">
   <div class="rm-plan__intro">
@@ -62,6 +63,10 @@
         {%- endif %}
         <div class="rm-plan-item__tools">
           <a class="icon-button rm-iconbtn js-only" href="?{{ dict(base, matkul=code)|urlencode }}" data-rm-locate="{{ code }}" aria-label="Lihat {{ course.name }} di peta" title="Lihat di peta">{{ glyph("pin") }}</a>
+          {%- if n < max_semester and statuses.get(code) != 'passed' %}
+          {%- set token = code ~ '.tunda-' ~ (n + 1) %}
+          <a class="icon-button rm-iconbtn" href="{{ sim_url(scenario_tokens + [token], matkul=code) }}" data-rm-simadd="{{ token }}" aria-label="Simulasikan {{ course.name }} ditunda ke semester {{ n + 1 }}" title="Andaikan ditunda ke semester {{ n + 1 }}">{{ glyph("sim") }}</a>
+          {%- endif %}
           <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
             {{ hidden(code) }}<input type="hidden" name="aksi" value="pindah">
             <button class="icon-button rm-iconbtn" type="submit" name="semester" value="{{ n - 1 }}" aria-label="Pindah {{ course.name }} ke semester {{ n - 1 }}" title="Ke semester {{ n - 1 }}"{% if n == 1 %} disabled{% endif %}>←</button>

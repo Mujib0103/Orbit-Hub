@@ -1,0 +1,140 @@
+{#- Orbit Academic Intelligence body. Rendered by the page (works without JavaScript) and by GET /analisis.
+    Overview, answer first: headline -> metric + scope -> numeric legend -> ranking -> longest chain ->
+    personal relevance -> definitions. With ?matkul= the body is the analytical inspector instead.
+    Every number comes from roadmap_analytics; nothing here computes. -#}
+{%- from "roadmap/_macros.html" import status_icon, glyph, an_form -%}
+{%- from "components/icons.html" import icon -%}
+{%- set names = cur.courses -%}
+{%- set p = an.personal -%}
+{%- if an.course %}{% include "roadmap/_analysis_course.html" %}{% else -%}
+<div class="rm-lab rm-anlab" data-rm-anlab data-course="">
+  {%- for text in an.problems %}<p class="rm-lab__notice" data-tone="warn" role="status">{{ text }}</p>{% endfor %}
+
+  <section class="rm-lab__sec rm-anhead" aria-labelledby="rm-an-answer">
+    <p class="rm-lab__kicker">{{ an.info.label }} · {{ an.scope_label }}</p>
+    {%- if not an.available %}
+    <h3 class="rm-anhead__note" id="rm-an-answer" tabindex="-1">Ukuran ini belum bisa dihitung untuk dataset ini.</h3>
+    <p>Dataset memiliki siklus prasyarat{% if an.cycle %} ({{ an.cycle|join(' → ') }}){% endif %}, jadi rantai terpanjang tidak terdefinisi. Orbit tidak membuang relasi asli untuk memaksakan hasil. Ukuran lain tetap dihitung.</p>
+    {%- elif an.metric == 'rencana' and p.empty %}
+    <h3 class="rm-anhead__note" id="rm-an-answer" tabindex="-1">Rencana semestermu masih kosong.</h3>
+    <p>Relevansi pribadi dihitung dari rencana yang kamu susun sendiri. Tanpa rencana, Orbit tidak mengarang hasil pribadi; ukuran struktural tetap tersedia.</p>
+    {%- elif not an.top %}
+    <h3 class="rm-anhead__note" id="rm-an-answer" tabindex="-1">Semua mata kuliah bernilai 0 untuk ukuran ini.</h3>
+    {%- if an.metric == 'rencana' %}<p>Tidak ada mata kuliah belum lulus yang berada di hulu rencanamu dalam cakupan ini.</p>{% endif %}
+    {%- else %}
+    {%- set lead = an.top[0] %}
+    <h3 class="rm-anhead__answer" id="rm-an-answer" tabindex="-1">
+      <span class="rm-anhead__figure"><b>{{ an.fmt(lead.value) }}</b> <span>{{ an.info.unit }}</span></span>
+      <a class="rm-anhead__name" href="{{ an.url(matkul=lead.code) }}" data-select="{{ lead.code }}">{{ names[lead.code].name }}</a>
+    </h3>
+    {%- if an.top|length > 1 %}
+    <p class="rm-anhead__tie">Seri di peringkat 1 dengan {% for row in an.top[1:] %}<a href="{{ an.url(matkul=row.code) }}" data-select="{{ row.code }}">{{ names[row.code].name }}</a>{{ ', ' if not loop.last }}{% endfor %}.</p>
+    {%- endif %}
+    {%- endif %}
+    <p class="rm-anhead__q">{{ an.info.question }}</p>
+  </section>
+
+  <section class="rm-lab__sec rm-ancontrols" aria-label="Pilih ukuran dan cakupan">
+    {{ an_form(an, demo) }}
+    {%- if an.available %}
+    <div class="rm-heatkey" role="group" aria-labelledby="rm-an-key">
+      <p class="rm-heatkey__title" id="rm-an-key">Skala peta <span>{{ an.info.label|lower }}</span></p>
+      <ol class="rm-heatkey__bins" role="list">
+        {%- for bin in an.scale.legend %}
+        <li data-heat="{{ bin.level }}"><i aria-hidden="true"></i><span class="rm-heatkey__label">{{ bin.label }}</span><span class="rm-heatkey__count">{{ bin.count }}<span class="visually-hidden"> mata kuliah</span></span></li>
+        {%- endfor %}
+      </ol>
+      <p class="rm-fine">{% if an.scale.max %}Tingkat tertinggi berisi nilai di atas separuh maksimum ({{ an.fmt(an.scale.max) }}); tiap tingkat di bawahnya separuh rentang tingkat di atasnya. {% endif %}Warna hanya menunjukkan besar ukuran ini, bukan tingkat bahaya. Angka di lencana simpul adalah nilai persisnya.</p>
+    </div>
+    {%- endif %}
+  </section>
+
+  {%- if an.rows %}
+  <section class="rm-lab__sec" aria-labelledby="rm-an-rank">
+    <h3 class="rm-lab__h" id="rm-an-rank">Peringkat <span class="rm-count">{{ an.rows|length }} dari {{ an.ranked }} bernilai di atas 0</span></h3>
+    {%- macro rank_rows(rows) -%}
+    {%- for row in rows %}
+    <li data-code="{{ row.code }}" data-heat="{{ an.scale.levels[row.code] }}"><a class="rm-rank__link" href="{{ an.url(matkul=row.code) }}" data-select="{{ row.code }}">
+      <span class="rm-rank__pos">{{ row.rank }}{% if row.tied %}<abbr title="Seri dengan {{ row.ties }} mata kuliah lain">=</abbr>{% endif %}</span>
+      <span class="rm-rank__text"><span class="rm-rank__name">{{ cur.courses[row.code].name }}</span>
+        <span class="rm-rank__meta">{{ status_icon(statuses.get(row.code, 'unknown'), status_labels) }}{{ row.code }}{% if cur.courses[row.code].elective %} · pilihan{% endif %}</span></span>
+      <span class="rm-rank__value">{{ an.fmt(row.value) }}<span class="visually-hidden"> {{ an.info.unit }}</span></span>
+      <span class="rm-rank__bar" aria-hidden="true"><i style="--w: {{ (row.value / an.scale.max * 100)|round(1) }}%"></i></span></a></li>
+    {%- endfor %}
+    {%- endmacro %}
+    <ol class="rm-rank" role="list">{{ rank_rows(an.rows[:10]) }}</ol>
+    {%- if an.rows|length > 10 %}
+    <details class="rm-more rm-rank__more">
+      <summary>Tampilkan {{ an.rows|length - 10 }} lainnya</summary>
+      <ol class="rm-rank" role="list">{{ rank_rows(an.rows[10:]) }}</ol>
+    </details>
+    {%- endif %}
+    {%- if an.zero %}<p class="rm-fine">{{ an.zero|length }} mata kuliah lain bernilai 0 dan tidak diberi peringkat. Nilai yang sama mendapat peringkat yang sama (tanda =); urutan di antara nilai seri hanya mengikuti nama.</p>{% endif %}
+  </section>
+  {%- endif %}
+
+  <section class="rm-lab__sec" aria-labelledby="rm-an-chain">
+    <h3 class="rm-lab__h" id="rm-an-chain">Rantai prasyarat terpanjang{% if an.chain %} <span class="rm-count">{{ an.chain.path|length }} mata kuliah · {{ an.chain.steps }} langkah</span>{% endif %}</h3>
+    {%- if not an.acyclic %}
+    <p>Tidak tersedia. Dataset memiliki siklus prasyarat{% if an.cycle %} ({{ an.cycle|join(' → ') }}){% endif %}, sehingga "rantai terpanjang" tidak terdefinisi. Periksa data sumbernya; Orbit tidak menghapus relasi untuk memaksakan hasil.</p>
+    {%- elif not an.chain %}
+    <p>Tidak ada relasi prasyarat dalam cakupan ini.</p>
+    {%- else %}
+    <ol class="rm-path__list rm-chainlist" role="list">
+      {%- for code in an.chain.path %}
+      <li><a href="{{ an.url(matkul=code) }}" data-select="{{ code }}"><span class="rm-chainlist__name">{{ names[code].name }}</span><span class="rm-path__code">{{ code }}</span></a>
+        <span class="rm-chainlist__meta">{{ status_icon(statuses.get(code, 'unknown'), status_labels) }}{{ 'Pilihan' if names[code].elective else 'Wajib' }}</span></li>
+      {%- endfor %}
+    </ol>
+    <div class="rm-impact__actions js-only">
+      <button type="button" class="button button--secondary button--sm" data-rm-anchain="global" aria-pressed="false">{{ glyph('route') }}<span>Sorot di peta</span></button>
+    </div>
+    <p class="rm-fine">{% if an.chain.count > 1 %}Ada {{ an.chain.count - 1 }} rantai lain yang sama panjang; yang ditampilkan dipilih menurut urutan kode. {% endif %}Setiap langkah adalah satu relasi prasyarat asli. Panjang rantai bukan lama studi minimum dan bukan jadwal kritis.</p>
+    {%- endif %}
+  </section>
+
+  <section class="rm-lab__sec rm-anme" aria-labelledby="rm-an-me">
+    <h3 class="rm-lab__h" id="rm-an-me">Relevansi terhadap rencanamu</h3>
+    {%- if p.empty %}
+    <p>Rencana semestermu masih kosong, jadi belum ada analisis pribadi. Susun rencana dulu bila ingin melihat mata kuliah belum lulus mana yang terhubung ke sana.</p>
+    <a class="button button--secondary button--sm rm-anme__go" href="?{{ dict({'kurikulum': 'demo'} if demo else {}, tampilan='rencana')|urlencode }}" data-rm-gomode="rencana">{{ glyph('plan') }}<span>Buka Rencana</span></a>
+    {%- elif not p['items'] %}
+    <p>Tidak ada mata kuliah belum lulus{% if an.scope != 'semua' %} dalam cakupan ini{% endif %} yang berada di hulu {{ p.planned_open }} mata kuliah rencanamu.</p>
+    {%- else %}
+    <p class="rm-anme__lead"><b>{{ p['items']|length }}</b> mata kuliah belum lulus berada di hulu {{ p.planned_open }} mata kuliah di rencanamu.</p>
+    <dl class="rm-impact__facts">
+      <div data-tone="conflict"><dt>Dengan catatan urutan rencana</dt><dd><b>{{ p.conflicts }}</b></dd></div>
+      <div><dt>Status belum diketahui</dt><dd><b>{{ p.unknown }}</b></dd></div>
+    </dl>
+    {%- macro me_rows(rows) -%}
+    {%- for row in rows %}{% set item = an.personal['items'][row.code] %}
+    <li data-code="{{ row.code }}"><a class="rm-res__link" href="{{ an.url(metric='rencana', matkul=row.code) }}" data-select="{{ row.code }}">
+      {{ status_icon(item.status, status_labels) }}
+      <span class="rm-res__text"><span class="rm-res__name">{{ cur.courses[row.code].name }}</span>
+        <span class="rm-res__why">{{ item.reached|length }} di rencana · semester {{ item.semesters|join(', ') }}{% if item.category == 'conflict' %} · <b class="rm-anflag" data-kind="conflict">urutan perlu ditinjau</b>{% elif item.category == 'unknown' %} · <b class="rm-anflag">status belum diketahui</b>{% endif %}</span></span></a></li>
+    {%- endfor %}
+    {%- endmacro %}
+    <ul class="rm-res" role="list">{{ me_rows(an.personal_rows[:5]) }}</ul>
+    {%- if an.personal_rows|length > 5 %}
+    <details class="rm-more"><summary>Tampilkan {{ an.personal_rows|length - 5 }} lainnya</summary><ul class="rm-res" role="list">{{ me_rows(an.personal_rows[5:]) }}</ul></details>
+    {%- endif %}
+    <p class="rm-fine">Terhubung tidak berarti bermasalah. "Urutan perlu ditinjau" hanya muncul bila rencanamu menaruh mata kuliah lanjutan di semester yang sama atau sebelum prasyarat langsungnya, atau prasyaratnya belum lulus dan belum direncanakan.</p>
+    {%- endif %}
+    {%- if an.passed_influential %}
+    <p class="rm-fine">{{ an.passed_influential|length }} mata kuliah dengan turunan sudah lulus menurut catatanmu{% if an.passed_influential|length <= 3 %} ({% for code in an.passed_influential %}{{ names[code].name }}{{ ', ' if not loop.last }}{% endfor %}){% endif %}. Pengaruh strukturalnya tetap, tetapi tidak dihitung sebagai hambatan pribadi.</p>
+    {%- endif %}
+  </section>
+
+  <details class="rm-lab__sec rm-more rm-andef">
+    <summary>Cara membaca ukuran ini</summary>
+    <dl class="rm-andef__list">
+      {%- for key, m in an.metrics.items() %}
+      <div{% if key == an.metric %} data-current{% endif %}><dt>{{ m.label }}</dt><dd>{{ m.definition }}</dd></div>
+      {%- endfor %}
+    </dl>
+    <p class="rm-fine">Cakupan "{{ an.scopes['wajib'] }}" menghitung ulang semua ukuran di subgraf mata kuliah wajib, jadi angkanya bisa berbeda dari cakupan seluruh kurikulum. Peran penghubung memakai algoritma Brandes untuk graf berarah; nilai ternormalisasi = nilai mentah ÷ ((n−1)(n−2)), dengan n = {{ an.stats.courses }} mata kuliah dalam cakupan. Analisis struktural tidak bergantung pada status siapa pun; relevansi rencana berhenti di mata kuliah yang sudah lulus, sama seperti Simulasi.</p>
+  </details>
+
+  <p class="rm-fine rm-lab__foot">Analisis ini membaca {{ an.stats.courses }} mata kuliah dan {{ an.stats.edges }} relasi prasyarat hasil ekstraksi yang belum diverifikasi sebagai aturan resmi. Angkanya menggambarkan struktur kurikulum, bukan kesulitan, peluang gagal, lama studi, atau kelayakan registrasi. Tidak ada yang disimpan.</p>
+</div>
+{%- endif %}

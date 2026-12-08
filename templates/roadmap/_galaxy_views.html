@@ -1,0 +1,9 @@
+{#- View switch for one field. Real links (?tampilan=), so history, reload and no-JS all work. -#}
+{%- from "roadmap/_macros.html" import glyph -%}
+{%- if gx.field %}
+<nav class="rm-modes gx-views__nav" aria-label="Tampilan bidang">
+  {%- for key, label, mark in [('galaksi', 'Sistem', 'galaxy'), ('jalur', 'Jalur', 'route'), ('banding', 'Banding', 'swap')] %}
+  <a class="rm-modes__tab" data-gx-viewlink="{{ key }}" href="{{ gx.link(view=key) }}"{% if gx.mode == key %} aria-current="page"{% endif %}>{{ glyph(mark) }}<span>{{ label }}</span></a>
+  {%- endfor %}
+</nav>
+{%- endif %}

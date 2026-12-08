@@ -9,8 +9,15 @@
 {%- set active = filters.values()|select|list -%}
 {%- set kept = dict(q) -%}
 {%- for key, value in filters.items() if value %}{% set _ = kept.update({key: value}) %}{% endfor -%}
-{%- if view %}{% set _ = kept.update({'matkul': view.course.code}) %}{% endif -%}
+{%- if view %}{% set _ = kept.update({'matkul': view.course.code}) %}{% elif sim and sim.course %}{% set _ = kept.update({'matkul': sim.course.code}) %}{% elif an and an.course %}{% set _ = kept.update({'matkul': an.course.code}) %}{% endif -%}
+{#- A scenario stays "parked" in the URL while another mode is open, so returning to Simulasi restores it. -#}
+{%- set plain = dict(kept) -%}
+{%- if scenario_tokens %}{% set _ = kept.update({'andai': scenario_tokens}) %}{% endif -%}
 {%- macro mode_href(mode) -%}{{ url_for('roadmap.index', **dict(kept, tampilan=(mode if mode != 'peta' else None))) }}{%- endmacro -%}
+{#- The analysis tab keeps its metric and scope while it is the open mode. -#}
+{%- set an_args = {} -%}
+{%- if an and an.metric != 'jangkauan' %}{% set _ = an_args.update({'ukuran': an.metric}) %}{% endif -%}
+{%- if an and an.scope != 'semua' %}{% set _ = an_args.update({'cakupan': an.scope}) %}{% endif -%}
 
 {% block rm_root_attrs %}data-rm-root data-view="{{ workspace }}"{% endblock %}
 {% block rm_before %}{{ sprite() }}{% endblock %}
@@ -20,6 +27,11 @@
 {% endblock %}
 
 {% block rm_search %}
+<a class="rm-galaxy-link" href="{{ url_for('roadmap.galaxy', **q) }}" title="Jelajahi bidang minat dan mata kuliah yang relevan">{{ glyph("galaxy") }}<span>Galaksi Karier</span></a>
+{{ self.rm_search_field() }}
+{% endblock %}
+
+{% block rm_search_field %}
 <div class="rm-search" role="search" aria-label="Cari mata kuliah">
   <label class="visually-hidden" for="rm-q">Cari nama, kode, atau singkatan</label>
   {{ icon("search") }}
@@ -47,6 +59,20 @@
     <ul class="rm-legend rm-legend--status" role="list">
       {%- for s in ['passed', 'in_progress', 'planned', 'not_started', 'unknown'] %}<li>{{ status_icon(s, status_labels, visible=True) }}</li>{% endfor %}
     </ul>
+    <h3>Simulasi andaikan</h3>
+    <ul class="rm-legend" role="list">
+      <li><i class="rm-swatch rm-swatch--scenario" aria-hidden="true"></i><span><b>Masukan skenario.</b> Lencana ✕ tidak lulus, » ditunda, ✓ lulus.</span></li>
+      <li><i class="rm-swatch rm-swatch--conflict" aria-hidden="true"></i><span><b>Rencana perlu ditinjau.</b> Lencana !.</span></li>
+      <li><i class="rm-swatch rm-swatch--unmet" aria-hidden="true"></i><span><b>Prasyarat yang diketahui belum terpenuhi</b> dalam simulasi.</span></li>
+      <li><i class="rm-swatch rm-swatch--satisfied" aria-hidden="true"></i><span><b>Prasyarat yang diketahui baru terpenuhi</b>, bukan jaminan kelayakan registrasi.</span></li>
+      <li><i class="rm-swatch rm-swatch--related" aria-hidden="true"></i><span><b>Berpotensi terdampak.</b> Tepi utuh = langsung, putus-putus = tidak langsung.</span></li>
+    </ul>
+    <p>Simulasi tidak menyimpan apa pun. Status pribadi tetap dibaca dari bentuk ikon, terpisah dari warna simulasi.</p>
+    <h3>Analisis pengaruh</h3>
+    <ul class="rm-legend" role="list">
+      <li><i class="rm-swatch rm-swatch--heat" aria-hidden="true"></i><span><b>Skala ukuran.</b> Makin pekat, makin besar nilai ukuran yang dipilih. Angka di lencana simpul adalah nilai persisnya; batas tiap tingkat tertulis di legenda panel. Warna bukan tingkat bahaya.</span></li>
+      <li><i class="rm-swatch rm-swatch--path" aria-hidden="true"></i><span><b>Rantai terpanjang.</b> Nomor kecil di kiri atas simpul adalah urutan dalam rantai.</span></li>
+    </ul>
     <h3>Garis</h3>
     <p>Setiap garis adalah satu prasyarat langsung dari sumber, mengalir dari kiri (prasyarat) ke kanan (lanjutan). Garis ke mata kuliah pilihan berbagi satu jalur dari mata kuliah asalnya. Relasi tidak langsung tidak digambar sebagai garis baru; relasi itu tampak sebagai rantai saat sebuah mata kuliah dipilih.</p>
     <h3>Papan ketik</h3>
@@ -61,6 +87,8 @@
     <a class="rm-modes__tab" href="{{ mode_href('peta') }}" data-rm-mode-link="peta"{% if workspace == 'peta' %} aria-current="page"{% endif %}>{{ glyph("map") }}<span>Peta</span></a>
     <a class="rm-modes__tab" href="{{ mode_href('daftar') }}" data-rm-mode-link="daftar"{% if workspace == 'daftar' %} aria-current="page"{% endif %}>{{ glyph("list") }}<span>Daftar</span></a>
     <a class="rm-modes__tab" href="{{ mode_href('rencana') }}" data-rm-mode-link="rencana"{% if workspace == 'rencana' %} aria-current="page"{% endif %}>{{ glyph("plan") }}<span>Rencana</span><span class="rm-modes__count" data-rm-plancount{% if not plan %} hidden{% endif %}>{{ plan|length }}<span class="visually-hidden"> mata kuliah direncanakan</span></span></a>
+    <a class="rm-modes__tab" href="{{ url_for('roadmap.index', **dict(kept, tampilan='analisis', **an_args)) }}" data-rm-mode-link="analisis"{% if workspace == 'analisis' %} aria-current="page"{% endif %}>{{ glyph("reach") }}<span>Analisis</span></a>
+    <a class="rm-modes__tab" href="{{ mode_href('simulasi') }}" data-rm-mode-link="simulasi"{% if workspace == 'simulasi' %} aria-current="page"{% endif %}>{{ glyph("sim") }}<span>Simulasi</span><span class="rm-modes__count rm-modes__count--sim" data-rm-simcount{% if not scenario_tokens %} hidden{% endif %}>{{ scenario_tokens|length }}<span class="visually-hidden"> andaian dalam skenario</span></span></a>
   </nav>
 
   <div class="rm-bar__map js-only" data-rm-mapbar>
@@ -90,6 +118,7 @@
         <form class="rm-filters" id="rm-filters" method="get" action="{{ url_for('roadmap.index') }}" aria-label="Saring mata kuliah" data-rm-filters>
           {%- if demo %}<input type="hidden" name="kurikulum" value="demo">{% endif %}
           {%- if workspace != 'peta' %}<input type="hidden" name="tampilan" value="{{ workspace }}">{% endif %}
+          {%- for t in scenario_tokens %}<input type="hidden" name="andai" value="{{ t }}">{% endfor %}
           <p class="rm-pop__title">Saring mata kuliah</p>
           <p class="rm-fine">Saringan meredupkan mata kuliah lain di peta dan menyembunyikannya di daftar. Untuk sekadar berpindah tempat, pakai tombol <b>Lihat</b>.</p>
           <label class="rm-field"><span>Semester</span>
@@ -139,7 +168,7 @@
           <div class="rm-guides" data-rm-guides aria-hidden="true"></div>
           <svg class="rm-edges" data-rm-edges aria-hidden="true" focusable="false">
             <defs>
-              {%- for name in ['up', 'down', 'path'] %}
+              {%- for name in ['up', 'down', 'path', 'simneg', 'simpos'] %}
               <marker id="rm-arrow-{{ name }}" class="rm-arrow rm-arrow--{{ name }}" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M1.5 1.6 8.8 5 1.5 8.4"/></marker>
               {%- endfor %}
             </defs>
@@ -234,6 +263,30 @@
       <div data-rm-plan>{% include "roadmap/_plan.html" %}</div>
     </section>
 
+    <section class="rm-an" id="analisis" data-rm-an aria-labelledby="rm-an-title">
+      <header class="rm-sim__bar">
+        <h2 class="rm-sim__title" id="rm-an-title">{{ glyph("reach") }}<span>Analisis pengaruh</span><small>Orbit Academic Intelligence</small></h2>
+        <span class="rm-sim__peek" data-rm-anpeek aria-hidden="true"></span>
+        <button type="button" class="icon-button rm-iconbtn rm-sim__collapse js-only" data-rm-ancollapse aria-expanded="true" aria-controls="rm-an-body" aria-label="Ciutkan panel analisis" title="Ciutkan">{{ icon("chevron-down") }}</button>
+        <a class="button button--ghost button--sm rm-sim__exit" href="{{ url_for('roadmap.index', **plain) }}" data-rm-anexit title="Kembali ke peta biasa">{{ glyph("map") }}<span>Peta</span></a>
+      </header>
+      <div class="rm-sim__body" id="rm-an-body" data-rm-anbody>
+        {%- if an %}{% include "roadmap/_analysis.html" %}{% endif %}
+      </div>
+    </section>
+
+    <section class="rm-sim" id="simulasi" data-rm-sim aria-labelledby="rm-sim-title">
+      <header class="rm-sim__bar">
+        <h2 class="rm-sim__title" id="rm-sim-title">{{ glyph("sim") }}<span>Simulasi andaikan</span><small>Orbit Simulation Lab</small></h2>
+        <span class="rm-sim__peek" data-rm-simpeek aria-hidden="true"></span>
+        <button type="button" class="icon-button rm-iconbtn rm-sim__collapse js-only" data-rm-simcollapse aria-expanded="true" aria-controls="rm-sim-body" aria-label="Ciutkan panel simulasi" title="Ciutkan">{{ icon("chevron-down") }}</button>
+        <a class="button button--ghost button--sm rm-sim__exit" href="{{ galaxy_return or url_for('roadmap.index', **plain) }}" data-rm-simexit title="{{ 'Buang skenario dan kembali ke Galaksi Karier' if galaxy_return else 'Keluar dan buang skenario' }}">{{ icon("close") }}<span>Keluar</span></a>
+      </header>
+      <div class="rm-sim__body" id="rm-sim-body" data-rm-simbody>
+        {%- if sim %}{% include "roadmap/_sim.html" %}{% endif %}
+      </div>
+    </section>
+
     <aside class="rm-panel" id="detail" data-rm-panel tabindex="-1" aria-label="Detail mata kuliah"{% if not view %} data-empty{% endif %}>
       <div class="rm-panel__bar js-only">
         <button type="button" class="button button--ghost button--sm" data-rm-back hidden>{{ icon("arrow-left") }}<span>Kembali</span></button>
@@ -274,6 +327,14 @@
     <li><i class="rm-dot rm-dot--sel" aria-hidden="true"></i>Terpilih</li>
     <li><i class="rm-dot rm-dot--up" aria-hidden="true"></i>Prasyarat</li>
     <li><i class="rm-dot rm-dot--down" aria-hidden="true"></i>Lanjutan</li>
+  </ul>
+  <ul class="rm-foot__legend rm-foot__legend--sim js-only" role="list" aria-label="Warna simulasi">
+    <li><i class="rm-key rm-key--scenario" aria-hidden="true"></i>Skenario</li>
+    <li><i class="rm-key rm-key--conflict" aria-hidden="true"></i>Rencana perlu ditinjau</li>
+    <li><i class="rm-key rm-key--unmet" aria-hidden="true"></i>Belum terpenuhi</li>
+    <li><i class="rm-key rm-key--satisfied" aria-hidden="true"></i>Baru terpenuhi</li>
+    <li><i class="rm-key rm-key--related" aria-hidden="true"></i>Langsung</li>
+    <li><i class="rm-key rm-key--related rm-key--dashed" aria-hidden="true"></i>Tidak langsung</li>
   </ul>
   <p class="rm-foot__count" data-rm-count aria-hidden="true">{{ shown }} dari {{ cur.courses|length }} mata kuliah</p>
 </footer>

@@ -255,7 +255,9 @@ export class GraphView {
       status.append(use);
       row.append(status, el("span", "rm-node__code", c.code));
       if (c.extra) row.append(el("span", "rm-node__extra", "+syarat"));
-      row.append(el("span", "rm-node__sks", c.credits == null ? "? SKS" : `${c.credits} SKS`));
+      // Simulation tag: the hypothetical condition, written out (not colour alone). Empty outside Simulasi.
+      const tag = el("span", "rm-node__sim");
+      row.append(tag, el("span", "rm-node__sks", c.credits == null ? "? SKS" : `${c.credits} SKS`));
       const name = el("span", "rm-node__name", c.name);
       const meta = el("span", "rm-node__meta");
       button.append(row, name, meta);
@@ -263,7 +265,7 @@ export class GraphView {
       button.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") this.onHover(c.code); });
       button.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") this.onHover(null); });
       button.addEventListener("focus", () => this.onFocusNode?.(c.code));
-      this.nodes.set(c.code, { el: button, use, meta, name });
+      this.nodes.set(c.code, { el: button, use, meta, name, tag, label: "" });
       frag.append(button);
     }
     this.nodesEl.replaceChildren(frag);
@@ -301,8 +303,8 @@ export class GraphView {
       const down = Object.values(rel.down).filter((d) => d === 1).length;
       n.meta.textContent = `${labels[status]} · ${up} prasyarat · ${down} lanjutan`;
       const where = c.elective ? `pilihan${c.cluster ? `, ${c.cluster}` : ""}` : `semester ${c.semester}`;
-      n.el.setAttribute("aria-label",
-        `${c.name}, ${c.code}, ${c.credits ?? "?"} SKS, ${where}. Status: ${labels[status]}. ${evaluationLabels[evaluations[code]] || ""}.`);
+      n.label = `${c.name}, ${c.code}, ${c.credits ?? "?"} SKS, ${where}. Status: ${labels[status]}. ${evaluationLabels[evaluations[code]] || ""}.`;
+      this.applyLabel(n);
     }
   }
 
@@ -515,6 +517,128 @@ export class GraphView {
     }
     this.hotLayer.replaceChildren(frag);
     this.edgeSvg.classList.toggle("has-hot", sorted.length > 0 || this.world.classList.contains("has-sel"));
+  }
+
+  /* ---------------------------------------------------------- simulation layer */
+  /**
+   * Draw a simulation computed in Python (roadmap_simulation.py). Presentation only:
+   *   sim.nodes  {code: {tone, rel, kind, inert, tag}}  tone = scenario | conflict | unmet | satisfied | related | kept
+   *   sim.edges  [[s, t, "neg" | "pos", direct]]         a subset of the real dataset edges, never new ones
+   *   sim.paths  {code: [...]}                            one representative path per reached course
+   * Relationship attributes (data-rel) are cleared: the simulation replaces them while active.
+   */
+  showSimulation(sim, { selected = null, labels = {} } = {}) {
+    const nodes = sim?.nodes || {};
+    const rel = new Map();
+    for (const [code, n] of this.nodes) {
+      const info = nodes[code];
+      delete n.el.dataset.rel;
+      this.setSimAttributes(n, info);
+      if (info) {
+        n.simLabel = `${labels[info.tone] || info.tone}${info.tag ? ` (${info.tag})` : ""}`;
+        rel.set(code, `sim-${info.tone}`);
+      }
+      this.applyLabel(n);
+      n.el.setAttribute("aria-pressed", String(code === selected));
+    }
+    const hot = (sim?.edges || []).map(([s, t, tone, direct]) => [s, t, tone === "neg" ? "simneg" : "simpos", direct]);
+    const path = selected && sim?.paths?.[selected];
+    if (path) for (let i = 0; i < path.length - 1; i += 1) hot.push([path[i], path[i + 1], "path", true]);
+    this.lastRel = rel;
+    this.world.classList.add("is-sim");
+    this.world.classList.remove("has-sel", "is-hover");
+    this.world.classList.toggle("has-simresult", rel.size > 0);
+    this.hot = hot;
+    this.drawHot();
+    this.edgeSvg.classList.toggle("has-hot", rel.size > 0 || Boolean(selected));
+    this.paintMinimap(selected);
+  }
+
+  setSimAttributes(n, info) {
+    const d = n.el.dataset;
+    if (info) d.sim = info.tone; else delete d.sim;
+    if (info?.kind) d.simkind = info.kind; else delete d.simkind;
+    if (info?.rel) d.simrel = info.rel; else delete d.simrel;
+    n.el.toggleAttribute("data-siminert", Boolean(info?.inert));
+    n.tag.textContent = info?.tag || "";
+    if (!info) n.simLabel = "";
+  }
+
+  /** Accessible name: base label plus whichever analytical layer is active (written out, not colour). */
+  applyLabel(n) {
+    const extra = n.simLabel ? ` Simulasi: ${n.simLabel}.` : n.anLabel ? ` Analisis: ${n.anLabel}.` : "";
+    n.el.setAttribute("aria-label", `${n.label}${extra}`);
+  }
+
+  /* ---------------------------------------------------------- analysis layer */
+  /**
+   * Draw an analysis computed in Python (roadmap_analytics.py). Presentation only:
+   *   an.levels  {code: 0..4}        heat level from explicit thresholds (absent = outside the scope)
+   *   an.values  {code: "42"}        exact value, shown in the node badge and the accessible name
+   *   an.ranks   {code: rank}        competition rank among non-zero values
+   *   chain      [codes]             a chain to trace; consecutive pairs are real dataset edges
+   * Relationship and simulation attributes are cleared while the layer is active.
+   */
+  showAnalysis(an, { selected = null, chain = null } = {}) {
+    const levels = an?.levels || {};
+    const values = an?.values || {};
+    const ranks = an?.ranks || {};
+    const steps = new Map((chain || []).map((code, i) => [code, i + 1]));
+    const rel = new Map();
+    for (const [code, n] of this.nodes) {
+      const d = n.el.dataset;
+      delete d.rel;
+      this.setSimAttributes(n, null);
+      const level = levels[code];
+      if (level === undefined) { d.heat = "out"; delete d.heatval; }
+      else {
+        d.heat = String(level);
+        if (level > 0) d.heatval = values[code]; else delete d.heatval;
+        if (level > 0) rel.set(code, `heat-${level}`);
+      }
+      if (steps.has(code)) d.chainstep = String(steps.get(code)); else delete d.chainstep;
+      const parts = [];
+      if (level === undefined) parts.push("di luar cakupan analisis");
+      else parts.push(`${an.label} ${values[code]} ${an.unit}${ranks[code] ? `, peringkat ${ranks[code]}` : ""}, tingkat ${level} dari 4`);
+      if (steps.has(code)) parts.push(`langkah ${steps.get(code)} dari ${steps.size} dalam rantai`);
+      n.anLabel = an ? parts.join(", ") : "";
+      this.applyLabel(n);
+      n.el.setAttribute("aria-pressed", String(code === selected));
+    }
+    const hot = [];
+    for (let i = 0; i < (chain || []).length - 1; i += 1) {
+      if (this.routes.has(`${chain[i]}>${chain[i + 1]}`)) hot.push([chain[i], chain[i + 1], "path", true]);
+    }
+    this.lastRel = rel;
+    this.world.classList.add("is-an");
+    this.world.classList.remove("has-sel", "is-hover", "is-sim", "has-simresult");
+    this.world.classList.toggle("has-chain", steps.size > 0);
+    this.hot = hot;
+    this.drawHot();
+    this.edgeSvg.classList.toggle("has-hot", hot.length > 0);
+    this.paintMinimap(selected);
+  }
+
+  /** Leave the analysis layer; the caller redraws whatever comes next. */
+  clearAnalysis() {
+    if (!this.world.classList.contains("is-an")) return;
+    for (const n of this.nodes.values()) {
+      const d = n.el.dataset;
+      delete d.heat; delete d.heatval; delete d.chainstep;
+      n.anLabel = "";
+      this.applyLabel(n);
+    }
+    this.world.classList.remove("is-an", "has-chain");
+  }
+
+  /** Leave the simulation layer; the caller redraws the normal relationship highlight. */
+  clearSimulation() {
+    if (!this.world.classList.contains("is-sim")) return;
+    for (const n of this.nodes.values()) {
+      this.setSimAttributes(n, null);
+      this.applyLabel(n);
+    }
+    this.world.classList.remove("is-sim", "has-simresult");
   }
 
   setFiltered(outSet) {

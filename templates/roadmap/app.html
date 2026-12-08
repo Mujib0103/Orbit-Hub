@@ -4,6 +4,7 @@
   floats over content), then whatever the page puts in `rm_app`.
 
   Blocks:
+    rm_title    module title in the header (default "Roadmap")
     rm_search   optional global search field placed in the header
     rm_app      the workspace itself (toolbar, main area, status bar)
   The header links are the same academic routes as akademik_layout.html.
@@ -23,7 +24,7 @@
       {{ brand(href=url_for('beranda'), id="rm-top") }}
       <span class="rm-top__rule" aria-hidden="true"></span>
       <div class="rm-top__module">
-        <h1 class="rm-top__title">Roadmap</h1>
+        <h1 class="rm-top__title">{% block rm_title %}Roadmap{% endblock %}</h1>
         {%- block rm_program %}{% endblock %}
       </div>
     </div>
