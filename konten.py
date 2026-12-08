@@ -4,7 +4,7 @@ FITUR = [
     {
         "slug": "kalkulator-ip",
         "judul": "Kalkulator IP",
-        "ringkasan": "Hitung IP dari SKS dan nilai tiap mata kuliah. Lihat nilai yang masih perlu kamu kejar untuk mendapat C.",
+        "ringkasan": "Hitung IP dari SKS dan nilai tiap mata kuliah. Lihat nilai yang masih perlu kamu kejar.",
         "pengantar": "Indeks Prestasi (IP) semester memperhitungkan nilai dan jumlah SKS setiap mata kuliah. Nilai pada mata kuliah 4 SKS punya pengaruh lebih besar daripada nilai yang sama pada mata kuliah 2 SKS. Kamu bisa memakai nilai dari SCELE atau mengisi komponen penilaian sendiri.",
         "ilustrasi": "kalkulator",
         "tujuan": "akademik.index"

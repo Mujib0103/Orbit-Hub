@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from akun_scele import SceleTidakTersedia
 from app import create_app
-from data_scele import gradebook, load_sync
+from data_scele import gradebook, grade_snapshot, load_sync
 from kalkulator import SCALE, calculate, group, make_course, merge_grades, semester, validate
 
 
@@ -19,6 +19,56 @@ def component_course(*groups):
 
 
 class UjiPerhitungan(unittest.TestCase):
+    def test_potong_desimal_tanpa_memotong_kontribusi_antara(self):
+        kuis, lab = group("Kuis", 20, 3), group("Lab", 80, 3)
+        c = component_course(kuis, lab)
+        for row, n in zip(kuis["items"], ["7,98999", "0", "0"]):
+            row["manual"] = n
+        for row, n in zip(lab["items"], [80, 80, 81]):
+            row["manual"] = n
+        c = validate(c)
+        self.assertEqual(c["groups"][0]["items"][0]["manual"], 7.98)
+        report = calculate(c)
+        self.assertEqual([g["contribution"] for g in report["groups"]], [0.53, 64.26])
+        self.assertEqual(report["final"], 64.79)
+        kuis["weight"], lab["weight"] = 50, 50
+        for g in (kuis, lab):
+            for i in g["items"]:
+                i["manual"] = 54.99
+        self.assertEqual((calculate(component_course(kuis, lab))["letter"],
+                          calculate(component_course(kuis, lab))["final"]), ("D", 54.99))
+
+    def test_override_kosong_nol_dan_kembali_ke_scele(self):
+        g = group("Lab", 100)
+        slot = g["items"][0]
+        slot.update(ref="lab/1", manual="99")
+        c = component_course(g)
+        src = {"grades": [{"ref": "lab/1", "score": 130}]}
+        def mean():
+            return calculate(validate(c), src)["groups"][0]["mean"]
+        self.assertEqual(mean(), 130)
+        slot.update(override=True, manual="")
+        self.assertIsNone(mean())
+        slot["manual"] = "0"
+        self.assertEqual(mean(), 0)
+        slot["manual"] = "110,578"
+        src["grades"][0]["score"] = 140
+        self.assertEqual(mean(), 110.57)
+        slot["override"] = False
+        self.assertEqual(mean(), 140)
+
+    def test_bonus_masuk_nilai_terbaik_dan_target_c(self):
+        quiz, exam = group("Kuis", 20, 3, 1), group("UAS", 80)
+        c = component_course(quiz, exam)
+        for slot, score in zip(quiz["items"], (100, 105.5, 98)):
+            slot["manual"] = score
+        r = calculate(c)
+        self.assertEqual((r["interim"], r["groups"][0]["mean"], r["groups"][1]["target"]), (105.5, 105.5, 43))
+        exam["items"][0]["manual"] = 70
+        self.assertEqual(calculate(c)["final"], 77.1)
+        exam["items"][0]["manual"] = 110
+        self.assertEqual((calculate(c)["final"], calculate(c)["points"]), (100, 4))
+
     def test_seluruh_batas_huruf(self):
         g = group("Nilai", 100)
         c = component_course(g)
@@ -50,12 +100,12 @@ class UjiPerhitungan(unittest.TestCase):
         lab["items"][0]["manual"] = 0
         source = {"grades": [{"ref": "q1", "score": 80}]}
         report = calculate(c, source)
-        self.assertEqual((report["interim"], report["assessed_weight"]), (32, 25))
+        self.assertEqual((report["interim"], report["assessed_weight"]), (32, 50))
         self.assertIsNone(report["final"])
         self.assertEqual(semester([c], [report])["estimate"], 0)
         for q, score in zip(quiz["items"][1:], [95, 90, 40]):
             q["manual"] = score
-        self.assertEqual(calculate(c, source)["interim"], 52.86)
+        self.assertEqual(calculate(c, source)["interim"], 37)
         for g, detail in zip(c["groups"], report["groups"]):
             self.assertIsNotNone(detail["target"])
 
@@ -82,7 +132,7 @@ class UjiPerhitungan(unittest.TestCase):
         b = make_course("Selesai", "")
         b.update(mode="letter", letter="A", sks=2)
         result = semester([a, b], [calculate(a), calculate(b)])
-        self.assertEqual((result["estimate"], result["estimate_credits"], result["ip"]), (2.67, 6, 4))
+        self.assertEqual((result["estimate"], result["estimate_credits"], result["ip"]), (2.66, 6, 4))
 
     def test_dua_jenis_quiz_terbaik(self):
         c = make_course("Skema kedua", "prepost")
@@ -116,6 +166,22 @@ class UjiPerhitungan(unittest.TestCase):
         c["groups"][0]["items"][0]["manual"] = 90
         r = calculate(c)
         self.assertEqual((r["advice"],r["groups"][1]["target"]),("secured",0))
+
+    def test_target_dengan_bonus_dan_poin_yang_sudah_terkumpul(self):
+        uts, lab = group("UTS", 80), group("Lab", 20, 3, 2)
+        c = component_course(uts, lab)
+        uts["items"][0]["manual"] = 35
+        lab["items"][0]["manual"] = 130
+        r = calculate(c)
+        self.assertEqual((r["minimum"], r["maximum"], r["groups"][1]["contribution"]), (41, 51, 26))
+        target = r["groups"][1]["target"]
+        self.assertEqual(target, 135)
+        for item in lab["items"][1:]:
+            item["manual"] = target
+        self.assertEqual((calculate(c)["final"], calculate(c)["letter"]), (55, "C"))
+        for item in lab["items"][1:]:
+            item["manual"] = target - 1
+        self.assertEqual(calculate(c)["letter"], "D")
 
     def test_semester_tabel_8_dan_status(self):
         courses = []
@@ -161,13 +227,16 @@ class UjiScele(unittest.TestCase):
         src = snap["courses"]["12"]
         self.assertEqual(snap["warnings"],[])
         self.assertEqual(set(src), {"id","name","short","grades"})
-        self.assertEqual([r["name"] for r in src["grades"]], ["Kuis 1","UAS"])
+        self.assertEqual([r["name"] for r in src["grades"]], ["Kuis 1"])
         self.assertNotIn("private-feedback",str(snap))
         self.assertEqual([c.args[2] for c in _api.call_args_list],
                          ["core_enrol_get_users_courses","gradereport_user_get_grade_items"])
         c = make_course("DDP 1","")
         merge_grades(c,src)
-        g,uas = c["groups"]
+        self.assertEqual(len(c["groups"]), 1)
+        g = c["groups"][0]
+        uas = group("UAS", 60)
+        c["groups"].append(uas)
         self.assertEqual((g["name"],g["weight"],uas["weight"]),("Kuis",40,60))
         ids = [i["id"] for group_ in c["groups"] for i in group_["items"]]
         merge_grades(c,src)
@@ -181,7 +250,71 @@ class UjiScele(unittest.TestCase):
         result = gradebook({"usergrades":[{"gradeitems":[{"id":1,"gradeformatted":"0,00","grademin":0,"grademax":20},
                          {"id":2,"gradeformatted":"–","percentageformatted":"–"},
                          {"id":3,"graderaw":10,"grademin":5,"grademax":15}]}]}, 7)
-        self.assertEqual([r["score"] for r in result],[0,None,50])
+        self.assertEqual([r["score"] for r in result],[0,50])
+
+    def test_bonus_scele_dari_skor_dan_persentase(self):
+        rows = [{"id": 1, "graderaw": 22, "grademin": 0, "grademax": 20},
+                {"id": 2, "percentageformatted": "107,5 %"}]
+        grades = gradebook({"usergrades": [{"gradeitems": rows}]}, 7)
+        self.assertEqual([r["score"] for r in grades], [110, 107.5])
+        quiz = group("Kuis", 100)
+        quiz["items"][0].update(ref=grades[0]["ref"], manual=80)
+        r = calculate(component_course(quiz), {"grades": grades})
+        self.assertEqual((r["groups"][0]["mean"], r["final"]), (110, 100))
+
+    def test_poin_lab07_dan_persen_adalah_dua_nilai_berbeda(self):
+        base = {"id": 7, "itemname": "Lab 07", "percentageformatted": "100.00 %"}
+        for fields in [
+            {"graderaw": 130, "gradeformatted": "130.00", "grademin": 0, "grademax": 130},
+            {"gradeformatted": "130,00", "rangeformatted": "0–130"},
+            {"gradeformatted": "130,00 / 130,00"},
+            {"graderaw": 130, "percentageformatted": None, "grademax": 130},
+            {"gradeformatted": "100,00 %", "rangeformatted": "0 – 130"},
+        ]:
+            with self.subTest(fields=fields):
+                rows = gradebook({"usergrades": [{"userid": 7, "gradeitems": [base | fields]}]}, 7)
+                self.assertEqual((rows[0]["score"], rows[0]["percent"]), (130, 100))
+        rows = gradebook({"usergrades": [{"userid": 7, "gradeitems": [
+            base | {"graderaw": 65, "grademax": 130, "percentageformatted": "50%"},
+            base | {"graderaw": 8, "grademax": 10, "percentageformatted": "80%"},
+        ]}]}, 7)
+        self.assertEqual([r["score"] for r in rows], [65, 80])
+
+    def test_cache_poin_lama_bisa_dibaca_saat_offline(self):
+        cached = {"scope": "grades", "courses": {"1": {"name": "Uji", "grades": [
+            {"ref": "a", "name": "Lab 07", "shown": "130.00", "score": 100},
+            {"ref": "b", "name": "Lab 08", "shown": "125 / 130", "score": 96.15},
+            {"ref": "c", "name": "Kuis", "shown": "8", "score": 80},
+            {"ref": "d", "name": "Lab 09", "shown": "", "score": 100},
+        ]}}}
+        report = grade_snapshot(cached)
+        self.assertEqual([(r["score"], r["percent"]) for r in report["courses"]["1"]["grades"]],
+                         [(130, 100), (125, 96.15), (80, 80), (100, 100)])
+        self.assertEqual(grade_snapshot(report), report)
+
+    def test_hanya_nilai_terbit_dengan_bobot_kategori_utuh(self):
+        rows = [{"id": 10, "itemtype": "category", "iteminstance": 3, "itemname": "Lab", "weightformatted": "10%"},
+                {"id": 11, "categoryid": 3, "itemname": "Lab 1", "weightformatted": "50%", "percentageformatted": "130%"},
+                {"id": 12, "categoryid": 3, "itemname": "Lab 2", "weightformatted": "50%"},
+                {"id": 13, "itemmodule": "resource", "itemname": "Materi", "percentageformatted": "100%"}]
+        grades = gradebook({"usergrades": [{"userid": 7, "gradeitems": rows}]}, 7)
+        self.assertEqual([r["name"] for r in grades], ["Lab 1"])
+        course = make_course("Eksperimen", "")
+        merge_grades(course, {"grades": grades})
+        self.assertEqual(course["groups"][0]["weight"], 10)
+
+    def test_format_buku_nilai_bonus(self):
+        rows = [
+            {"id": 1, "gradeformatted": "110,5 %", "grademin": 0, "grademax": 20},
+            {"id": 2, "gradeformatted": "26 / 20"},
+            {"id": 3, "graderaw": 130, "grademin": 0, "grademax": 200},
+            {"id": 4, "gradeformatted": "0 / 20"},
+            {"id": 5, "gradeformatted": "–"},
+            {"id": 6, "graderaw": 26, "grademax": 20},
+        ]
+        grades = gradebook({"usergrades": [{"gradeitems": rows}]}, 7)
+        self.assertEqual([row["score"] for row in grades], [110.5, 130, 130, 0, 130])
+        self.assertEqual(grades[-1]["shown"], "26 / 20")
 
     def test_gangguan_parsial_hanya_memakai_nilai_lama(self):
         def partial(http,token,fn,**args):
@@ -234,6 +367,100 @@ class UjiAlurWeb(unittest.TestCase):
     def course_data(self,page):
         return json.loads(re.search(r'<script type="application/json" id="editor-data">(.*?)</script>',page,re.S)[1])["course"]
 
+    @patch("akun_scele.verifikasi", return_value=({"id": 7, "nama": "Uji"}, "simulasi"))
+    def test_sinkron_otomatis_memulihkan_bonus_di_matkul_terhubung(self, _login):
+        def login():
+            self.client.get("/login")
+            self.client.post("/login", data={"username": "uji", "password": "uji", "csrf": self.csrf(self.client)})
+
+        lab6 = {"id": 66, "itemtype": "manual", "itemname": "Lab 06",
+                "grademin": 0, "grademax": 100, "graderaw": None}
+        def service(http, token, fn, **args):
+            if fn == "core_enrol_get_users_courses":
+                return [{"id": 12, "fullname": "Praktikum", "shortname": "LAB"}]
+            self.assertEqual((fn, args["userid"]), ("gradereport_user_get_grade_items", 7))
+            return {"usergrades": [{"userid": 7, "gradeitems": [lab6]}]}
+
+        with patch("data_scele.api", side_effect=service) as api:
+            login()
+            path = self.client.post("/kalkulator/tambah", data={"csrf": self.csrf(self.client), "name": "Praktikum"}).location
+            c = self.course_data(self.client.get(path).text)
+            self.assertEqual(c["source"], "12")
+            lab = group("Lab", 10, 7, 7)
+            self.assertEqual(c["groups"], [])
+            c["groups"] = [lab]
+            for item_, score in zip(lab["items"], [98, 100, 100, 70, 100, 100, 55]):
+                item_["manual"] = score
+            resp = self.client.post(path + "/simpan", json=c, headers={"X-CSRF-Token": self.csrf(self.client)})
+            self.assertIn("8,9<small>Bobot 10%", resp.json["result"])
+            self.client.post("/logout", data={"csrf": self.csrf(self.client)})
+
+            lab6["graderaw"] = 130
+            login()
+            self.client.get("/kalkulator")
+            page = self.client.get(path).text
+            self.assertEqual(api.call_count, 4)
+            self.assertEqual(len(self.course_data(page)["groups"][0]["items"]), 7)
+            self.assertIn("93,28<small>653 ÷ 7", page)
+            self.assertIn("9,32<small>Bobot 10%", page)
+            self.assertIn("130", self.client.get("/scele").text)
+            self.assertEqual(api.call_count, 4)
+
+    def test_nomor_lab_dengan_nol_di_depan(self):
+        lab = group("Lab", 10, 7)
+        c = component_course(lab)
+        lab["items"][5]["manual"] = 100
+        src = {"grades": [{"ref": "lab/6", "category": "Lab", "name": "Lab 06", "score": 130}]}
+        merge_grades(c, src)
+        merge_grades(c, src)
+        self.assertEqual(len(lab["items"]), 7)
+        self.assertEqual(lab["items"][5]["ref"], "lab/6")
+        self.assertEqual(calculate(c, src)["groups"][0]["mean"], 130)
+
+    def test_ubah_lab_enam_dari_seratus_menjadi_seratus_tiga_puluh(self):
+        self.client.get("/kalkulator")
+        csrf = self.csrf(self.client)
+        path = self.client.post("/kalkulator/tambah", data={"csrf": csrf, "name": "Praktikum"}).location
+        course = self.course_data(self.client.get(path).text)
+        lab = group("Lab", 10, 7, 7)
+        course["groups"] = [lab]
+        for row, value in zip(lab["items"], [98, 100, 100, 70, 100, 100, 55]):
+            row["manual"] = value
+        for lab6, total, mean, points in [(100, 623, "89", "8,9"), (130, 653, "93,28", "9,32")]:
+            lab["items"][5]["manual"] = str(lab6)
+            response = self.client.post(path + "/simpan", json=course, headers={"X-CSRF-Token": csrf})
+            self.assertEqual(response.status_code, 200)
+            course["revision"] = response.json["revision"]
+            page = self.client.get(path).text
+            self.assertEqual(self.course_data(page)["groups"][0]["items"][5]["manual"], lab6)
+            for html in (response.json["result"], page):
+                self.assertIn(f"{mean}<small>{total} ÷ 7</small>", html)
+                self.assertIn(f"{points}<small>Bobot 10%</small>", html)
+
+    def test_nilai_huruf_langsung_saat_tambah(self):
+        self.client.get("/kalkulator")
+        form = {"csrf": self.csrf(self.client), "setup": "letter", "name": "Seminar",
+                "sks": "3", "letter": "A-"}
+        created = self.client.post("/kalkulator/tambah", data=form)
+        c = self.course_data(self.client.get(created.location).text)
+        self.assertEqual((c["mode"], c["letter"], c["sks"], c["groups"]), ("letter", "A-", 3, []))
+        self.assertIn("3,70", self.client.get("/kalkulator").text)
+
+    def test_simpan_bonus_desimal_lalu_buka_kembali(self):
+        self.client.get("/kalkulator")
+        csrf = self.csrf(self.client)
+        path = self.client.post("/kalkulator/tambah", data={"csrf": csrf, "name": "Statistika"}).location
+        c = self.course_data(self.client.get(path).text)
+        quiz = group("Kuis", 100)
+        c.update(groups=[quiz], sks=3)
+        for invalid in ("-1", "NaN", "Infinity"):
+            quiz["items"][0]["manual"] = invalid
+            self.assertEqual(self.client.post(path + "/simpan", json=c, headers={"X-CSRF-Token": csrf}).status_code, 422)
+        quiz["items"][0]["manual"] = "107,5"
+        self.assertEqual(self.client.post(path + "/simpan", json=c, headers={"X-CSRF-Token": csrf}).status_code, 200)
+        stored = self.course_data(self.client.get(path).text)
+        self.assertEqual(stored["groups"][0]["items"][0]["manual"], 107.5)
+
     def test_simpan_tamu_revisi_dan_isolasi(self):
         self.client.get("/kalkulator")
         csrf=self.csrf(self.client)
@@ -260,9 +487,9 @@ class UjiAlurWeb(unittest.TestCase):
         for _ in range(2):
             page=self.client.post("/scele/sinkron",data={"csrf":csrf},follow_redirects=True)
             self.assertEqual(page.status_code,200)
-            for expected in ("Sinkronkan nilai","Kuis 1","UAS","Belum dinilai"):
+            for expected in ("Sinkronkan nilai","Kuis 1"):
                 self.assertIn(expected,page.text)
-            for private in ("private-feedback","Cek status pengumpulan","Notifikasi","Total DDP1"):
+            for private in ("UAS", "Belum dinilai", "private-feedback","Cek status pengumpulan","Notifikasi","Total DDP1"):
                 self.assertNotIn(private,page.text)
         agenda = self.client.get("/agenda", follow_redirects=True)
         self.assertEqual(agenda.status_code, 200)
@@ -273,7 +500,7 @@ class UjiAlurWeb(unittest.TestCase):
         r=self.client.post("/kalkulator/tambah",data={"source":"12","csrf":csrf})
         c=self.course_data(self.client.get(r.location).text)
         self.assertIsNone(c["sks"])
-        self.assertEqual(len(c["groups"]),2)
+        self.assertEqual(len(c["groups"]),1)
         self.assertEqual(self.client.post("/kalkulator/tambah",data={"source":"12","csrf":csrf}).location,r.location)
         self.client.post("/logout",data={"csrf":csrf})
         self.assertNotIn("Kuis 1",self.client.get("/scele").text)

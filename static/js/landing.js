@@ -198,9 +198,13 @@ function initRoadmap() {
       if (!edge.el) {
         edge.el = document.createElementNS(SVG_NS, "path");
         edge.el.setAttribute("class", "peta__edge");
-        svg.append(edge.el);
+        edge.pulse = document.createElementNS(SVG_NS, "path");
+        edge.pulse.setAttribute("class", "peta__aliran");
+        edge.pulse.setAttribute("pathLength", "100");
+        svg.append(edge.el, edge.pulse);
       }
       edge.el.setAttribute("d", `M${x1} ${y1} C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`);
+      edge.pulse.setAttribute("d", edge.el.getAttribute("d"));
     }
   }
 
@@ -222,6 +226,7 @@ function initRoadmap() {
       const downEdge = (edge.from === id || downs.has(edge.from)) && downs.has(edge.to);
       edge.el.classList.toggle("is-up", upEdge);
       edge.el.classList.toggle("is-down", downEdge);
+      edge.pulse.classList.toggle("is-active", upEdge || downEdge);
     }
     map.dataset.selected = id;
     const list = (ids) => ids.map((x) => `<b>${x}</b> (${nodes.get(x).status})`).join(", ");
@@ -257,3 +262,47 @@ run("reveal", initReveal);
 run("ambient", initAmbient);
 run("orrery", initOrrery);
 run("roadmap", initRoadmap);
+
+function initGradeExample() {
+  const select = document.querySelector(".contoh-huruf");
+  if (!select) return;
+  const figure = select.closest("figure");
+  const find = selector => figure.querySelector(selector);
+  const format = n => n.toFixed(2).replace(".", ",");
+  select.addEventListener("change", () => {
+    const points = Number(select.value);
+    const quality = 12 + 2 * points;
+    const ip = quality / 5;
+    const target = (3.75 * 8 - quality) / 3;
+    find("[data-demo-bobot]").textContent = format(points);
+    find(".gauge__number").textContent = format(ip);
+    find(".gauge").setAttribute("aria-label", "IP contoh " + format(ip) + " dari 4,00. Target 3,75.");
+    find(".gauge__value").style.setProperty("--value", 25 * ip);
+    find(".gauge__satellite").style.setProperty("--angle", (45 * ip) + "deg");
+    find(".instrumen__formula").textContent = "(3 × 4,00 + 2 × " + format(points) + ") ÷ 5 SKS = " + format(ip);
+    find("[data-demo-target]").textContent = "Untuk IP 3,75 setelah 3 SKS lagi, perlu rata-rata " + format(target)
+      + (target > 4 ? ". Target ini melampaui skala 4,00." : ".");
+    find(".meter__fill").style.setProperty("--fill", Math.min(100, target * 25) + "%");
+  });
+}
+
+function initWeekChart() {
+  const chart = document.querySelector(".beban");
+  if (!chart) return;
+  const weeks = [...chart.querySelectorAll("[data-jam]")];
+  function show(button) {
+    const hours = Number(button.dataset.jam);
+    for (const week of weeks) week.setAttribute("aria-pressed", String(week === button));
+    const balance = 21 - hours;
+    chart.nextElementSibling.textContent = "Minggu " + (weeks.indexOf(button) + 1) + " · " + hours
+      + " dari 21 jam terpakai. " + (balance < 0 ? "Melebihi kapasitas " + -balance : "Tersisa " + balance) + " jam.";
+  }
+  for (const week of weeks) {
+    week.addEventListener("click", () => show(week));
+    week.addEventListener("focus", () => show(week));
+    week.addEventListener("pointerenter", () => show(week));
+  }
+}
+
+run("simulasi IP", initGradeExample);
+run("beban mingguan", initWeekChart);

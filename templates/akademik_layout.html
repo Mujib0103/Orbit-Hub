@@ -2,11 +2,11 @@
 {% from "components/icons.html" import icon %}
 {% macro csrf() %}<input type="hidden" name="csrf" value="{{ session.csrf }}">{% endmacro %}
 {% macro badge(letter) -%}<span class="mark" data-grade="{{ letter }}">{{ letter or "—" }}</span>{%- endmacro %}
-{% block gaya %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v='simpan-2') }}">{% endblock %}
+{% block gaya %}<link rel="stylesheet" href="{{ url_for('static', filename='css/workspace.css', v='nilai-edit-3') }}">{% endblock %}
 {% block kelas_badan %}academic-work{% endblock %}
 {% block isi %}
 {% set is_calculator = request.endpoint in ['akademik.index', 'akademik.editor'] %}
-{% if is_calculator %}<div class="work-sky" aria-hidden="true"><i></i></div>{% endif %}
+
 <div class="container work">
   <nav class="work-tabs" aria-label="Ruang akademik">
     <a href="{{ url_for('akademik.index') }}" {% if request.endpoint in ['akademik.index','akademik.editor'] %}aria-current="page"{% endif %}>{{ icon("orbit") }} Kalkulator IP</a>

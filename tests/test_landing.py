@@ -134,6 +134,14 @@ class UjiLanding(unittest.TestCase):
             self.assertNotIn(unsafe, html)
 
     # ------------------------------------------------------------ catalog
+    def test_teks_kalkulator_di_grade_simulator_dan_kartu(self):
+        html = self.html()
+        copy = "Hitung IP dari SKS dan nilai tiap mata kuliah. Lihat nilai yang masih perlu kamu kejar."
+        simulator = html.split('data-orbit-item="kalkulator-ip"', 1)[1].split("</li>", 1)[0]
+        card = html.split('data-slug="kalkulator-ip"', 1)[1].split("</article>", 1)[0]
+        self.assertIn(f'<p class="lintasan__text">{copy}</p>', simulator)
+        self.assertIn(f"<p>{copy}</p>", card)
+
     def test_kontrak_katalog_dengan_modul_tersedia(self):
         self.kartu[0]["tujuan"] = "modul_uji"
         self.app.add_url_rule("/modul/uji", "modul_uji", lambda: "Modul siap")
