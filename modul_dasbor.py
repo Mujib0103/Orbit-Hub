@@ -168,10 +168,10 @@ def index():
                         "mapping": _mapping_summary(entry)})
     courses.sort(key=lambda c: (not c["entry"]["needs_review"], -c["active"], c["entry"]["name"].lower()))
     empty = not calc["courses"] and not agenda["tasks"] and not (rm and rm["summary"]["known"])
-    preview = orbit_identity.guest_transfer_preview(sources.calculator, curriculum)
+    preview = orbit_identity.guest_transfer_preview(sources.calculator)
     return render_template(
         "dasbor/index.html", profile=orbit_identity.profile(), calc=calc, view=view, week=view["weeks"][0],
-        upcoming=[t for t in view["active"]][:5], rm=rm, roadmap_error=roadmap["error"], courses=courses,
+        upcoming=[t for t in view["active"]][:5], rm=rm, roadmap_error=roadmap["error"], roadmap_choose=roadmap["choose"], courses=courses,
         scele=sources.scele(calc["snapshot"]), deadlines=orbit_store.last_sync(data["owner"], "tenggat"),
         empty=empty, transfer=preview, status_labels=ROADMAP_STATUS, mapping_labels=STATUS_LABELS,
         today=modul_focus.today())
@@ -228,7 +228,7 @@ def course(key):
     search = [c for c in reg.search(query) if c != code] if query else []
     agenda_text = entry["tasks"][0]["course"] if entry["tasks"] else (reg.courses[code]["name"] if code else entry["name"])
     return render_template(
-        "dasbor/course.html", entry=entry, rm=rm, grades=grades, tasks=task_view, imported=imported,
+        "dasbor/course.html", entry=entry, rm=rm, roadmap_choose=roadmap["choose"], grades=grades, tasks=task_view, imported=imported,
         scele=scele_state, search=search, query=query, reg=reg, back=safe_return(request.args.get("kembali")),
         mapping_labels=STATUS_LABELS, matched=MATCHED, source_labels=SOURCE_LABELS, status_labels=ROADMAP_STATUS,
         agenda_text=agenda_text, done=sum(1 for t in entry["tasks"] if t["done"]),
@@ -274,14 +274,13 @@ def link():
 def guest_data():
     if not session.get("akun"):
         return redirect(url_for("akun.login"), 303)
-    curriculum = sources.roadmap()["curriculum"]
     if request.method == "POST":
         parts = {p for p in request.form.getlist("bagian") if p in ("roadmap", "agenda")}
         if not parts or request.form.get("setuju") != "ya":
             flash("Pilih data yang ingin disalin dan centang persetujuan.")
             return redirect(url_for(".guest_data"), 303)
         try:
-            result = orbit_identity.guest_transfer(curriculum, parts)
+            result = orbit_identity.guest_transfer(parts)
         except PermissionError as error:
             flash(str(error))
             return redirect(url_for(".guest_data"), 303)
@@ -291,10 +290,12 @@ def guest_data():
         if "agenda" in result:
             bits.append(f"{result['agenda']} tugas Agenda")
         flash("Disalin ke akunmu: " + ", ".join(bits) + ". Data tamu di browser ini tidak dihapus.")
+        if result.get("roadmap_skipped"):
+            flash("Roadmap " + ", ".join(result["roadmap_skipped"]) + " dilewati: data akunmu untuk program itu "
+                  "tidak bisa dibaca, jadi tidak ditimpa.")
         return redirect(url_for(".guest_data"), 303)
-    preview = orbit_identity.guest_transfer_preview(sources.calculator, curriculum)
-    return render_template("dasbor/guest.html", preview=preview, profile=orbit_identity.profile(),
-                           names={c: curriculum.courses[c]["name"] for c in curriculum.courses} if curriculum else {})
+    preview = orbit_identity.guest_transfer_preview(sources.calculator)
+    return render_template("dasbor/guest.html", preview=preview, profile=orbit_identity.profile())
 
 
 # --------------------------------------------------------------------------- SCELE

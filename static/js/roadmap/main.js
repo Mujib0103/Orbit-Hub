@@ -898,6 +898,8 @@ function init(data) {
     const form = e.target.closest("[data-rm-form]");
     if (!form) return;
     e.preventDefault();
+    // Langkah yang mengosongkan banyak data meminta konfirmasi sekali lagi (teks dari server, berisi jumlah).
+    if (form.dataset.rmConfirm && !window.confirm(form.dataset.rmConfirm)) return;
     const body = Object.fromEntries(new FormData(form, e.submitter));
     delete body.csrf;
     delete body.tampilan;

@@ -25,21 +25,22 @@
   <form method="post" class="db-panel db-transfer">
     <input type="hidden" name="csrf" value="{{ session.csrf }}">
     <h2>Roadmap dan Agenda</h2>
-    {%- set r = preview.roadmap %}
-    {%- set differ = r and (r.conflicts or r.plan_conflicts) %}
-    {%- set conflict_note %}{% if differ %} {{ r.conflicts|length + r.plan_conflicts|length }} catatan berbeda dengan akun: <b>nilai akun dipertahankan</b> ({% for c in (r.conflicts + r.plan_conflicts)[:6] %}{{ names.get(c, c) }}{{ ', ' if not loop.last }}{% endfor %}).{% endif %}{% endset %}
-    {%- if r and (r.statuses or r.plan) %}
+    {%- macro roadmap_line(r) -%}
+    <b>Roadmap ({{ r.program_name }}):</b> {% if r.statuses or r.plan %}{{ r.statuses|length }} status dan {{ r.plan|length }} rencana semester baru.{% else %}tidak ada catatan baru.{% endif %}
+    {%- if r.conflicts or r.plan_conflicts %} {{ r.conflicts|length + r.plan_conflicts|length }} catatan berbeda dengan akun: <b>nilai akun dipertahankan</b> ({% for c in (r.conflicts + r.plan_conflicts)[:6] %}{{ r.names.get(c, c) }}{{ ', ' if not loop.last }}{% endfor %}).{% endif %}
+    {%- endmacro %}
+    {%- if preview.roadmap_new %}
     <label class="db-check"><input type="checkbox" name="bagian" value="roadmap" checked>
-      <span><b>Roadmap:</b> {{ r.statuses|length }} status dan {{ r.plan|length }} rencana semester baru.{{ conflict_note }}</span></label>
-    {%- elif differ %}
-    <p class="db-fine"><b>Roadmap:</b> tidak ada catatan baru.{{ conflict_note }}</p>
+      <span>{% for r in preview.roadmap %}{{ roadmap_line(r) }}{% if not loop.last %}<br>{% endif %}{% endfor %}</span></label>
+    {%- else %}
+    {%- for r in preview.roadmap %}<p class="db-fine">{{ roadmap_line(r) }}</p>{% endfor %}
     {%- endif %}
     {%- set a = preview.agenda %}
     {%- if a.new %}
     <label class="db-check"><input type="checkbox" name="bagian" value="agenda" checked>
       <span><b>Agenda:</b> {{ a.new|length }} tugas ({% for t in a.new[:5] %}{{ t.name }}{{ ', ' if not loop.last }}{% endfor %}{% if a.new|length > 5 %}, …{% endif %}).{% if a.skipped %} {{ a.skipped }} dilewati karena tugas yang sama sudah ada.{% endif %}</span></label>
     {%- endif %}
-    {%- if (r and (r.statuses or r.plan)) or a.new %}
+    {%- if preview.roadmap_new or a.new %}
     <label class="db-check db-check--confirm"><input type="checkbox" name="setuju" value="ya" required><span>Saya pemilik data tamu di browser ini dan ingin menyalinnya ke akun ini.</span></label>
     <button class="db-btn db-btn--primary">Salin yang dipilih</button>
     {%- else %}<p class="db-empty">Tidak ada status Roadmap atau tugas Agenda baru untuk disalin.</p>{% endif %}

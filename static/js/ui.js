@@ -32,7 +32,7 @@ export function initMenus(scope = document) {
     if (!root || !panel) return;
 
     // The menu button only exists below this width (see layout.css).
-    const compact = window.matchMedia("(max-width: 46rem)");
+    const compact = window.matchMedia("(max-width: 56rem)");
 
     const setOpen = (open, { returnFocus = false } = {}) => {
       root.dataset.menu = open ? "open" : "closed";
@@ -230,6 +230,26 @@ export function initToastTriggers() {
 }
 
 /* ==========================================================================
+   Declarative confirmation (v4.0, L-10): <form data-confirm="…"> or
+   <button data-confirm="…"> asks before submitting. Replaces inline
+   onsubmit/onclick="return confirm(…)", which a strict CSP would block.
+   Capture phase on document, so a cancelled submit never reaches the
+   page's own submit handlers (e.g. fetch-based forms).
+   ========================================================================== */
+export function initConfirm() {
+  if (!once(document.documentElement, "confirmReady")) return;
+  document.addEventListener("submit", (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    const message = event.submitter?.getAttribute("data-confirm") || form.getAttribute("data-confirm");
+    if (message && !window.confirm(message)) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, true);
+}
+
+/* ==========================================================================
    Tabs (automatic activation, roving tabindex)
    ========================================================================== */
 export function initTabs(scope = document) {
@@ -271,7 +291,7 @@ export function initTabs(scope = document) {
    Entry point
    ========================================================================== */
 export function initUI(scope = document) {
-  for (const init of [initMenus, initDialogs, initTabs, initToastTriggers]) {
+  for (const init of [initMenus, initDialogs, initTabs, initToastTriggers, initConfirm]) {
     try {
       init(scope);
     } catch (error) {

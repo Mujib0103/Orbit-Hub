@@ -231,3 +231,8 @@
   .work-tabs a .icon { display:none; }
   .work-tabs .sky-control { grid-column:1 / -1; }
 }
+/* v4.0 (L-5): di bawah ±360 px lima label tidak muat satu baris (320 px: meluap 20 px). Dua baris 3 + 2,
+   bukan huruf yang lebih kecil dari 12 px. */
+@media (max-width:22.4rem) {
+  .work-tabs { grid-template-columns:repeat(3, auto); justify-content:start; gap:0 1.1rem; }
+}

@@ -7,6 +7,13 @@ Pemakaian dari folder proyek:
     python roadmap_import.py --katalog jalur/ke/specializations.json
     python roadmap_import.py jalur/ke/dataset.json --katalog jalur/ke/specializations.json
 
+Beberapa program studi (mis. IK, SI, AI, IK KKI) dipasang berdampingan dengan ``--prodi KODE``.
+Kode harus sama dengan ``metadata.program`` di dataset; pengguna lalu memilih prodinya sendiri di Roadmap:
+
+    python roadmap_import.py jalur/ke/IS.json --prodi IS        # -> instance/roadmap/programs/IS.json
+    python roadmap_import.py --katalog jalur/ke/katalog-IS.json --prodi IS
+                                                                # -> instance/roadmap/specializations/IS.json
+
 Dataset hasil ekstraksi course.csui.dev belum jelas izin redistribusinya, jadi berkas
 tidak disimpan di repositori. Katalog bidang Galaksi Karier untuk dataset itu memuat label
 turunannya, jadi diperlakukan sama. Setiap anggota tim menyalin keduanya ke ``instance/roadmap/``
@@ -20,6 +27,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 
 from roadmap_engine import CurriculumError, build_curriculum, load_curriculum, read_json
@@ -28,6 +36,10 @@ from roadmap_specialization import CatalogueError, build_catalogue, read_catalog
 ROOT = Path(__file__).resolve().parent
 DEFAULT_TARGET = ROOT / "instance" / "roadmap" / "curriculum.json"
 DEFAULT_CATALOGUE_TARGET = ROOT / "instance" / "roadmap" / "specializations.json"
+# Satu berkas per program studi; nama berkas = kode program (dibaca modul_roadmap.installed_programs).
+PROGRAMS_DIR = ROOT / "instance" / "roadmap" / "programs"
+CATALOGUES_DIR = ROOT / "instance" / "roadmap" / "specializations"
+PROGRAM_CODE = re.compile(r"[A-Za-z0-9_-]{1,32}")
 ALIASES_PATH = ROOT / "data" / "roadmap" / "aliases.json"
 
 
@@ -82,10 +94,12 @@ def record(target, name, source, payload, **extra):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Validasi dan pasang dataset Roadmap Mata Kuliah dan katalog bidangnya.")
     parser.add_argument("dataset", type=Path, nargs="?", help="dataset kurikulum (JSON hasil ekstraksi)")
-    parser.add_argument("--tujuan", type=Path, default=DEFAULT_TARGET, help="lokasi berkas dataset hasil impor")
+    parser.add_argument("--tujuan", type=Path, help="lokasi berkas dataset hasil impor")
     parser.add_argument("--katalog", type=Path, help="katalog bidang Galaksi Karier untuk dataset ini")
-    parser.add_argument("--tujuan-katalog", type=Path, default=DEFAULT_CATALOGUE_TARGET,
-                        help="lokasi berkas katalog hasil impor")
+    parser.add_argument("--tujuan-katalog", type=Path, help="lokasi berkas katalog hasil impor")
+    parser.add_argument("--prodi", metavar="KODE",
+                        help="pasang sebagai salah satu program studi (kode = metadata.program, mis. IS); "
+                             "tanpa ini, dataset dipasang sebagai kurikulum tunggal seperti sebelumnya")
     parser.add_argument("--kurikulum", type=Path,
                         help="dataset untuk memvalidasi katalog bila dataset tidak diimpor bersamaan "
                              "(bawaan: dataset yang sudah terpasang di --tujuan)")
@@ -93,6 +107,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if not args.dataset and not args.katalog:
         parser.error("berikan dataset, --katalog, atau keduanya")
+    if args.prodi is not None and not PROGRAM_CODE.fullmatch(args.prodi):
+        parser.error("--prodi hanya boleh berisi huruf, angka, _ atau - (paling panjang 32)")
+    prodi = args.prodi
+    args.tujuan = args.tujuan or (PROGRAMS_DIR / f"{prodi}.json" if prodi else DEFAULT_TARGET)
+    args.tujuan_katalog = args.tujuan_katalog or (CATALOGUES_DIR / f"{prodi}.json" if prodi else DEFAULT_CATALOGUE_TARGET)
+    dataset_record = f"{prodi}.import.json" if prodi else "import.json"
+    catalogue_record = f"{prodi}.import.json" if prodi else "specializations-import.json"
 
     dataset_payload = None
     if args.dataset:
@@ -105,6 +126,10 @@ def main(argv=None):
         print(summary(curriculum))
         if curriculum.report["errors"]:
             print("\nDataset ditolak karena masih ada galat.", file=sys.stderr)
+            return 1
+        if prodi and curriculum.program != prodi:
+            print(f"\nDataset ini berisi program {curriculum.program}, bukan {prodi}. Periksa berkasnya atau "
+                  f"pakai --prodi {curriculum.program}.", file=sys.stderr)
             return 1
 
     catalogue_payload, cat = None, None
@@ -136,13 +161,13 @@ def main(argv=None):
     if dataset_payload is not None:
         args.tujuan.parent.mkdir(parents=True, exist_ok=True)
         args.tujuan.write_bytes(dataset_payload)
-        record(args.tujuan, "import.json", args.dataset, dataset_payload)
+        record(args.tujuan, dataset_record, args.dataset, dataset_payload)
         print(f"\nDataset dipasang di {args.tujuan}")
     if catalogue_payload is not None:
         target = args.tujuan_katalog
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(catalogue_payload)
-        record(target, "specializations-import.json", args.katalog, catalogue_payload,
+        record(target, catalogue_record, args.katalog, catalogue_payload,
                curriculum_sha256=basis_sha, fields=len(cat["order"]))
         print(f"\nKatalog bidang dipasang di {target}")
     return 0

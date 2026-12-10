@@ -14,3 +14,9 @@ instance/
 # bidang Galaksi Karier untuk dataset itu dipasang di instance/ (lihat docs/ROADMAP_MODULE.md).
 /data/roadmap/specializations.json
 csui_curriculum_complete.json
+# Paket kurikulum multi-prodi hasil ekstraksi (dipasang ke instance/roadmap/programs/ lewat roadmap_import.py --prodi).
+/data/roadmap/*/
+/data/roadmap/master_curriculum.json
+/data/roadmap/course_catalog.json
+/data/roadmap/curriculum_mapping.json
+/data/roadmap/validation_report.md

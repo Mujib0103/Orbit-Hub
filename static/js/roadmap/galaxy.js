@@ -690,6 +690,10 @@ export function initGalaxy(root, data, env = {}) {
   st.cam = { ...targetCamera(), yaw: -0.35 };
   if (!reduced.matches && !st.lite && renderer && scene.view === "galaksi") {
     // Arrival: a short, single approach from slightly farther out. Not repeated, not looping.
+    // v4.0 (L-6): paint once at the final camera first, so the sharp planet sprites exist before the
+    // tween. Mid-tween frames then scale those down (crisp) instead of stretching a small one up
+    // (blurry for ~0.4 s until the camera stopped). The next frame overwrites this one.
+    render();
     const target = { ...st.cam };
     st.cam = { ...target, dist: target.dist * 1.25, yaw: target.yaw - 0.25 };
     animateTo(target);

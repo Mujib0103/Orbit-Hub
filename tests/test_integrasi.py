@@ -184,6 +184,25 @@ class UjiIdentitasBersama(Dasar):
         self.assertEqual(len(self.tasks("tamu/%")), 1)                         # data tamu tidak dihapus
         self.assertEqual(self.statuses("scele/%"), [{"DEMO101": "in_progress"}])   # nilai akun tidak ditimpa
 
+    def test_salin_tamu_melewati_baris_akun_rusak(self):
+        """v4.0 (DI-1): baris Roadmap akun yang tidak terbaca tidak ditimpa oleh salinan tamu; pengguna diberi tahu."""
+        self.add_task(name="Tugas tamu")
+        self.assertEqual(self.set_status("DEMO101", "passed").status_code, 200)
+        self.login(ident=7)
+        self.assertEqual(self.set_status("DEMO102", "passed").status_code, 200)
+        with closing(sqlite3.connect(self.app.config["ORBIT_ROADMAP_DB"])) as db, db:
+            db.execute("UPDATE roadmap_progress SET statuses='{rusak' WHERE owner LIKE 'scele/%'")
+        r = self.client.post("/dashboard/data-tamu", follow_redirects=True,
+                             data={"csrf": self.csrf(), "bagian": ["agenda", "roadmap"], "setuju": "ya"})
+        page = self.text(r)
+        self.assertIn("dilewati", page)
+        self.assertIn("tidak ditimpa", page)
+        with closing(sqlite3.connect(self.app.config["ORBIT_ROADMAP_DB"])) as db:
+            stored = db.execute("SELECT statuses FROM roadmap_progress WHERE owner LIKE 'scele/%'").fetchone()[0]
+        self.assertEqual(stored, "{rusak")                                       # tidak ditimpa
+        self.assertEqual(self.statuses("tamu/%"), [{"DEMO101": "passed"}])      # data tamu tetap
+        self.assertEqual([t[1] for t in self.tasks("scele/%")], ["Tugas tamu"])  # bagian lain tetap disalin
+
     def test_salin_tamu_tanpa_cookie_tamu_ditolak(self):
         fresh = self.app.test_client()
         self.login(fresh)

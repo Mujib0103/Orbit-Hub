@@ -1,0 +1,23 @@
+{#-
+  Several curricula are installed and this owner (SCELE account or guest browser) has not chosen one.
+  SCELE does not report the study program, so Orbit asks instead of guessing. The choice is stored per
+  owner and can be changed from the header at any time; progress stays separate per program.
+-#}
+{% extends "roadmap/app.html" %}
+{% from "roadmap/_macros.html" import program_choices %}
+{% block judul %}Pilih program studi · Roadmap · Orbit Hub{% endblock %}
+{% block rm_root_attrs %}data-view="setup"{% endblock %}
+{% block rm_title %}{{ "Galaksi Karier" if destination == "galaksi" else "Roadmap" }}{% endblock %}
+{% block rm_program %}<p class="rm-top__program"><span>Program studi belum dipilih</span></p>{% endblock %}
+{% block rm_app %}
+<main class="rm-main rm-main--setup" id="rm-main" tabindex="-1">
+  <section class="rm-setup rm-choose" aria-labelledby="rm-choose-title">
+    <p class="rm-setup__kicker">Peta prasyarat</p>
+    <h2 id="rm-choose-title">Kurikulum mana yang kamu jalani?</h2>
+    <p>Orbit tidak membaca program studi dari SCELE, jadi pilih sendiri. Pilihan ini disimpan untuk {{ "akun " ~ session.akun.nama if session.get("akun") else "browser ini" }} dan bisa diganti kapan saja dari kepala halaman Roadmap. Status dan rencana tiap program studi disimpan terpisah.</p>
+    {{ program_choices(None, programs, destination, large=True) }}
+    <p class="rm-choose__note">Dataset hasil ekstraksi, belum dicocokkan dengan peraturan kurikulum resmi. Orbit bukan layanan resmi Universitas Indonesia.</p>
+    <p class="rm-choose__demo">Ingin mencoba dulu tanpa memilih? <a href="{{ url_for('roadmap.index', kurikulum='demo') }}">Buka kurikulum contoh</a> (12 mata kuliah sintetis; statusnya disimpan terpisah).</p>
+  </section>
+</main>
+{% endblock %}

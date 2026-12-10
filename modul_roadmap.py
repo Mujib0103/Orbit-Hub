@@ -9,6 +9,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 import json
 from pathlib import Path
+import re
 import sqlite3
 
 from flask import (Blueprint, abort, current_app, flash, jsonify, redirect, render_template,
@@ -20,7 +21,7 @@ from roadmap_engine import (EVALUATION_LABELS, MAX_PLAN_SEMESTER, STATUS_LABELS,
                             analyse_plan, clean_plan, clean_statuses, evaluate_all,
                             evaluate_course, filter_courses, focus_layout, load_curriculum,
                             merge_statuses, normalise, overview_layout, progress_summary,
-                            search_courses)
+                            read_json, search_courses)
 from roadmap_simulation import (MAX_INPUTS, POSTPONE, SLUGS, TONE_LABELS, make_override, parse_scenario,
                                 replace_override, simulate, suggestions)
 from roadmap_analytics import (DEFAULT_METRIC, DEFAULT_SCOPE, METRICS, SCOPES, build_view, fmt, personal_analysis,
@@ -52,6 +53,30 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_progress (
     settings TEXT NOT NULL,
     updated_at TEXT NOT NULL,
     PRIMARY KEY (owner, program))"""
+# Program studi yang dipilih sendiri oleh pemilik (SCELE tidak memberi tahu program studi).
+CHOICE_SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_choice (
+    owner TEXT PRIMARY KEY,
+    program TEXT NOT NULL,
+    updated_at TEXT NOT NULL)"""
+# Riwayat perubahan progres milik pemilik itu sendiri (v4.0). Hanya ditambah, tidak pernah mengubah
+# roadmap_progress. Kolom ``undo`` hanya terisi bila perubahan mengeluarkan mata kuliah dari rencana,
+# sehingga langkah itu bisa diurungkan satu kali. Dibatasi HISTORY_KEEP baris per pemilik dan program.
+HISTORY_SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner TEXT NOT NULL,
+    program TEXT NOT NULL,
+    at TEXT NOT NULL,
+    action TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    undo TEXT)"""
+HISTORY_KEEP = 50
+HISTORY_SHOWN = 8
+PROGRAM_CODE = re.compile(r"[A-Za-z0-9_-]{1,32}")   # sama dengan roadmap_engine
+STORED_CODE = re.compile(r"[^\x00-\x1f]{1,64}")      # kode tersimpan yang dipertahankan walau tidak dikenali
+
+
+class StoredProgressError(Exception):
+    """Baris progres tersimpan tidak bisa dibaca. Menulis sekarang akan menimpanya, jadi penulisan ditolak."""
 _cache = {}
 # Mode ruang kerja. Dibawa lewat ?tampilan= agar tautan, riwayat browser, dan formulir
 # tanpa JavaScript kembali ke mode yang sama. Nilai lain jatuh ke Peta.
@@ -87,8 +112,157 @@ def sim_link(demo, tokens, **extra):
 
 # --------------------------------------------------------------------------- data kurikulum
 def dataset_path():
+    """Berkas kurikulum tunggal (cara pemasangan lama, satu program studi)."""
     configured = current_app.config.get("ORBIT_ROADMAP_DATA")
     return Path(configured) if configured else Path(current_app.instance_path) / "roadmap" / "curriculum.json"
+
+
+def programs_dir():
+    """Folder kurikulum per program studi: ``instance/roadmap/programs/<KODE>.json`` (di luar Git).
+
+    Bila ``ORBIT_ROADMAP_DATA`` diatur (uji, QA) tanpa ``ORBIT_ROADMAP_PROGRAMS``, aplikasi memakai
+    berkas tunggal itu saja, sehingga data asli di ``instance/`` tidak pernah ikut terbaca.
+    """
+    configured = current_app.config.get("ORBIT_ROADMAP_PROGRAMS")
+    if configured:
+        return Path(configured)
+    if current_app.config.get("ORBIT_ROADMAP_DATA"):
+        return None
+    return Path(current_app.instance_path) / "roadmap" / "programs"
+
+
+def describe(path):
+    """Ringkasan metadata satu berkas kurikulum, disimpan sampai berkasnya berubah.
+
+    Hanya membaca metadata (bukan graf penuh), jadi daftar program studi tetap murah dibangun.
+    """
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        return None
+    key = f"meta:{path}"
+    cached = _cache.get(key)
+    if cached and cached[0] == stamp:
+        return cached[1]
+    try:
+        raw = read_json(path)
+        if not isinstance(raw, dict):
+            raise ValueError("isi berkas bukan objek JSON")
+        meta = raw.get("metadata") if isinstance(raw.get("metadata"), dict) else {}
+        # Aturan yang sama dengan roadmap_engine.build_curriculum, agar kode di sini cocok dengan
+        # ``Curriculum.program`` yang dipakai sebagai kunci progres.
+        code = str(meta.get("program") or "KURIKULUM")
+        if not PROGRAM_CODE.fullmatch(code):
+            code = "KURIKULUM"
+        info = {"code": code, "name": str(meta.get("program_name") or code), "path": path,
+                "courses": len(raw.get("courses") or ()), "partner": partner_period(raw), "error": None}
+    except (OSError, ValueError, CurriculumError) as error:
+        info = {"code": None, "name": path.name, "path": path, "courses": 0, "partner": None, "error": str(error)}
+    _cache[key] = (stamp, info)
+    return info
+
+
+def partner_period(raw):
+    """Periode kampus mitra (mis. IK KKI) apa adanya dari dataset: semester dan nama kampus. Bukan
+    semester kosong: dataset tidak memuat mata kuliah atau aturan kelulusan untuk periode itu."""
+    period = raw.get("partner_period")
+    if not isinstance(period, dict):
+        return None
+    semesters = [s for s in period.get("semesters") or () if type(s) is int]
+    names = [u["name"] for u in period.get("universities") or ()
+             if isinstance(u, dict) and isinstance(u.get("name"), str)]
+    return {"semesters": semesters, "universities": names} if semesters or names else None
+
+
+def installed_programs():
+    """({kode: ringkasan}, [masalah]) untuk semua kurikulum yang terpasang, urut nama program.
+
+    Berkas di folder program harus bernama sama dengan kode programnya (``IS.json`` berisi IS);
+    berkas lain di folder itu (catatan impor, README) diabaikan. Berkas tunggal lama ikut dipakai
+    bila programnya belum ada di folder, jadi pemasangan satu program tetap bekerja seperti dulu.
+    """
+    found, problems = {}, []
+    folder = programs_dir()
+    if folder is not None and folder.is_dir():
+        for path in sorted(folder.glob("*.json")):
+            if not PROGRAM_CODE.fullmatch(path.stem):
+                continue
+            info = describe(path)
+            if info is None:
+                continue
+            if info["error"]:
+                problems.append(f"{path.name}: {info['error']}")
+            elif info["code"] != path.stem:
+                problems.append(f"{path.name} berisi program {info['code']}; nama berkas harus sama dengan kode program.")
+            else:
+                found[info["code"]] = info
+    single = describe(dataset_path())
+    if single and single["error"]:
+        problems.append(single["error"] if not found else f"{dataset_path().name}: {single['error']}")
+    elif single and single["code"] not in found:
+        found[single["code"]] = single
+    return dict(sorted(found.items(), key=lambda item: item[1]["name"].lower())), problems
+
+
+def owner_programs(owner):
+    """(pilihan tersimpan atau None, {program yang punya progres}) milik pemilik ini. Hanya membaca."""
+    path = store_path()
+    if not path.exists():
+        return None, set()
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=10)) as con:
+            tables = {row[0] for row in con.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            choice = (con.execute("SELECT program FROM roadmap_choice WHERE owner=?", (owner,)).fetchone()
+                      if "roadmap_choice" in tables else None)
+            saved = ({row[0] for row in con.execute("SELECT program FROM roadmap_progress WHERE owner=?", (owner,))}
+                     if "roadmap_progress" in tables else set())
+    except sqlite3.Error:
+        return None, set()
+    return (choice[0] if choice else None), saved
+
+
+def active_program(programs, owner=None):
+    """Kode program studi aktif untuk pemilik ini, atau None bila ia perlu memilih dulu.
+
+    SCELE tidak memberi tahu program studi, jadi Orbit tidak menebaknya dari akun. Urutan:
+    satu-satunya program yang terpasang; pilihan tersimpan; satu-satunya program tempat pemilik
+    ini sudah punya progres (data miliknya sendiri, mis. dari sebelum ada pilihan prodi).
+    """
+    if not programs:
+        return None
+    if len(programs) == 1:
+        return next(iter(programs))
+    choice, saved = owner_programs(owner or akademik.owner())
+    if choice in programs:
+        return choice
+    saved = [code for code in programs if code in saved]
+    return saved[0] if len(saved) == 1 else None
+
+
+def save_choice(owner, program):
+    path = store_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(path, timeout=10)) as con:
+        con.execute(CHOICE_SCHEMA)
+        con.execute("INSERT INTO roadmap_choice VALUES (?,?,?) ON CONFLICT(owner) DO UPDATE SET "
+                    "program=excluded.program, updated_at=excluded.updated_at",
+                    (owner, program, datetime.now(timezone.utc).isoformat(timespec="seconds")))
+        con.commit()
+
+
+def adopt_choice(source, target):
+    """Salin pilihan program ``source`` ke ``target`` bila ``target`` belum memilih. True bila disalin."""
+    choice, _ = owner_programs(source)
+    if not choice or owner_programs(target)[0]:
+        return False
+    save_choice(target, choice)
+    return True
+
+
+def needs_choice(owner=None):
+    """True bila beberapa program terpasang dan pemilik ini belum punya program aktif."""
+    programs, _ = installed_programs()
+    return len(programs) > 1 and active_program(programs, owner) is None
 
 
 def wants_demo():
@@ -97,9 +271,22 @@ def wants_demo():
     return (value or request.values.get("kurikulum")) == "demo"
 
 
-def load(demo):
-    """(kurikulum, data turunan, pesan galat). Hasil disimpan di memori sampai berkas berubah."""
-    path = DEMO_PATH if demo else dataset_path()
+def load(demo, owner=None):
+    """(kurikulum, data turunan, pesan galat) untuk program studi aktif milik pemilik ini.
+
+    (None, None, None) berarti belum ada kurikulum, ATAU beberapa program terpasang dan pemilik
+    belum memilih (lihat ``needs_choice``). Hasil disimpan di memori sampai berkasnya berubah.
+    """
+    if demo:
+        return load_path(DEMO_PATH)
+    programs, problems = installed_programs()
+    code = active_program(programs, owner)
+    if code is None:
+        return None, None, ("; ".join(problems) or None) if not programs else None
+    return load_path(programs[code]["path"])
+
+
+def load_path(path):
     try:
         stamp = path.stat().st_mtime_ns
     except OSError:
@@ -142,15 +329,32 @@ def clean_settings(raw):
     return {"target_credits": target if type(target) is int and 1 <= target <= 40 else None}
 
 
+def kept_entries(raw, curriculum):
+    """Entri tersimpan untuk kode yang TIDAK ada di kurikulum aktif (mis. setelah berkas kurikulum diganti).
+
+    Entri ini tidak ditampilkan dan tidak dihitung, tetapi ditulis kembali apa adanya pada setiap perubahan,
+    sehingga mengganti dataset tidak pernah menghapus progres lama secara diam-diam (temuan audit v4 DI-1).
+    """
+    if not isinstance(raw, dict):
+        return {}
+    return {code: value for code, value in raw.items()
+            if isinstance(code, str) and STORED_CODE.fullmatch(code) and code not in curriculum.courses}
+
+
 def parse_row(row, curriculum):
+    """Baris tersimpan -> progres bersih + ``kept`` (entri tak dikenali) + ``corrupt`` (JSON tak terbaca)."""
     if not row:
-        return {"statuses": {}, "plan": {}, "settings": clean_settings({})}
+        return {"statuses": {}, "plan": {}, "settings": clean_settings({}),
+                "kept": {"statuses": {}, "plan": {}}, "corrupt": False}
     try:
         statuses, plan, settings = (json.loads(value) for value in row)
-    except ValueError:
-        statuses, plan, settings = {}, {}, {}
+        corrupt = not (isinstance(statuses, dict) and isinstance(plan, dict) and isinstance(settings, dict))
+    except (TypeError, ValueError):
+        statuses, plan, settings, corrupt = {}, {}, {}, True
     return {"statuses": clean_statuses(statuses, curriculum), "plan": clean_plan(plan, curriculum),
-            "settings": clean_settings(settings)}
+            "settings": clean_settings(settings),
+            "kept": {"statuses": kept_entries(statuses, curriculum), "plan": kept_entries(plan, curriculum)},
+            "corrupt": corrupt}
 
 
 def read_progress(curriculum, owner=None):
@@ -170,23 +374,110 @@ def read_progress(curriculum, owner=None):
     return parse_row(row, curriculum)
 
 
-def change_progress(curriculum, mutate, owner=None):
-    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup. ``owner``: lihat read_progress."""
+def removal_undo(before, progress):
+    """Catatan untuk mengurungkan pengeluaran dari rencana: entri yang hilang + status yang ikut berubah."""
+    removed = {code: entry for code, entry in before["plan"].items() if code not in progress["plan"]}
+    if not removed:
+        return None
+    changed = {code: [before["statuses"].get(code, "unknown"), progress["statuses"].get(code, "unknown")]
+               for code in removed
+               if before["statuses"].get(code, "unknown") != progress["statuses"].get(code, "unknown")}
+    return {"plan": removed, "statuses": changed}
+
+
+def change_progress(curriculum, mutate, owner=None, action="ubah"):
+    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup. ``owner``: lihat read_progress.
+
+    v4.0: entri yang tidak dikenali kurikulum aktif ditulis kembali apa adanya; baris yang tidak bisa dibaca
+    tidak pernah ditimpa (StoredProgressError); setiap perubahan dicatat di roadmap_history milik pemilik.
+    """
     path = store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     owner = owner or akademik.owner()
     with closing(sqlite3.connect(path, timeout=10)) as con:
         con.execute(SCHEMA)
+        con.execute(HISTORY_SCHEMA)
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT statuses, plan, settings FROM roadmap_progress WHERE owner=? AND program=?",
                           (owner, curriculum.program)).fetchone()
         progress = parse_row(row, curriculum)
+        if progress["corrupt"]:
+            con.rollback()
+            raise StoredProgressError
+        before = {"statuses": dict(progress["statuses"]), "plan": dict(progress["plan"])}
         message = mutate(progress)
+        kept = progress["kept"]
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         con.execute(
             "INSERT INTO roadmap_progress VALUES (?,?,?,?,?,?) ON CONFLICT(owner, program) DO UPDATE SET "
             "statuses=excluded.statuses, plan=excluded.plan, settings=excluded.settings, updated_at=excluded.updated_at",
-            (owner, curriculum.program, json.dumps(progress["statuses"]), json.dumps(progress["plan"]),
-             json.dumps(progress["settings"]), datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            (owner, curriculum.program, json.dumps({**kept["statuses"], **progress["statuses"]}),
+             json.dumps({**kept["plan"], **progress["plan"]}), json.dumps(progress["settings"]), stamp))
+        undo = removal_undo(before, progress)
+        con.execute("INSERT INTO roadmap_history(owner, program, at, action, summary, undo) VALUES (?,?,?,?,?,?)",
+                    (owner, curriculum.program, stamp, action, str(message)[:200],
+                     json.dumps(undo) if undo else None))
+        con.execute("DELETE FROM roadmap_history WHERE owner=? AND program=? AND id NOT IN "
+                    "(SELECT id FROM roadmap_history WHERE owner=? AND program=? ORDER BY id DESC LIMIT ?)",
+                    (owner, curriculum.program, owner, curriculum.program, HISTORY_KEEP))
+        con.commit()
+    return progress, message
+
+
+def read_history(curriculum, owner=None, limit=HISTORY_SHOWN):
+    """Riwayat terbaru milik pemilik aktif (hanya baca). ``undo`` = id baris yang bisa diurungkan, atau None."""
+    path = store_path()
+    if not path.exists():
+        return {"items": [], "undo": None}
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=10)) as con:
+            rows = con.execute("SELECT id, at, action, summary, undo FROM roadmap_history WHERE owner=? AND program=? "
+                               "ORDER BY id DESC LIMIT ?", (owner or akademik.owner(), curriculum.program, limit)).fetchall()
+    except sqlite3.Error:
+        return {"items": [], "undo": None}
+    items = [{"id": r[0], "at": r[1], "action": r[2], "summary": r[3]} for r in rows]
+    # Hanya langkah TERAKHIR yang bisa diurungkan, dan hanya bila langkah itu mengeluarkan dari rencana.
+    return {"items": items, "undo": rows[0][0] if rows and rows[0][4] else None}
+
+
+def undo_removal(curriculum, owner=None):
+    """Kembalikan entri rencana dari langkah terakhir. Status hanya dikembalikan bila belum diubah lagi."""
+    path = store_path()
+    owner = owner or akademik.owner()
+    if not path.exists():
+        return None
+    with closing(sqlite3.connect(path, timeout=10)) as con:
+        try:
+            row = con.execute("SELECT id, undo FROM roadmap_history WHERE owner=? AND program=? ORDER BY id DESC LIMIT 1",
+                              (owner, curriculum.program)).fetchone()
+        except sqlite3.Error:
+            return None
+    if not row or not row[1]:
+        return None
+    try:
+        record = json.loads(row[1])
+        removed, changed = dict(record["plan"]), dict(record["statuses"])
+    except (TypeError, ValueError, KeyError):
+        return None
+
+    def apply(progress):
+        restored = 0
+        for code, entry in clean_plan(removed, curriculum).items():
+            if code in progress["plan"]:
+                continue
+            progress["plan"][code] = entry
+            restored += 1
+            was, became = (changed.get(code) or [None, None])[:2]
+            if was and progress["statuses"].get(code, "unknown") == became:
+                if was == "unknown":
+                    progress["statuses"].pop(code, None)
+                elif was in STATUSES:
+                    progress["statuses"][code] = was
+        return f"{restored} mata kuliah dikembalikan ke rencana."
+    progress, message = change_progress(curriculum, apply, owner, action="urungkan")
+    # Langkah yang sudah diurungkan tidak bisa diurungkan lagi.
+    with closing(sqlite3.connect(path, timeout=10)) as con:
+        con.execute("UPDATE roadmap_history SET undo=NULL WHERE id=?", (row[0],))
         con.commit()
     return progress, message
 
@@ -250,6 +541,7 @@ def course_view(curriculum, derived, code, progress, demo=False):
 
 def common_context(curriculum, progress, demo):
     tokens = [override.token for override in scenario_from_request(curriculum)[0]]
+    programs = {} if demo else installed_programs()[0]
     return {
         "scenario_tokens": tokens,
         "sim_url": lambda tokens=tokens, **extra: sim_link(demo, tokens, **extra),
@@ -266,6 +558,14 @@ def common_context(curriculum, progress, demo):
         "max_semester": MAX_PLAN_SEMESTER,
         "settings": progress["settings"],
         "workspace": workspace_mode(request.args.get("tampilan")),
+        # Program studi yang terpasang, untuk pengalih prodi di kepala halaman (tidak di mode demo).
+        "programs": programs,
+        "partner": programs.get(curriculum.program, {}).get("partner"),
+        # v4.0: riwayat + urungkan satu langkah, dan entri tersimpan yang tidak dikenali kurikulum ini.
+        "history": read_history(curriculum),
+        "history_keep": HISTORY_KEEP,
+        "kept_count": len(progress.get("kept", {}).get("statuses", {})) + len(progress.get("kept", {}).get("plan", {})),
+        "stored_unreadable": progress.get("corrupt", False),
     }
 
 
@@ -436,13 +736,19 @@ def grouped_codes(curriculum, codes):
 
 
 # --------------------------------------------------------------------------- Career Galaxy (v2.3)
-def catalogue_path(demo):
-    """Demo: katalog sintetis di repositori. Asli: ``instance/roadmap/specializations.json`` (di luar Git),
-    dipasang dengan ``python roadmap_import.py --katalog …``; dapat diganti lewat ``ORBIT_ROADMAP_SPECIALIZATIONS``."""
+def catalogue_path(demo, program=None):
+    """Demo: katalog sintetis di repositori. Asli (di luar Git, dipasang dengan ``roadmap_import.py``):
+    ``instance/roadmap/specializations/<PROGRAM>.json`` per program studi, atau berkas bersama lama
+    ``instance/roadmap/specializations.json``. ``ORBIT_ROADMAP_SPECIALIZATIONS`` mengganti keduanya."""
     if demo:
         return DEMO_SPECIALIZATIONS_PATH
     configured = current_app.config.get("ORBIT_ROADMAP_SPECIALIZATIONS")
-    return Path(configured) if configured else Path(current_app.instance_path) / "roadmap" / "specializations.json"
+    if configured:
+        return Path(configured)
+    base = Path(current_app.instance_path) / "roadmap"
+    if program and PROGRAM_CODE.fullmatch(program) and (base / "specializations" / f"{program}.json").is_file():
+        return base / "specializations" / f"{program}.json"
+    return base / "specializations.json"
 
 
 def catalogue(curriculum, demo):
@@ -452,16 +758,22 @@ def catalogue(curriculum, demo):
     (kurasi + validasi), tidak pernah status pribadi, jadi aman dibagi antarpengguna di memori.
     Mode demo selalu memakai katalog sintetis, sehingga kode asli tidak pernah tampil di sana.
     """
-    path = catalogue_path(demo)
+    path = catalogue_path(demo, curriculum.program)
     try:
         stamp = path.stat().st_mtime_ns
     except OSError:
         stamp = None
-    key = f"catalogue:{path}"
+    key = f"catalogue:{path}:{curriculum.program}"
     cached = _cache.get(key)
     if cached and cached[0] == stamp and cached[1] is curriculum:
         return cached[2]
     result = load_catalogue(path, curriculum)
+    shared = not demo and not current_app.config.get("ORBIT_ROADMAP_SPECIALIZATIONS") \
+        and path.name == "specializations.json"
+    if shared and result["program"] != curriculum.program:
+        # Berkas bersama lama disusun untuk program lain (mis. IK): bagi program ini katalognya
+        # memang belum dipasang. Bidang program lain tidak pernah dipinjam, walau kodenya sama.
+        result = load_catalogue(path.parent / "specializations" / f"{curriculum.program}.json", curriculum)
     result["base"] = {fid: build_pathway(curriculum, field) for fid, field in result["fields"].items()}
     _cache[key] = (stamp, curriculum, result)
     return result
@@ -713,12 +1025,37 @@ def galaxy_title(curriculum, view):
 
 
 # --------------------------------------------------------------------------- rute
+def unavailable(error, destination="index"):
+    """Halaman saat kurikulum belum bisa dibuka: pilih program studi, atau cara memasang dataset."""
+    if needs_choice():
+        programs, _ = installed_programs()
+        return render_template("roadmap/choose.html", programs=programs, destination=destination), 200
+    return render_template("roadmap/missing.html", error=error, dataset=dataset_path().name), 200
+
+
+@bp.post("/prodi")
+def choose_program():
+    """Simpan program studi pilihan pemilik aktif. Progres tiap program tetap terpisah."""
+    programs, _ = installed_programs()
+    code = request.form.get("prodi", "")
+    if code not in programs:
+        flash("Program studi itu tidak terpasang di komputer ini.")
+        return redirect(url_for(".index"), 303)
+    owner = akademik.owner()
+    changed = active_program(programs, owner) != code
+    save_choice(owner, code)
+    if changed:
+        flash(f"Roadmap sekarang memakai kurikulum {programs[code]['name']}. "
+              "Status dan rencana program studi lain tetap tersimpan terpisah.")
+    return redirect(url_for(".galaxy" if request.form.get("tujuan") == "galaksi" else ".index"), 303)
+
+
 @bp.get("/")
 def index():
     demo = request.args.get("kurikulum") == "demo"
     curriculum, derived, error = load(demo)
     if curriculum is None:
-        return render_template("roadmap/missing.html", error=error, dataset=dataset_path().name), 200
+        return unavailable(error)
     if "tambah" in request.args:
         return add_to_scenario(curriculum, demo)
     progress = read_progress(curriculum)
@@ -830,14 +1167,15 @@ def galaxy():
     demo = request.args.get("kurikulum") == "demo"
     curriculum, derived, error = load(demo)
     if curriculum is None:
-        return render_template("roadmap/missing.html", error=error, dataset=dataset_path().name), 200
+        return unavailable(error, "galaksi")
     progress = read_progress(curriculum)
     cat = catalogue(curriculum, demo)
     if not cat["order"]:
         # Kurikulum ada, katalognya belum (atau tak satu bidang pun lolos validasi): jelaskan cara
         # memasangnya. Tidak ada bidang tebakan dan tidak ada kanvas kosong.
         return render_template("roadmap/galaxy_setup.html", **common_context(curriculum, progress, demo),
-                               error=catalogue_problem(cat), catalogue_file=catalogue_path(demo).name), 200
+                               error=catalogue_problem(cat),
+                               catalogue_file=catalogue_path(demo, curriculum.program).name), 200
     view = galaxy_view(curriculum, derived, progress, demo, cat, galaxy_state(curriculum, cat, request.args))
     return render_template("roadmap/galaxy.html", **common_context(curriculum, progress, demo), gx=view,
                            page_title=galaxy_title(curriculum, view), stage_title=galaxy_stage_title(view),
@@ -934,6 +1272,33 @@ def bad_request(message):
     abort(400)
 
 
+@bp.errorhandler(StoredProgressError)
+def stored_progress_unreadable(_error):
+    message = ("Data Roadmap tersimpan untuk program ini tidak bisa dibaca, jadi Orbit tidak menimpanya. "
+               "Tidak ada perubahan yang disimpan.")
+    if request.is_json:
+        return jsonify(error=message), 409
+    flash(message)
+    return redirect(url_for(".index", **({"kurikulum": "demo"} if wants_demo() else {})), 303)
+
+
+@bp.get("/ekspor")
+def export():
+    """Unduh progres Roadmap milik pemilik aktif untuk program aktif (JSON). Hanya baca."""
+    curriculum, _ = required_curriculum()
+    progress = read_progress(curriculum)
+    body = {"format": "orbit-hub.roadmap-progress.v1", "program": curriculum.program,
+            "program_name": curriculum.program_name, "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "statuses": progress["statuses"], "plan": progress["plan"],
+            "target_credits": progress["settings"]["target_credits"],
+            # Entri untuk kode yang tidak ada di kurikulum aktif ikut diekspor apa adanya.
+            "not_in_current_curriculum": progress["kept"]}
+    response = current_app.response_class(json.dumps(body, ensure_ascii=False, indent=2), mimetype="application/json")
+    name = f"orbit-roadmap-{curriculum.program}{'-demo' if wants_demo() else ''}.json"
+    response.headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
+
+
 @bp.post("/status")
 def status():
     curriculum, derived = required_curriculum()
@@ -948,7 +1313,7 @@ def status():
         else:
             progress["statuses"][code] = value
         return f"Status {curriculum.courses[code]['name']}: {STATUS_LABELS[value]}."
-    progress, message = change_progress(curriculum, apply)
+    progress, message = change_progress(curriculum, apply, action="status")
     return respond(curriculum, derived, progress, code, message)
 
 
@@ -983,10 +1348,15 @@ def plan():
             return bad_request("Target SKS harus berupa angka.")
         if target is not None and not 1 <= target <= 40:
             return bad_request("Target SKS per semester harus 1–40.")
-    elif action not in ("tambah", "pindah", "hapus", "kosongkan"):
+    elif action not in ("tambah", "pindah", "hapus", "kosongkan", "urungkan"):
         return bad_request("Aksi rencana tidak dikenal.")
     if action == "kosongkan" and data.get("konfirmasi") not in ("ya", True):
         return bad_request("Konfirmasi dulu sebelum mengosongkan rencana.")
+    if action == "urungkan":
+        done = undo_removal(curriculum)
+        if done is None:
+            return bad_request("Tidak ada langkah yang bisa diurungkan.")
+        return respond(curriculum, derived, done[0], None, done[1])
 
     def apply(progress):
         plan_ = progress["plan"]
@@ -1001,17 +1371,17 @@ def plan():
             return f"{curriculum.courses[code]['name']} direncanakan di semester {semester}."
         if action == "hapus":
             remove_from_plan(progress, code)
-            return f"{curriculum.courses[code]['name']} dikeluarkan dari rencana."
+            return f"{curriculum.courses[code]['name']} dikeluarkan dari rencana. Bisa diurungkan."
         if action == "kosongkan":
             for other in list(plan_):
                 remove_from_plan(progress, other)
-            return "Rencana dikosongkan. Status lulus dan sedang diambil tidak diubah."
+            return "Rencana dikosongkan. Status lulus dan sedang diambil tidak diubah. Bisa diurungkan."
         if action == "target":
             progress["settings"]["target_credits"] = target
             return "Target SKS disimpan sebagai preferensi pribadi." if target else "Target SKS dihapus."
         raise ValueError
     try:
-        progress, message = change_progress(curriculum, apply)
+        progress, message = change_progress(curriculum, apply, action=f"rencana-{action}")
     except ValueError:
         return bad_request("Mata kuliah ini belum ada di rencana.")
     return respond(curriculum, derived, progress, code if action in ("tambah", "pindah", "hapus") else None, message)
@@ -1032,5 +1402,5 @@ def import_local():
     def apply(progress):
         progress["statuses"], added = merge_statuses(progress["statuses"], incoming)
         return f"{added} status dari browser ini ditambahkan. Status yang sudah ada tidak ditimpa."
-    progress, message = change_progress(curriculum, apply)
+    progress, message = change_progress(curriculum, apply, action="impor")
     return respond(curriculum, derived, progress, None, message)

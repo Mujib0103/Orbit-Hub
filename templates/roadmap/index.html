@@ -1,5 +1,5 @@
 {% extends "roadmap/app.html" %}
-{% from "roadmap/_macros.html" import sprite, status_icon, glyph %}
+{% from "roadmap/_macros.html" import sprite, status_icon, glyph, program_line, partner_note %}
 {% from "components/icons.html" import icon %}
 {% block judul %}Roadmap Mata Kuliah · Orbit Hub{% endblock %}
 {% block skrip %}<script type="module" src="{{ url_for('static', filename='js/roadmap/main.js') }}"></script>{% endblock %}
@@ -23,7 +23,7 @@
 {% block rm_before %}{{ sprite() }}{% endblock %}
 
 {% block rm_program %}
-<p class="rm-top__program" title="{{ cur.program_name }}"><span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>
+{{ program_line(cur, programs, demo) }}
 {% endblock %}
 
 {% block rm_search %}
@@ -312,6 +312,7 @@
       {%- endif %}
       <dl class="rm-source__grid">
         <div><dt>Program</dt><dd>{{ cur.program_name }} ({{ cur.program }})</dd></div>
+        {%- if partner %}<div><dt>Periode kampus mitra</dt><dd>{{ partner_note(partner) }}</dd></div>{% endif %}
         <div><dt>Isi</dt><dd>{{ stats.courses }} mata kuliah · {{ stats.mandatory }} wajib · {{ stats.electives }} pilihan · {{ stats.direct_edges }} relasi langsung</dd></div>
         {%- if meta.source_sha256 %}<div><dt>Sidik berkas sumber</dt><dd><code>{{ meta.source_sha256[:16] }}…</code></dd></div>{% endif %}
         <div><dt>Validasi</dt><dd>{{ cur.report.errors|length }} galat · {{ cur.report.warnings|length }} peringatan · {{ 'tanpa siklus' if cur.report.acyclic else 'ada siklus' }}</dd></div>

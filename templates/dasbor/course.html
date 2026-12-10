@@ -105,6 +105,8 @@
         <h3 class="db-sub">Bidang terkait</h3>
         <ul class="db-list" role="list">{% for f in rm.fields %}<li><a href="{{ f.url }}">{{ f.name }}</a> <span>· {{ f.role }}</span></li>{% endfor %}</ul>
         {%- endif %}
+        {%- elif entry.code and roadmap_choose %}
+        <p class="db-empty">Program studi belum dipilih. <a href="{{ url_for('roadmap.index') }}">Pilih di Roadmap</a> untuk melihat prasyarat dan rencana.</p>
         {%- elif entry.code %}
         <p class="db-empty">Dataset kurikulum belum dipasang.</p>
         {%- else %}

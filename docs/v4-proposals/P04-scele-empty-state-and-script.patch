@@ -1,0 +1,29 @@
+diff --git a/templates/scele.html b/templates/scele.html
+--- a/templates/scele.html
++++ b/templates/scele.html
+@@ -30,8 +30,11 @@
+     </tbody></table></div></section>
+   {% else %}<p class="muted">Buku nilai belum menampilkan komponen untuk kelas ini. Kamu bisa menambahkannya di kalkulator.</p>{% endfor %}
+ </div></details>
+-{% else %}<p class="muted">Belum ada mata kuliah yang terdaftar di akun ini.</p>{% endfor %}
++{% else %}<section class="sheet empty"><span class="round-icon">{{ icon('download') }}</span><h2>SCELE belum mengembalikan kelas</h2>
++  <p>Sinkronisasi selesai, tetapi akun ini belum terdaftar di kelas mana pun menurut SCELE. Bila kamu sudah terdaftar, coba sinkronkan lagi nanti. Sementara itu, nilai bisa diisi sendiri di kalkulator.</p>
++  <a class="small-link" href="{{ url_for('akademik.index') }}">Buka kalkulator IP {{ icon('arrow-right') }}</a>
++</section>{% endfor %}
+ </div>
+ {% endif %}
+ {% endblock %}
+-{% block skrip %}<script type="module">document.querySelector('#sync-form')?.addEventListener('submit',event=>{const button=event.currentTarget.querySelector('button');button.disabled=true;button.textContent='Mengambil nilai…';});</script>{% endblock %}
++{% block skrip %}<script type="module" src="{{ url_for('static', filename='js/scele_sync.js') }}"></script>{% endblock %}
+diff --git a/static/js/scele_sync.js b/static/js/scele_sync.js
+new file mode 100644
+--- /dev/null
++++ b/static/js/scele_sync.js
+@@ -0,0 +1,7 @@
++// Nilai SCELE: show progress on the sync button. Moved out of an inline <script> (v4.0, L-3) so a
++// strict Content-Security-Policy does not need 'unsafe-inline' for scripts.
++document.querySelector("#sync-form")?.addEventListener("submit", (event) => {
++  const button = event.currentTarget.querySelector("button");
++  button.disabled = true;
++  button.textContent = "Mengambil nilai…";
++});

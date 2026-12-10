@@ -184,6 +184,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -215,14 +216,16 @@
   display: none;
 }
 
-@media (max-width: 46rem) {
+@media (max-width: 56rem) {
   .site-header .theme-switch__label {
     display: inline;
   }
 }
 
-/* ---------- Compact header (phones, narrow windows, 200% zoom) ---------- */
-@media (max-width: 46rem) {
+/* ---------- Compact header (phones, tablets, narrow windows, 200% zoom) ---
+   56rem: below this the six links + theme switch no longer fit on one row
+   (v4 audit H-4: 768px overflowed by 6px and "Cara kerja" wrapped). */
+@media (max-width: 56rem) {
   .site-header__bar {
     padding-inline-start: var(--space-4);
   }
@@ -352,6 +355,16 @@
   border-block-start: var(--border-width) solid var(--color-border-subtle);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+/* v4.0 (M-4): langit.js un-hides the "Jeda langit" toggle after load, which grew the footer by one
+   row (CLS 0.19 on short pages). Hold its space from the first paint while it is still hidden — only
+   where the script will reveal it: JS on, motion allowed, sky present. Invisible = not focusable. */
+@media (prefers-reduced-motion: no-preference) {
+  .con-js:has(#langit-situs) .site-footer__base .sky-toggle[hidden] {
+    display: inline-block !important;  /* overrides base.css [hidden]{display:none!important}, here only */
+    visibility: hidden;
+  }
 }
 
 .site-footer .brand {

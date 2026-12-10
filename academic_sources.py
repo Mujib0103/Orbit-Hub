@@ -54,12 +54,16 @@ def agenda(owner):
 
 
 def roadmap():
-    """Kurikulum ASLI yang dipasang (bukan demo) + status/rencana pemilik aktif, atau None."""
+    """Kurikulum ASLI (bukan demo) dari program studi aktif + status/rencana pemilik aktif, atau None.
+
+    ``choose`` True: beberapa program studi terpasang dan pemilik belum memilih di Roadmap.
+    """
     curriculum, derived, error = modul_roadmap.load(False)
     if curriculum is None:
-        return {"curriculum": None, "derived": None, "progress": None, "error": error}
+        return {"curriculum": None, "derived": None, "progress": None, "error": error,
+                "choose": modul_roadmap.needs_choice()}
     return {"curriculum": curriculum, "derived": derived, "progress": modul_roadmap.read_progress(curriculum),
-            "error": None}
+            "error": None, "choose": False}
 
 
 def scele(snapshot):

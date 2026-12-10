@@ -956,6 +956,9 @@
   background: color-mix(in srgb, var(--color-accent) 12%, var(--color-raised));
   box-shadow: var(--shadow-glow);
 }
+.simpul[aria-pressed="true"] .simpul__status {
+  color: var(--color-text-secondary);  /* muted ink on the accent tint was 4.39:1 in light (v4.0) */
+}
 
 .simpul[data-rel="up"] {
   border-color: var(--color-cyan);
@@ -965,8 +968,16 @@
   border-color: var(--color-accent-line);
 }
 
+/* v4.0 (as Roadmap H-5): unrelated nodes recede by surface and border, not opacity, so their text stays
+   readable (opacity 0.5 dropped the status label to ~2:1). */
 .peta[data-selected] .simpul:not([aria-pressed="true"]):not([data-rel]) {
-  opacity: 0.5;
+  background: transparent;
+  border-color: var(--color-border-subtle);
+  border-style: dashed;
+  color: var(--color-text-secondary);
+}
+.peta[data-selected] .simpul:not([aria-pressed="true"]):not([data-rel]) .simpul__kode {
+  filter: saturate(0.35);
 }
 
 .simpul:focus-visible {
