@@ -1,0 +1,12 @@
+diff --git a/konten.py b/konten.py
+--- a/konten.py
++++ b/konten.py
+@@ -12,7 +12,7 @@
+     {
+         "slug": "roadmap",
+         "judul": "Roadmap Mata Kuliah",
+-        "ringkasan": "Telusuri prasyarat dan mata kuliah lanjutan, tandai statusmu, lalu susun rencana semester.",
++        "ringkasan": "Telusuri prasyarat dan mata kuliah lanjutan, susun rencana semester, dan jelajahi bidang minat di Galaksi Karier.",
+         "pengantar": "Beberapa mata kuliah memiliki prasyarat yang perlu kamu selesaikan lebih dulu. Pilih satu mata kuliah untuk menyorot prasyarat dan mata kuliah yang dibukanya, cari jalur antara dua mata kuliah, lalu susun rencana semester pribadi. Data kurikulum hasil ekstraksi belum diverifikasi terhadap peraturan resmi.",
+         "ilustrasi": "roadmap",
+         "tujuan": "roadmap.index"

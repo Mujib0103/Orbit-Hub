@@ -1,0 +1,32 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -76,8 +76,19 @@
+ | `data_scele.py` | Membaca data dari SCELE dan mengonversi skala nilai |
+ | `akademik.py` | Halaman akademik, penyimpanan SQLite dan sinkronisasi |
+ | `kalkulator.py` | Pemilihan nilai terbaik, IP semester dan perencana target C |
++| `modul_focus.py`, `focus_engine.py` | Agenda Penilaian: tugas, prioritas, dan beban mingguan |
++| `modul_roadmap.py`, `roadmap_*.py` | Roadmap Mata Kuliah, simulasi, analisis, dan Galaksi Karier |
++| `modul_dasbor.py` | Dasbor akademik dan penyalinan data tamu ke akun |
++| `orbit_identity.py`, `orbit_store.py`, `course_registry.py`, `academic_sources.py` | Identitas bersama dan penghubung antarmodul |
++| `scele_agenda.py` | Tenggat kalender SCELE ke Agenda, hanya atas permintaan |
+ 
+ Jalankan pengujian dari folder proyek dengan `python -m unittest discover -s tests -v`. Tes memakai respons simulasi dan basis data sementara.
++
++## Roadmap, Galaksi Karier, dan Dasbor
++
++Roadmap ada di http://127.0.0.1:5000/modul/roadmap/ dan Galaksi Karier di `/modul/roadmap/galaksi`. Dasbor ada di `/dashboard`. Kurikulum tiap program studi dan katalog bidang tidak ikut Git; pasang ke folder `instance/` dengan `roadmap_import.py` seperti dijelaskan di `docs/ROADMAP_MODULE.md`. Tanpa berkas itu Roadmap menjelaskan cara memasangnya; kurikulum contoh sintetis tetap bisa dibuka di `/modul/roadmap/?kurikulum=demo`.
++
++Progres Roadmap dapat diekspor sebagai JSON dari panel Rencana. Data tamu tidak pernah digabung ke akun secara otomatis; pilih sendiri apa yang disalin di Dasbor.
+ 
+ ## Tampilan dan interaksi
+ 
+@@ -86,6 +97,8 @@
+ ## Tambah atau sambungkan modul
+ 
+ Ubah daftar `FITUR` dalam `konten.py` untuk mengatur urutan dan isi kartu. Salin satu entri dan pilih slug unik untuk menambah kartu. Entri tanpa ilustrasi memakai ikon orbit bawaan. Agenda Penilaian bisa diganti oleh anggota ketiga. Pertahankan alamat kartu yang sudah dibagikan.
++
++Roadmap sudah terpasang; contoh berikut menunjukkan pola yang sama untuk modul baru.
+ 
+ Contoh untuk memasang Roadmap:
+ 

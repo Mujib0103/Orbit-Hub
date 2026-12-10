@@ -1,0 +1,46 @@
+diff --git a/templates/beranda.html b/templates/beranda.html
+--- a/templates/beranda.html
++++ b/templates/beranda.html
+@@ -380,7 +380,7 @@
+     <div class="papan reveal">
+       <div class="papan__head">
+         <h3 class="papan__title">Yang sudah ada, dan yang belum</h3>
+-        <p class="papan__sub">Status kalkulator, fitur tim, dan integrasi kampus.</p>
++        <p class="papan__sub">Status modul, ruang pribadi, dan integrasi kampus.</p>
+       </div>
+       <div class="table-wrap papan__table-wrap">
+         <table class="papan__table">
+@@ -393,10 +393,15 @@
+             {%- for f in kartu %}
+             <tr><th scope="row">{{ f.judul }}</th><td>{{ tag("Tersedia", "success") if f.tersedia else tag("Pratinjau", "neutral") }}</td></tr>
+             {%- endfor %}
+-            <tr><th scope="row">Ruang pribadi dan onboarding<span class="papan__catatan">Halaman dirancang; belum terhubung ke rute aplikasi.</span></th><td>{{ tag("Disiapkan", "info") }}</td></tr>
+-            <tr><th scope="row">Cadangan ekspor dan impor JSON</th><td>{{ tag("Direncanakan", "neutral") }}</td></tr>
++            <tr><th scope="row">Dasbor akademik<span class="papan__catatan">Tenggat, mata kuliah, rencana studi, dan Galaksi Karier dalam satu halaman, untuk tamu maupun akun.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Galaksi Karier<span class="papan__catatan">Bagian dari Roadmap: bidang minat dan mata kuliah yang menuju ke sana.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Roadmap untuk beberapa program studi<span class="papan__catatan">Kurikulum tiap program dipasang terpisah dan belum diverifikasi terhadap peraturan resmi.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Salin data tamu ke akun<span class="papan__catatan">Hanya bila kamu memintanya; tidak pernah digabung otomatis.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Ekspor progres Roadmap (JSON)</th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Cadangan seluruh data (ekspor dan impor)</th><td>{{ tag("Direncanakan", "neutral") }}</td></tr>
+             <tr><th scope="row">Masuk dengan SSO UI<span class="papan__catatan">Hanya lewat jalur resmi bila diizinkan.</span></th><td>{{ tag("Riset", "warning") }}</td></tr>
+             <tr><th scope="row">Impor dari SCELE<span class="papan__catatan">Nilai per komponen dari kelas yang kamu ikuti.</span></th><td>{{ tag("Tersedia", "success") }}</td></tr>
++            <tr><th scope="row">Tenggat dari kalender SCELE<span class="papan__catatan">Dibaca hanya saat kamu menyinkronkan di Dasbor; kelengkapan kalender SCELE belum diverifikasi.</span></th><td>{{ tag("Bersyarat", "info") }}</td></tr>
+             <tr><th scope="row">Data SLCM</th><td>{{ tag("Belum dikonfirmasi", "neutral") }}</td></tr>
+             <tr><th scope="row">Ulasan komunitas per angkatan<span class="papan__catatan">Agregat opt-in, minimal 5 pengulas.</span></th><td>{{ tag("Bersyarat", "info") }}</td></tr>
+           </tbody>
+diff --git a/tests/test_landing.py b/tests/test_landing.py
+--- a/tests/test_landing.py
++++ b/tests/test_landing.py
+@@ -126,8 +126,11 @@
+         status = {re.sub(r"<span.*", "", name).strip(): cell for name, cell in rows}
+         self.assertIn("Tersedia", status["Impor dari SCELE"])
+         self.assertIn("Nilai per komponen", html)
++        for name in ("Dasbor akademik", "Galaksi Karier", "Salin data tamu ke akun", "Ekspor progres Roadmap (JSON)"):
++            self.assertIn("Tersedia", status[name], name)
++        # Planned, conditional or unverified items must never read as available.
+         for name in ("Masuk dengan SSO UI", "Data SLCM", "Ulasan komunitas per angkatan",
+-                     "Ruang pribadi dan onboarding", "Cadangan ekspor dan impor JSON"):
++                     "Cadangan seluruh data (ekspor dan impor)", "Tenggat dari kalender SCELE"):
+             self.assertIn(name, status)
+             self.assertNotIn("Tersedia", status[name], name)
+         for unsafe in ('type="password"', 'type="email"', "Buat akun", "Coba demo", "Daftar sekarang"):

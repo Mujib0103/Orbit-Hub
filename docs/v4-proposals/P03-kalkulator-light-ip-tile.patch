@@ -1,0 +1,15 @@
+diff --git a/static/css/workspace.css b/static/css/workspace.css
+--- a/static/css/workspace.css
++++ b/static/css/workspace.css
+@@ -231,3 +231,11 @@
+   .work-tabs a .icon { display:none; }
+   .work-tabs .sky-control { grid-column:1 / -1; }
+ }
++
++/* v4.0 (M-2): the light theme designs the IP tile itself instead of keeping the night panorama. */
++:root[data-tema="terang"] .orb-stat { color: var(--color-text); border: 1px solid var(--color-border);
++  background: radial-gradient(120% 150% at 88% 20%, rgb(86 64 174 / .16), transparent 62%),
++    radial-gradient(90% 120% at 70% 110%, rgb(21 108 134 / .10), transparent 60%), var(--color-surface); }
++:root[data-tema="terang"] .orb-stat span { color: var(--color-text-secondary); }
++:root[data-tema="terang"] .orb-stat b { color: var(--color-accent); }
++:root[data-tema="terang"] .orb-stat small { color: var(--color-text-secondary); }
