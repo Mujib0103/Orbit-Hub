@@ -41,7 +41,28 @@ python roadmap_import.py jalur\ke\csui_curriculum_complete.json
 
 Tanpa dataset, halaman menampilkan petunjuk impor. Kurikulum sintetis selalu bisa dibuka dengan `/modul/roadmap/?kurikulum=demo`; status demo disimpan terpisah (program `DEMO`).
 
-Lokasi bisa diganti lewat konfigurasi Flask `ORBIT_ROADMAP_DATA` (dataset), `ORBIT_ROADMAP_SPECIALIZATIONS` (katalog bidang), dan `ORBIT_ROADMAP_DB` (basis data).
+Lokasi bisa diganti lewat konfigurasi Flask `ORBIT_ROADMAP_DATA` (dataset tunggal), `ORBIT_ROADMAP_PROGRAMS` (folder program studi), `ORBIT_ROADMAP_SPECIALIZATIONS` (katalog bidang), dan `ORBIT_ROADMAP_DB` (basis data). Bila `ORBIT_ROADMAP_DATA` diatur tanpa `ORBIT_ROADMAP_PROGRAMS` (uji dan QA), hanya berkas tunggal itu yang dipakai, sehingga kurikulum asli di `instance/` tidak ikut terbaca.
+
+### Beberapa program studi
+
+Beberapa kurikulum bisa dipasang berdampingan, satu berkas per program di `instance/roadmap/programs/<KODE>.json`. Nama berkas harus sama dengan `metadata.program`; berkas lain di folder itu (catatan impor, README) diabaikan, dan berkas yang namanya tidak cocok dilewati dengan catatan.
+
+```
+python roadmap_import.py jalur\ke\IS\curriculum.json --prodi IS        # -> instance/roadmap/programs/IS.json
+python roadmap_import.py --katalog jalur\ke\katalog-IS.json --prodi IS  # -> instance/roadmap/specializations/IS.json
+```
+
+`--prodi` menolak dataset yang `metadata.program`-nya berbeda. Berkas tunggal lama `instance/roadmap/curriculum.json` tetap dipakai bila programnya belum ada di folder (folder didahulukan), jadi pemasangan satu program bekerja seperti sebelumnya.
+
+**Program aktif.** SCELE hanya memberi id dan nama pengguna, tidak pernah program studi, jadi Orbit tidak menebaknya. Urutannya: (1) satu-satunya program yang terpasang; (2) pilihan tersimpan pemilik; (3) satu-satunya program tempat pemilik sudah punya progres (datanya sendiri, mis. dari sebelum ada pemilih). Selain itu Roadmap dan Galaksi menampilkan halaman *Pilih program studi*, Dasbor meminta memilih, dan API yang butuh kurikulum menjawab 404. Pilihan disimpan per pemilik di tabel `roadmap_choice` (lihat di bawah) dan bisa diganti dari kepala halaman. Progres sudah dikunci `(owner, program)`, jadi berganti program tidak mencampur atau menghapus status dan rencana. Tautan SCELE↔mata kuliah (v3.0) juga dikunci per program.
+
+**Katalog bidang per program.** Galaksi memakai `instance/roadmap/specializations/<KODE>.json`, atau berkas bersama lama `specializations.json` hanya bila katalog itu dibuat untuk program yang sama. Bidang program lain tidak pernah dipinjam walaupun sebagian kode mata kuliahnya sama; tanpa katalog yang cocok, Galaksi menampilkan cara memasangnya.
+
+**Periode kampus mitra.** Bila dataset memuat `partner_period` (mis. IK KKI), semester dan nama kampus ditampilkan apa adanya di Rencana dan panel *Sumber data*. Dataset tidak memuat mata kuliah atau aturan kelulusan periode itu, jadi Roadmap tidak membuat semester kosong untuknya.
+
+**Data tamu.** Saat menyalin data tamu ke akun, progres Roadmap disalin per program tempat tamu punya progres, ke program yang sama di akun. Akun yang belum memilih program ikut memakai pilihan tamu; pilihan akun yang sudah ada tidak ditimpa.
+
+**Belum ditangani.** Dataset AI menandai sebagian prasyarat sebagai *soft*. Mesin graf masih memperlakukan semua prasyarat langsung sama (seperti graf langsung di sumbernya). Arti *soft* untuk kelayakan belum diverifikasi, jadi perubahannya menunggu keputusan tim.
 
 ### Distribusi data
 
@@ -53,6 +74,8 @@ Keputusan v2.3: katalog bidang untuk dataset asli **tidak** di-commit sampai izi
 | Katalog bidang sintetis | `data/roadmap/demo_specializations.json` | ya | ditulis tangan, `"sintetis": true` |
 | Singkatan pencarian | `data/roadmap/aliases.json` | ya | kode + singkatan umum |
 | Dataset kurikulum asli | `instance/roadmap/curriculum.json` (+ `import.json`) | tidak | `python roadmap_import.py <dataset>` |
+| Kurikulum asli per program studi | `instance/roadmap/programs/<KODE>.json` (+ `<KODE>.import.json`) | tidak | `python roadmap_import.py <dataset> --prodi <KODE>` |
+| Katalog bidang asli per program | `instance/roadmap/specializations/<KODE>.json` | tidak | `python roadmap_import.py --katalog <katalog> --prodi <KODE>` |
 | Katalog bidang asli (8 bidang, kurasi Orbit) | `instance/roadmap/specializations.json` (+ `specializations-import.json`) | tidak | `python roadmap_import.py --katalog <katalog>` |
 
 `instance/` diabaikan Git. `.gitignore` juga menolak `data/roadmap/specializations.json` (lokasi lama katalog sebelum keputusan ini) dan `csui_curriculum_complete.json` di folder mana pun, agar data terbatas tidak ikut `git add` tanpa sengaja. Uji `UjiBatasDistribusi` memeriksa aturan ini.
@@ -145,6 +168,14 @@ CREATE TABLE roadmap_progress (
   PRIMARY KEY (owner, program))
 ```
 
+Pilihan program studi (lihat *Beberapa program studi*) disimpan di basis data yang sama:
+
+```sql
+CREATE TABLE roadmap_choice (owner TEXT PRIMARY KEY, program TEXT, updated_at TEXT)
+```
+
+Tabel dibuat saat pilihan pertama disimpan; basis data lama tanpa tabel ini tetap terbaca.
+
 GET membuka basis data hanya-baca dan tidak pernah membuat berkas. Penulisan memakai `BEGIN IMMEDIATE` dan koneksi selalu ditutup. Skema Kalkulator IP tidak disentuh.
 
 Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila browser masih menyimpannya, halaman menawarkan untuk menambahkannya ke server lewat `POST /modul/roadmap/impor-lokal`; status yang sudah ada tidak ditimpa.
@@ -164,6 +195,7 @@ Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila 
 | `POST /modul/roadmap/status` | Ubah status (`code`, `status`). |
 | `POST /modul/roadmap/rencana` | `aksi` = `tambah`, `pindah`, `hapus`, `target`, atau `kosongkan` (perlu `konfirmasi=ya`). |
 | `POST /modul/roadmap/impor-lokal` | Migrasi status dari `localStorage`. |
+| `POST /modul/roadmap/prodi` | Simpan program studi pilihan pemilik aktif (`prodi`; `tujuan=galaksi` kembali ke Galaksi). Program yang tidak terpasang ditolak. |
 
 POST menerima JSON (dipakai JavaScript, jawaban berisi status terbaru dan potongan HTML) atau formulir biasa (tanpa JavaScript, dijawab dengan pengalihan 303). Formulir tanpa JavaScript membawa `tampilan`, jadi pengalihan kembali ke mode asal (mis. `?tampilan=rencana#rencana`). Seluruh halaman tetap bisa dipakai tanpa JavaScript lewat Daftar, Rencana, dan formulir.
 

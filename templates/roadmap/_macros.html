@@ -106,3 +106,43 @@
   <span class="rm-chip__text"><span class="rm-chip__name">{{ c.name }}</span><span class="rm-chip__meta">{{ code }}{% if c.credits is not none %} · {{ c.credits }} SKS{% endif %}{% if note %} · {{ note }}{% endif %}</span></span>
 </a>
 {%- endmacro %}
+
+{#- Program line in the header. With several installed curricula it becomes a native <details> switcher:
+    one POST form, one submit button per program (works without JS, CSRF like every Roadmap form).
+    The program is always the student's own choice; SCELE does not report it. -#}
+{% macro program_line(cur, programs, demo, destination="index", lead="") -%}
+{%- if programs and programs|length > 1 and not demo %}
+<div class="rm-top__program rm-top__program--switch">{{ lead }}
+  <details class="rm-pop rm-prodi" data-rm-pop>
+    <summary class="rm-prodi__toggle" title="Ganti program studi"><span class="rm-prodi__current">{{ cur.program_name }}</span><svg class="rm-prodi__chev" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="m3 4.5 3 3 3-3"/></svg><span class="visually-hidden">, ganti program studi</span></summary>
+    <div class="rm-pop__panel rm-prodi__panel">
+      <p class="rm-pop__title">Program studi</p>
+      <p class="rm-prodi__note">Orbit tidak membaca program studi dari SCELE, jadi pilih sendiri. Status dan rencana tiap program disimpan terpisah.</p>
+      {{ program_choices(cur.program, programs, destination) }}
+    </div>
+  </details>
+</div>
+{%- else %}
+<p class="rm-top__program" title="{{ cur.program_name }}">{{ lead }}<span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>
+{%- endif %}
+{%- endmacro %}
+
+{% macro program_choices(current, programs, destination="index", large=False) -%}
+<form class="rm-prodi__list{% if large %} rm-prodi__list--page{% endif %}" method="post" action="{{ url_for('roadmap.choose_program') }}">
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  {%- if destination == "galaksi" %}<input type="hidden" name="tujuan" value="galaksi">{% endif %}
+  {%- for code, p in programs.items() %}
+  <button class="rm-prodi__option" type="submit" name="prodi" value="{{ code }}"{% if code == current %} aria-current="true"{% endif %}>
+    <span class="rm-prodi__name">{{ p.name }}</span>
+    <span class="rm-prodi__meta">{{ p.courses }} mata kuliah{% if p.partner and p.partner.semesters %} · semester {{ p.partner.semesters|first }}–{{ p.partner.semesters|last }} di kampus mitra{% endif %}{% if code == current %} · <b>sedang dipakai</b>{% endif %}</span>
+  </button>
+  {%- endfor %}
+</form>
+{%- endmacro %}
+
+{#- Partner-university period (e.g. IK KKI) exactly as the dataset states it. Not empty semesters. -#}
+{% macro partner_note(partner) -%}
+{%- if partner %}
+<p class="rm-partner">{% if partner.semesters %}Semester {{ partner.semesters|first }}–{{ partner.semesters|last }} dijalani di kampus mitra{% else %}Sebagian studi dijalani di kampus mitra{% endif %}{% if partner.universities %} ({{ partner.universities|join(', ') }}){% endif %}. Dataset tidak memuat mata kuliah atau aturan kelulusan periode itu, jadi Roadmap hanya memetakan mata kuliah sebelum periode itu.</p>
+{%- endif %}
+{%- endmacro %}

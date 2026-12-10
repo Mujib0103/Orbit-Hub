@@ -139,6 +139,45 @@ html:has(> .rm-body) { scroll-padding-top: 4.5rem; }
 .rm-top__program > span:first-child { overflow: hidden; text-overflow: ellipsis; max-inline-size: 14rem; }
 .rm-tag { flex: none; padding: 0.05rem 0.35rem; border-radius: 4px; font: 500 0.625rem/1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-warning); background: color-mix(in srgb, var(--color-warning) 14%, transparent); }
 
+/* ---------- program switcher (several installed curricula) ---------------- */
+.rm-top__program--switch { overflow: visible; }
+.rm-prodi > .rm-prodi__toggle {
+  display: inline-flex; align-items: center; gap: 0.25rem; min-block-size: 1.5rem; max-inline-size: 16rem;
+  margin-inline-start: -0.3rem; padding: 0 0.3rem; border-radius: 0.35rem; cursor: pointer;
+  color: var(--color-text-secondary); font: inherit;
+}
+.rm-prodi__current { overflow: hidden; text-overflow: ellipsis; }
+.rm-prodi__chev { flex: none; inline-size: 0.75rem; block-size: 0.75rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.15s ease; }
+.rm-prodi > .rm-prodi__toggle:hover, .rm-prodi[open] > .rm-prodi__toggle { color: var(--color-text); background: var(--rm-hover-ink); }
+.rm-prodi[open] .rm-prodi__chev { rotate: 180deg; }
+.rm-prodi > .rm-pop__panel { left: 0; right: auto; inline-size: min(22rem, calc(100vw - 1.5rem)); white-space: normal; }
+.rm-prodi__note { margin: 0; font-size: var(--text-xs); line-height: 1.45; }
+.rm-prodi__list { display: grid; gap: 0.35rem; margin: 0; }
+.rm-prodi__option {
+  display: grid; gap: 0.15rem; inline-size: 100%; padding: 0.55rem 0.7rem; text-align: start;
+  border: 1px solid var(--rm-line); border-radius: 0.55rem; background: transparent; color: var(--color-text);
+  font: inherit; cursor: pointer;
+}
+.rm-prodi__option:hover { background: var(--rm-hover-ink); border-color: var(--rm-line-strong); }
+.rm-prodi__option:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.rm-prodi__option[aria-current="true"] { background: var(--color-accent-soft); border-color: var(--color-accent-line); }
+.rm-prodi__name { font: 500 var(--text-sm)/1.3 var(--font-sans); }
+.rm-prodi__meta { font: 400 var(--text-2xs)/1.4 var(--font-mono); color: var(--color-text-muted); }
+.rm-prodi__meta b { font-weight: 600; color: var(--color-accent); }
+.rm-prodi__list--page { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: var(--space-2); }
+.rm-prodi__list--page .rm-prodi__option { gap: 0.35rem; padding: var(--space-3) var(--space-4); border-radius: 0.75rem; background: var(--rm-ground); }
+.rm-prodi__list--page .rm-prodi__option:hover { background: var(--rm-hover-ink); }
+.rm-prodi__list--page .rm-prodi__name { font: 400 var(--text-lg)/1.25 var(--font-display); }
+@media (max-width: 48rem) {
+  /* Phones: anchor the switcher to the whole header (.rm-top is positioned) so it spans the screen. */
+  .rm-pop.rm-prodi { position: static; }
+  /* Keep the header on one row: the program name truncates instead of pushing the menu button down. */
+  .rm-prodi > .rm-prodi__toggle { max-inline-size: 60vw; }
+  .gx-up__sep + .rm-prodi > .rm-prodi__toggle { max-inline-size: 34vw; }
+  .rm-prodi > .rm-pop__panel { left: var(--space-3); right: var(--space-3); inline-size: auto; }
+}
+.rm-partner { margin: 0; max-inline-size: 64ch; font-size: var(--text-xs); line-height: 1.45; color: var(--color-text-secondary); }
+
 .rm-search { position: relative; flex: 1 1 18rem; max-inline-size: 28rem; min-inline-size: 0; margin-inline: auto; }
 .rm-search > .icon { position: absolute; left: 0.7rem; top: 50%; translate: 0 -50%; inline-size: 1rem; block-size: 1rem; color: var(--color-text-muted); pointer-events: none; }
 .rm-search__input {

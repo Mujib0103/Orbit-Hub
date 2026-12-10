@@ -59,7 +59,7 @@
       <span class="db-stat__label">SKS lulus terkonfirmasi</span>
       {%- if rm %}
       <strong>{{ rm.summary.passed_credits }}</strong><span class="db-stat__meta">{{ rm.summary.counts.passed }} mata kuliah kamu tandai lulus</span>
-      {%- else %}<strong class="db-none">—</strong><span class="db-stat__meta">dataset kurikulum belum dipasang</span>{% endif %}
+      {%- else %}<strong class="db-none">—</strong><span class="db-stat__meta">{{ "program studi belum dipilih" if roadmap_choose else "dataset kurikulum belum dipasang" }}</span>{% endif %}
       {{ src('Roadmap · statusmu') }}
     </div>
     <div class="db-stat">
@@ -125,7 +125,9 @@
     <div class="db-col">
       <section class="db-panel" aria-labelledby="db-plan">
         <header class="db-panel__head"><h2 id="db-plan">Rencana studi</h2><a href="{{ url_for('roadmap.index', tampilan='rencana') }}">Buka Rencana {{ icon('arrow-right') }}</a></header>
-        {%- if not rm %}
+        {%- if not rm and roadmap_choose %}
+        <p class="db-empty">Beberapa kurikulum terpasang di komputer ini. Orbit tidak membaca program studi dari SCELE, jadi <a href="{{ url_for('roadmap.index') }}">pilih program studimu di Roadmap</a> dulu; rencana dan prasyarat lalu tampil di sini.</p>
+        {%- elif not rm %}
         <p class="db-empty">Dataset kurikulum belum dipasang di komputer ini, jadi rencana dan prasyarat belum bisa dibaca. <a href="{{ url_for('roadmap.index') }}">Lihat cara memasangnya</a> atau <a href="{{ url_for('roadmap.index', kurikulum='demo') }}">coba data sintetis</a>.</p>
         {%- else %}
         <p class="db-meter"><span>Mata kuliah wajib lulus</span><b>{{ rm.summary.mandatory_passed }} dari {{ rm.summary.mandatory_total }}</b></p>
@@ -155,6 +157,7 @@
           {%- endfor %}
         </ul>
         {%- else %}<p class="db-empty">{{ rm.galaxy.count }} bidang bisa dijelajahi. Kemajuan per bidang muncul setelah kamu menandai mata kuliah yang lulus di Roadmap.</p>{% endif %}
+        {%- elif roadmap_choose %}<p class="db-empty">Bidang minat mengikuti program studimu. <a href="{{ url_for('roadmap.galaxy') }}">Pilih program studi</a> dulu.</p>
         {%- else %}<p class="db-empty">Katalog bidang untuk kurikulum ini belum dipasang. <a href="{{ url_for('roadmap.galaxy', kurikulum='demo') }}">Coba Galaksi dengan data sintetis</a>.</p>{% endif %}
       </section>
 

@@ -1,4 +1,4 @@
-{%- from "roadmap/_macros.html" import status_icon, glyph -%}
+{%- from "roadmap/_macros.html" import status_icon, glyph, partner_note -%}
 {%- set target = analysis.target -%}
 {%- set by_semester = {} -%}
 {%- for s in analysis.semesters %}{% set _ = by_semester.update({s.semester: s}) %}{% endfor -%}
@@ -14,6 +14,7 @@
     <h2 id="rm-plan-title">Rencana semester</h2>
     <p class="rm-plan__lead">{% if plan %}<b>{{ plan|length }}</b> mata kuliah · <b>{{ analysis.total_credits }}</b> SKS direncanakan.{% else %}Belum ada rencana. Pilih mata kuliah di Peta atau Daftar, lalu tambahkan dari panel detail.{% endif %}
       Rencana ini tidak mendaftarkan apa pun dan tidak memeriksa jadwal kelas.</p>
+    {{ partner_note(partner) }}
   </div>
   <div class="rm-plan__tools">
     <form class="rm-target" method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>

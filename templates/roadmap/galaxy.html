@@ -9,7 +9,7 @@
   Everything academic is computed in Python (roadmap_specialization); the canvas only draws it.
 -#}
 {% extends "roadmap/app.html" %}
-{% from "roadmap/_macros.html" import sprite, glyph %}
+{% from "roadmap/_macros.html" import sprite, glyph, program_line %}
 {% from "components/icons.html" import icon %}
 {%- set f = gx.field -%}
 {%- set q = {'kurikulum': 'demo'} if demo else {} -%}
@@ -22,7 +22,8 @@
 {% block rm_title %}Galaksi Karier{% endblock %}
 
 {% block rm_program %}
-<p class="rm-top__program" title="{{ cur.program_name }}"><a class="gx-up" href="{{ url_for('roadmap.index', **q) }}">{{ icon("arrow-left") }}<span>Roadmap</span></a><span class="gx-up__sep" aria-hidden="true">·</span><span>{{ cur.program_name }}</span>{% if demo %} <span class="rm-tag">data sintetis</span>{% endif %}</p>
+{%- set lead %}<a class="gx-up" href="{{ url_for('roadmap.index', **q) }}">{{ icon("arrow-left") }}<span>Roadmap</span></a><span class="gx-up__sep" aria-hidden="true">·</span>{% endset %}
+{{ program_line(cur, programs, demo, "galaksi", lead) }}
 {% endblock %}
 
 {% block rm_tools %}
