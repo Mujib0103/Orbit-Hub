@@ -38,6 +38,10 @@ Merek selalu menuju beranda. Akun selalu di ujung kanan ("Masuk" / "Akun saya").
   memakai `<details>` + tombol "Ya, …" yang menyebut akibatnya, (c) dengan JS memakai `data-*-confirm` yang
   berisi jumlah, dan (d) bila memungkinkan bisa diurungkan. Satu aksi kecil (mis. keluarkan satu mata kuliah)
   tidak memakai dialog; ia bisa diurungkan.
+- **Konfirmasi deklaratif.** Modul baru memakai `data-confirm="…"` pada `<form>` atau tombol submit
+  (`static/js/ui.js`, `initConfirm`, dimuat di setiap halaman). Pesan tombol mengalahkan pesan form. Jangan
+  memakai `onsubmit`/`onclick="return confirm(…)"`: atribut peristiwa inline menghalangi CSP ketat.
+  Roadmap tetap memakai `data-rm-confirm` di pengendali fetch-nya sendiri.
 - **Keadaan kosong.** Katakan apa yang belum ada, mengapa, dan satu langkah berikutnya sebagai tautan. Jangan
   menggambar grafik kosong berukuran penuh; tampilkan versi ringkas atau teks.
 - **Pesan status.** `role="status"` untuk hasil, `role="alert"` hanya untuk galat yang menghalangi.
