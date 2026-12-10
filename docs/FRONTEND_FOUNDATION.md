@@ -258,12 +258,12 @@ scene.toggle(); scene.pause(); scene.resume(); scene.destroy();
 
 ## Landing (Stage 03)
 
-Sections in order: hero, `#orbit`, `#nilai`, `#roadmap`, `#planner`, `#fitur` (catalog), `#ruang`, `#faq`, closing call to action. Rules the tests enforce:
+Sections in order: hero, `#orbit`, `#nilai`, `#roadmap`, `#planner`, `#fitur` (catalog), `#faq`, closing call to action. The `#ruang` section (personal space + status board) is hidden on purpose with a Jinja comment and must not be rendered or linked; the footer "Ruang pribadi" link goes to the Dasbor. Rules the tests enforce:
 
 - The catalog markup, ids and empty texts are unchanged (`tests/test_hub.py` and `static/galaksi.js` rely on them). Only `_kartu.html` may say "Buka fitur"; other module links say "Buka modul" or "Lihat pengantar".
 - Every link goes to an anchor on the page or a route that exists. Nothing links to `/mulai` until that route is registered.
 - Numbers in the Grade, Roadmap and Planner illustrations are labelled as examples ("Ilustrasi", "Data sintetis · bukan kurikulum resmi", "bukan penilaian kesehatan mental").
-- The status board in `#ruang` never shows SSO UI, SCELE, SLCM, community reviews, onboarding or export/import as available.
+- Planned or unverified integrations (SSO UI, SLCM, community reviews) are never shown as available anywhere on the page.
 - Sections fade in on scroll only after `landing.js` adds `reveal-ready` to `<html>`. Without JavaScript, and with reduced motion, everything is visible.
 
 ## Entry and onboarding
