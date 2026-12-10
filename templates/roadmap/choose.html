@@ -16,8 +16,8 @@
     <h2 id="rm-choose-title">Kurikulum mana yang kamu jalani?</h2>
     <p>Orbit tidak membaca program studi dari SCELE, jadi pilih sendiri. Pilihan ini disimpan untuk {{ "akun " ~ session.akun.nama if session.get("akun") else "browser ini" }} dan bisa diganti kapan saja dari kepala halaman Roadmap. Status dan rencana tiap program studi disimpan terpisah.</p>
     {{ program_choices(None, programs, destination, large=True) }}
-    <p class="rm-setup__demo"><a class="button button--ghost" href="{{ url_for('roadmap.index', kurikulum='demo') }}">Coba dengan data sintetis</a>
-      <span>Dataset hasil ekstraksi, belum dicocokkan dengan peraturan kurikulum resmi. Orbit bukan layanan resmi Universitas Indonesia.</span></p>
+    <p class="rm-choose__note">Dataset hasil ekstraksi, belum dicocokkan dengan peraturan kurikulum resmi. Orbit bukan layanan resmi Universitas Indonesia.</p>
+    <p class="rm-choose__demo">Ingin mencoba dulu tanpa memilih? <a href="{{ url_for('roadmap.index', kurikulum='demo') }}">Buka kurikulum contoh</a> (12 mata kuliah sintetis; statusnya disimpan terpisah).</p>
   </section>
 </main>
 {% endblock %}

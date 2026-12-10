@@ -885,8 +885,13 @@ def overview_layout(curriculum):
             filled[i] = max(filled[i], filled[i - 1])
         for code, row in zip(column, _place_rows(filled, height)):
             rows[code] = row
+    # v4.0: geser seluruh pita ke atas bila baris teratas kosong di SEMUA kolom (kurikulum kecil atau
+    # kolom yang dipusatkan meninggalkan ruang kosong di bawah kepala semester). Posisi relatif tetap.
+    shift = min(rows.values(), default=0)
+    if shift:
+        rows = {code: row - shift for code, row in rows.items()}
     nodes = {code: {"band": "core", "col": column_of[code], "row": rows[code]} for code in column_of}
-    core_rows = max([height] + [r + 1 for r in rows.values()])
+    core_rows = max([height - shift] + [r + 1 for r in rows.values()])
 
     # Pita pilihan: klaster disusun menurut rata-rata kolom prasyaratnya.
     clusters = {}
