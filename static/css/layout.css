@@ -357,6 +357,16 @@
   font-size: var(--text-xs);
 }
 
+/* v4.0 (M-4): langit.js un-hides the "Jeda langit" toggle after load, which grew the footer by one
+   row (CLS 0.19 on short pages). Hold its space from the first paint while it is still hidden — only
+   where the script will reveal it: JS on, motion allowed, sky present. Invisible = not focusable. */
+@media (prefers-reduced-motion: no-preference) {
+  .con-js:has(#langit-situs) .site-footer__base .sky-toggle[hidden] {
+    display: inline-block !important;  /* overrides base.css [hidden]{display:none!important}, here only */
+    visibility: hidden;
+  }
+}
+
 .site-footer .brand {
   min-block-size: auto;
   justify-self: start;
