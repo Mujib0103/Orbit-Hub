@@ -178,6 +178,21 @@ Tabel dibuat saat pilihan pertama disimpan; basis data lama tanpa tabel ini teta
 
 GET membuka basis data hanya-baca dan tidak pernah membuat berkas. Penulisan memakai `BEGIN IMMEDIATE` dan koneksi selalu ditutup. Skema Kalkulator IP tidak disentuh.
 
+### Integritas data (v4.0)
+
+- **Entri tak dikenali dipertahankan.** Status dan entri rencana untuk kode yang tidak ada di kurikulum aktif (mis. setelah berkas kurikulum diganti) tidak ditampilkan, tetapi ditulis kembali apa adanya pada setiap perubahan. Rencana menampilkan catatan "N catatan tersimpan…". Memasang kurikulum lama lagi mengembalikan semuanya.
+- **Baris rusak tidak ditimpa.** Bila JSON tersimpan tidak bisa dibaca, penulisan ditolak (409 untuk JSON, pengalihan dengan pesan untuk formulir). GET tetap menampilkan keadaan kosong tanpa menulis.
+- **Riwayat dan urungkan.** Setiap perubahan dicatat di tabel tambahan (dibuat otomatis, tidak mengubah tabel lama):
+
+  ```sql
+  CREATE TABLE roadmap_history (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT, program TEXT,
+    at TEXT, action TEXT, summary TEXT, undo TEXT)
+  ```
+
+  50 baris terakhir per pemilik dan program. Bila langkah terakhir mengeluarkan mata kuliah dari rencana (`hapus` atau `kosongkan`), kolom `undo` menyimpan entri yang keluar dan status yang ikut berubah; `aksi=urungkan` mengembalikannya sekali. Status yang sudah diubah lagi setelahnya tidak ditimpa.
+- **Konfirmasi.** "Kosongkan rencana" tetap butuh `konfirmasi=ya` di server; dengan JavaScript juga ada dialog konfirmasi yang menyebut jumlah mata kuliah.
+- **Ekspor.** `GET /modul/roadmap/ekspor` mengunduh status, rencana, target SKS, dan entri tak dikenali milik pemilik aktif untuk program aktif (`orbit-hub.roadmap-progress.v1`). Hanya baca.
+
 Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila browser masih menyimpannya, halaman menawarkan untuk menambahkannya ke server lewat `POST /modul/roadmap/impor-lokal`; status yang sudah ada tidak ditimpa.
 
 ## Rute
@@ -193,7 +208,8 @@ Versi lama menyimpan status di `localStorage` (`roadmap.course_statuses`). Bila 
 | `GET /modul/roadmap/cari?q=` | JSON hasil pencarian berperingkat (kode, alias, nama). |
 | `GET /modul/roadmap/jalur?dari=&ke=` | JSON jalur terpendek, jalur arah sebaliknya bila tidak ada, jumlah jalur, dan potongan HTML. |
 | `POST /modul/roadmap/status` | Ubah status (`code`, `status`). |
-| `POST /modul/roadmap/rencana` | `aksi` = `tambah`, `pindah`, `hapus`, `target`, atau `kosongkan` (perlu `konfirmasi=ya`). |
+| `POST /modul/roadmap/rencana` | `aksi` = `tambah`, `pindah`, `hapus`, `target`, `kosongkan` (perlu `konfirmasi=ya`), atau `urungkan` (langkah terakhir yang mengeluarkan dari rencana; 422 bila tidak ada). |
+| `GET /modul/roadmap/ekspor` | Unduh progres milik sendiri untuk program aktif (JSON, hanya baca). |
 | `POST /modul/roadmap/impor-lokal` | Migrasi status dari `localStorage`. |
 | `POST /modul/roadmap/prodi` | Simpan program studi pilihan pemilik aktif (`prodi`; `tujuan=galaksi` kembali ke Galaksi). Program yang tidak terpasang ditolak. |
 

@@ -23,18 +23,27 @@
         <span class="rm-target__row"><input class="input" type="number" name="target" min="1" max="40" step="1" inputmode="numeric" value="{{ target or '' }}" placeholder="Tidak ada">
         <button class="button button--secondary" type="submit">Simpan</button></span></label>
     </form>
+    {%- if history.undo %}
+    <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form>
+      {{ hidden() }}<input type="hidden" name="aksi" value="urungkan">
+      <button class="button button--secondary" type="submit">Urungkan langkah terakhir</button>
+    </form>
+    {%- endif %}
     {%- if plan %}
     <details class="rm-reset">
       <summary class="button button--ghost">Kosongkan rencana…</summary>
-      <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form data-rm-confirm="Kosongkan seluruh rencana semester?">
+      <form method="post" action="{{ url_for('roadmap.plan') }}" data-rm-form data-rm-confirm="Keluarkan {{ plan|length }} mata kuliah dari rencana? Langkah ini bisa diurungkan sekali.">
         {{ hidden() }}<input type="hidden" name="aksi" value="kosongkan"><input type="hidden" name="konfirmasi" value="ya">
-        <p>{{ plan|length }} mata kuliah dikeluarkan dari rencana. Status “direncanakan” dikembalikan; status lulus dan sedang diambil tetap.</p>
+        <p>{{ plan|length }} mata kuliah dikeluarkan dari rencana. Status “direncanakan” dikembalikan; status lulus dan sedang diambil tetap. Langkah ini bisa diurungkan sekali.</p>
         <button class="button button--danger" type="submit">Ya, kosongkan</button>
       </form>
     </details>
     {%- endif %}
   </div>
 </div>
+{%- if kept_count %}
+<p class="rm-plan__kept" role="note"><b>{{ kept_count }} catatan tersimpan</b> merujuk ke kode mata kuliah yang tidak ada di kurikulum ini (mis. setelah datasetnya diperbarui). Catatan itu tidak ditampilkan, tetapi tetap disimpan dan ikut di <a href="{{ url_for('roadmap.export', **({'kurikulum': 'demo'} if demo else {})) }}">ekspor JSON</a>.</p>
+{%- endif %}
 <div class="rm-sems" role="list" aria-label="Semester rencana">
   {%- for n in range(1, last + 1) %}
   {%- set s = by_semester.get(n) %}
@@ -86,5 +95,19 @@
     {%- endif %}
   </section>
   {%- endfor %}
+</div>
+<div class="rm-plan__records">
+  {%- if history["items"] %}
+  <details class="rm-history">
+    <summary>Riwayat perubahan <span class="rm-history__count">{{ history["items"]|length }} terakhir</span></summary>
+    <ol class="rm-history__list" role="list">
+      {%- for item in history["items"] %}
+      <li><time datetime="{{ item.at }}">{{ item.at|wib }}</time><span>{{ item.summary }}</span></li>
+      {%- endfor %}
+    </ol>
+    <p class="rm-fine">Hanya untukmu, di komputer ini. Disimpan {{ history_keep }} perubahan terakhir per program.</p>
+  </details>
+  {%- endif %}
+  <a class="rm-textbtn rm-export" href="{{ url_for('roadmap.export', **({'kurikulum': 'demo'} if demo else {})) }}" download>Unduh status & rencana (JSON)</a>
 </div>
 <p class="rm-fine rm-plan__foot">SKS dihitung dari dataset. Orbit tidak mengetahui batas SKS resmi, ketersediaan kelas, atau jadwal pembukaan mata kuliah per semester. Catatan rencana memeriksa prasyarat yang tercantum di sumber, yang belum diverifikasi sebagai aturan resmi.</p>

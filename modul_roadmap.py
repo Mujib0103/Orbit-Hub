@@ -58,7 +58,25 @@ CHOICE_SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_choice (
     owner TEXT PRIMARY KEY,
     program TEXT NOT NULL,
     updated_at TEXT NOT NULL)"""
+# Riwayat perubahan progres milik pemilik itu sendiri (v4.0). Hanya ditambah, tidak pernah mengubah
+# roadmap_progress. Kolom ``undo`` hanya terisi bila perubahan mengeluarkan mata kuliah dari rencana,
+# sehingga langkah itu bisa diurungkan satu kali. Dibatasi HISTORY_KEEP baris per pemilik dan program.
+HISTORY_SCHEMA = """CREATE TABLE IF NOT EXISTS roadmap_history (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner TEXT NOT NULL,
+    program TEXT NOT NULL,
+    at TEXT NOT NULL,
+    action TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    undo TEXT)"""
+HISTORY_KEEP = 50
+HISTORY_SHOWN = 8
 PROGRAM_CODE = re.compile(r"[A-Za-z0-9_-]{1,32}")   # sama dengan roadmap_engine
+STORED_CODE = re.compile(r"[^\x00-\x1f]{1,64}")      # kode tersimpan yang dipertahankan walau tidak dikenali
+
+
+class StoredProgressError(Exception):
+    """Baris progres tersimpan tidak bisa dibaca. Menulis sekarang akan menimpanya, jadi penulisan ditolak."""
 _cache = {}
 # Mode ruang kerja. Dibawa lewat ?tampilan= agar tautan, riwayat browser, dan formulir
 # tanpa JavaScript kembali ke mode yang sama. Nilai lain jatuh ke Peta.
@@ -311,15 +329,32 @@ def clean_settings(raw):
     return {"target_credits": target if type(target) is int and 1 <= target <= 40 else None}
 
 
+def kept_entries(raw, curriculum):
+    """Entri tersimpan untuk kode yang TIDAK ada di kurikulum aktif (mis. setelah berkas kurikulum diganti).
+
+    Entri ini tidak ditampilkan dan tidak dihitung, tetapi ditulis kembali apa adanya pada setiap perubahan,
+    sehingga mengganti dataset tidak pernah menghapus progres lama secara diam-diam (temuan audit v4 DI-1).
+    """
+    if not isinstance(raw, dict):
+        return {}
+    return {code: value for code, value in raw.items()
+            if isinstance(code, str) and STORED_CODE.fullmatch(code) and code not in curriculum.courses}
+
+
 def parse_row(row, curriculum):
+    """Baris tersimpan -> progres bersih + ``kept`` (entri tak dikenali) + ``corrupt`` (JSON tak terbaca)."""
     if not row:
-        return {"statuses": {}, "plan": {}, "settings": clean_settings({})}
+        return {"statuses": {}, "plan": {}, "settings": clean_settings({}),
+                "kept": {"statuses": {}, "plan": {}}, "corrupt": False}
     try:
         statuses, plan, settings = (json.loads(value) for value in row)
-    except ValueError:
-        statuses, plan, settings = {}, {}, {}
+        corrupt = not (isinstance(statuses, dict) and isinstance(plan, dict) and isinstance(settings, dict))
+    except (TypeError, ValueError):
+        statuses, plan, settings, corrupt = {}, {}, {}, True
     return {"statuses": clean_statuses(statuses, curriculum), "plan": clean_plan(plan, curriculum),
-            "settings": clean_settings(settings)}
+            "settings": clean_settings(settings),
+            "kept": {"statuses": kept_entries(statuses, curriculum), "plan": kept_entries(plan, curriculum)},
+            "corrupt": corrupt}
 
 
 def read_progress(curriculum, owner=None):
@@ -339,23 +374,110 @@ def read_progress(curriculum, owner=None):
     return parse_row(row, curriculum)
 
 
-def change_progress(curriculum, mutate, owner=None):
-    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup. ``owner``: lihat read_progress."""
+def removal_undo(before, progress):
+    """Catatan untuk mengurungkan pengeluaran dari rencana: entri yang hilang + status yang ikut berubah."""
+    removed = {code: entry for code, entry in before["plan"].items() if code not in progress["plan"]}
+    if not removed:
+        return None
+    changed = {code: [before["statuses"].get(code, "unknown"), progress["statuses"].get(code, "unknown")]
+               for code in removed
+               if before["statuses"].get(code, "unknown") != progress["statuses"].get(code, "unknown")}
+    return {"plan": removed, "statuses": changed}
+
+
+def change_progress(curriculum, mutate, owner=None, action="ubah"):
+    """Baca, ubah, dan tulis dalam satu transaksi. Koneksi selalu ditutup. ``owner``: lihat read_progress.
+
+    v4.0: entri yang tidak dikenali kurikulum aktif ditulis kembali apa adanya; baris yang tidak bisa dibaca
+    tidak pernah ditimpa (StoredProgressError); setiap perubahan dicatat di roadmap_history milik pemilik.
+    """
     path = store_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     owner = owner or akademik.owner()
     with closing(sqlite3.connect(path, timeout=10)) as con:
         con.execute(SCHEMA)
+        con.execute(HISTORY_SCHEMA)
         con.execute("BEGIN IMMEDIATE")
         row = con.execute("SELECT statuses, plan, settings FROM roadmap_progress WHERE owner=? AND program=?",
                           (owner, curriculum.program)).fetchone()
         progress = parse_row(row, curriculum)
+        if progress["corrupt"]:
+            con.rollback()
+            raise StoredProgressError
+        before = {"statuses": dict(progress["statuses"]), "plan": dict(progress["plan"])}
         message = mutate(progress)
+        kept = progress["kept"]
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
         con.execute(
             "INSERT INTO roadmap_progress VALUES (?,?,?,?,?,?) ON CONFLICT(owner, program) DO UPDATE SET "
             "statuses=excluded.statuses, plan=excluded.plan, settings=excluded.settings, updated_at=excluded.updated_at",
-            (owner, curriculum.program, json.dumps(progress["statuses"]), json.dumps(progress["plan"]),
-             json.dumps(progress["settings"]), datetime.now(timezone.utc).isoformat(timespec="seconds")))
+            (owner, curriculum.program, json.dumps({**kept["statuses"], **progress["statuses"]}),
+             json.dumps({**kept["plan"], **progress["plan"]}), json.dumps(progress["settings"]), stamp))
+        undo = removal_undo(before, progress)
+        con.execute("INSERT INTO roadmap_history(owner, program, at, action, summary, undo) VALUES (?,?,?,?,?,?)",
+                    (owner, curriculum.program, stamp, action, str(message)[:200],
+                     json.dumps(undo) if undo else None))
+        con.execute("DELETE FROM roadmap_history WHERE owner=? AND program=? AND id NOT IN "
+                    "(SELECT id FROM roadmap_history WHERE owner=? AND program=? ORDER BY id DESC LIMIT ?)",
+                    (owner, curriculum.program, owner, curriculum.program, HISTORY_KEEP))
+        con.commit()
+    return progress, message
+
+
+def read_history(curriculum, owner=None, limit=HISTORY_SHOWN):
+    """Riwayat terbaru milik pemilik aktif (hanya baca). ``undo`` = id baris yang bisa diurungkan, atau None."""
+    path = store_path()
+    if not path.exists():
+        return {"items": [], "undo": None}
+    try:
+        with closing(sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True, timeout=10)) as con:
+            rows = con.execute("SELECT id, at, action, summary, undo FROM roadmap_history WHERE owner=? AND program=? "
+                               "ORDER BY id DESC LIMIT ?", (owner or akademik.owner(), curriculum.program, limit)).fetchall()
+    except sqlite3.Error:
+        return {"items": [], "undo": None}
+    items = [{"id": r[0], "at": r[1], "action": r[2], "summary": r[3]} for r in rows]
+    # Hanya langkah TERAKHIR yang bisa diurungkan, dan hanya bila langkah itu mengeluarkan dari rencana.
+    return {"items": items, "undo": rows[0][0] if rows and rows[0][4] else None}
+
+
+def undo_removal(curriculum, owner=None):
+    """Kembalikan entri rencana dari langkah terakhir. Status hanya dikembalikan bila belum diubah lagi."""
+    path = store_path()
+    owner = owner or akademik.owner()
+    if not path.exists():
+        return None
+    with closing(sqlite3.connect(path, timeout=10)) as con:
+        try:
+            row = con.execute("SELECT id, undo FROM roadmap_history WHERE owner=? AND program=? ORDER BY id DESC LIMIT 1",
+                              (owner, curriculum.program)).fetchone()
+        except sqlite3.Error:
+            return None
+    if not row or not row[1]:
+        return None
+    try:
+        record = json.loads(row[1])
+        removed, changed = dict(record["plan"]), dict(record["statuses"])
+    except (TypeError, ValueError, KeyError):
+        return None
+
+    def apply(progress):
+        restored = 0
+        for code, entry in clean_plan(removed, curriculum).items():
+            if code in progress["plan"]:
+                continue
+            progress["plan"][code] = entry
+            restored += 1
+            was, became = (changed.get(code) or [None, None])[:2]
+            if was and progress["statuses"].get(code, "unknown") == became:
+                if was == "unknown":
+                    progress["statuses"].pop(code, None)
+                elif was in STATUSES:
+                    progress["statuses"][code] = was
+        return f"{restored} mata kuliah dikembalikan ke rencana."
+    progress, message = change_progress(curriculum, apply, owner, action="urungkan")
+    # Langkah yang sudah diurungkan tidak bisa diurungkan lagi.
+    with closing(sqlite3.connect(path, timeout=10)) as con:
+        con.execute("UPDATE roadmap_history SET undo=NULL WHERE id=?", (row[0],))
         con.commit()
     return progress, message
 
@@ -439,6 +561,11 @@ def common_context(curriculum, progress, demo):
         # Program studi yang terpasang, untuk pengalih prodi di kepala halaman (tidak di mode demo).
         "programs": programs,
         "partner": programs.get(curriculum.program, {}).get("partner"),
+        # v4.0: riwayat + urungkan satu langkah, dan entri tersimpan yang tidak dikenali kurikulum ini.
+        "history": read_history(curriculum),
+        "history_keep": HISTORY_KEEP,
+        "kept_count": len(progress.get("kept", {}).get("statuses", {})) + len(progress.get("kept", {}).get("plan", {})),
+        "stored_unreadable": progress.get("corrupt", False),
     }
 
 
@@ -1145,6 +1272,33 @@ def bad_request(message):
     abort(400)
 
 
+@bp.errorhandler(StoredProgressError)
+def stored_progress_unreadable(_error):
+    message = ("Data Roadmap tersimpan untuk program ini tidak bisa dibaca, jadi Orbit tidak menimpanya. "
+               "Tidak ada perubahan yang disimpan.")
+    if request.is_json:
+        return jsonify(error=message), 409
+    flash(message)
+    return redirect(url_for(".index", **({"kurikulum": "demo"} if wants_demo() else {})), 303)
+
+
+@bp.get("/ekspor")
+def export():
+    """Unduh progres Roadmap milik pemilik aktif untuk program aktif (JSON). Hanya baca."""
+    curriculum, _ = required_curriculum()
+    progress = read_progress(curriculum)
+    body = {"format": "orbit-hub.roadmap-progress.v1", "program": curriculum.program,
+            "program_name": curriculum.program_name, "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "statuses": progress["statuses"], "plan": progress["plan"],
+            "target_credits": progress["settings"]["target_credits"],
+            # Entri untuk kode yang tidak ada di kurikulum aktif ikut diekspor apa adanya.
+            "not_in_current_curriculum": progress["kept"]}
+    response = current_app.response_class(json.dumps(body, ensure_ascii=False, indent=2), mimetype="application/json")
+    name = f"orbit-roadmap-{curriculum.program}{'-demo' if wants_demo() else ''}.json"
+    response.headers["Content-Disposition"] = f'attachment; filename="{name}"'
+    return response
+
+
 @bp.post("/status")
 def status():
     curriculum, derived = required_curriculum()
@@ -1159,7 +1313,7 @@ def status():
         else:
             progress["statuses"][code] = value
         return f"Status {curriculum.courses[code]['name']}: {STATUS_LABELS[value]}."
-    progress, message = change_progress(curriculum, apply)
+    progress, message = change_progress(curriculum, apply, action="status")
     return respond(curriculum, derived, progress, code, message)
 
 
@@ -1194,10 +1348,15 @@ def plan():
             return bad_request("Target SKS harus berupa angka.")
         if target is not None and not 1 <= target <= 40:
             return bad_request("Target SKS per semester harus 1–40.")
-    elif action not in ("tambah", "pindah", "hapus", "kosongkan"):
+    elif action not in ("tambah", "pindah", "hapus", "kosongkan", "urungkan"):
         return bad_request("Aksi rencana tidak dikenal.")
     if action == "kosongkan" and data.get("konfirmasi") not in ("ya", True):
         return bad_request("Konfirmasi dulu sebelum mengosongkan rencana.")
+    if action == "urungkan":
+        done = undo_removal(curriculum)
+        if done is None:
+            return bad_request("Tidak ada langkah yang bisa diurungkan.")
+        return respond(curriculum, derived, done[0], None, done[1])
 
     def apply(progress):
         plan_ = progress["plan"]
@@ -1212,17 +1371,17 @@ def plan():
             return f"{curriculum.courses[code]['name']} direncanakan di semester {semester}."
         if action == "hapus":
             remove_from_plan(progress, code)
-            return f"{curriculum.courses[code]['name']} dikeluarkan dari rencana."
+            return f"{curriculum.courses[code]['name']} dikeluarkan dari rencana. Bisa diurungkan."
         if action == "kosongkan":
             for other in list(plan_):
                 remove_from_plan(progress, other)
-            return "Rencana dikosongkan. Status lulus dan sedang diambil tidak diubah."
+            return "Rencana dikosongkan. Status lulus dan sedang diambil tidak diubah. Bisa diurungkan."
         if action == "target":
             progress["settings"]["target_credits"] = target
             return "Target SKS disimpan sebagai preferensi pribadi." if target else "Target SKS dihapus."
         raise ValueError
     try:
-        progress, message = change_progress(curriculum, apply)
+        progress, message = change_progress(curriculum, apply, action=f"rencana-{action}")
     except ValueError:
         return bad_request("Mata kuliah ini belum ada di rencana.")
     return respond(curriculum, derived, progress, code if action in ("tambah", "pindah", "hapus") else None, message)
@@ -1243,5 +1402,5 @@ def import_local():
     def apply(progress):
         progress["statuses"], added = merge_statuses(progress["statuses"], incoming)
         return f"{added} status dari browser ini ditambahkan. Status yang sudah ada tidak ditimpa."
-    progress, message = change_progress(curriculum, apply)
+    progress, message = change_progress(curriculum, apply, action="impor")
     return respond(curriculum, derived, progress, None, message)

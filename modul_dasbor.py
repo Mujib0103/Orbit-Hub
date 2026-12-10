@@ -290,6 +290,9 @@ def guest_data():
         if "agenda" in result:
             bits.append(f"{result['agenda']} tugas Agenda")
         flash("Disalin ke akunmu: " + ", ".join(bits) + ". Data tamu di browser ini tidak dihapus.")
+        if result.get("roadmap_skipped"):
+            flash("Roadmap " + ", ".join(result["roadmap_skipped"]) + " dilewati: data akunmu untuk program itu "
+                  "tidak bisa dibaca, jadi tidak ditimpa.")
         return redirect(url_for(".guest_data"), 303)
     preview = orbit_identity.guest_transfer_preview(sources.calculator)
     return render_template("dasbor/guest.html", preview=preview, profile=orbit_identity.profile())

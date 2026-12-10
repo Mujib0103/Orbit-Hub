@@ -126,7 +126,12 @@ def guest_transfer(parts):
                         added += 1
                 return added
 
-            result["roadmap"] += modul_roadmap.change_progress(curriculum, merge, owner=account)[1]
+            try:
+                result["roadmap"] += modul_roadmap.change_progress(curriculum, merge, owner=account,
+                                                                   action="salin-tamu")[1]
+            except modul_roadmap.StoredProgressError:
+                # Baris akun tak terbaca: jangan ditimpa; laporkan program yang dilewati.
+                result.setdefault("roadmap_skipped", []).append(curriculum.program_name)
         # Akun yang belum memilih program studi ikut memakai pilihan tamu; pilihan akun tidak ditimpa.
         modul_roadmap.adopt_choice(guest, account)
     if "agenda" in parts:
