@@ -533,8 +533,10 @@ class UjiRuangKerja(unittest.TestCase):
 
 
 def real_dataset():
-    """Dataset asli tidak disimpan di Git. Cari di lokasi impor; lewati bila tidak ada."""
-    candidates = [os.environ.get("ORBIT_ROADMAP_DATASET"), ROOT / "instance" / "roadmap" / "curriculum.json"]
+    """Dataset IK asli. Sejak finalisasi ikut Git sebagai ``instance/roadmap/programs/CS.json`` (isi sama dengan
+    lokasi impor lama ``curriculum.json``), jadi uji regresi ini juga berjalan di salinan baru dan di CI."""
+    candidates = [os.environ.get("ORBIT_ROADMAP_DATASET"), ROOT / "instance" / "roadmap" / "curriculum.json",
+                  ROOT / "instance" / "roadmap" / "programs" / "CS.json"]
     candidates += sorted((ROOT / "orbit-spec").glob("**/*curriculum*.json")) if (ROOT / "orbit-spec").exists() else []
     for path in candidates:
         if path and Path(path).is_file():
