@@ -2,6 +2,17 @@
 
 Website alat bantu kuliah untuk tiga mahasiswa DDP1. Katalog, ilustrasi, dan interaksi tersedia secara lokal.
 
+## Mulai cepat
+
+```sh
+git clone https://github.com/Mujib0103/Orbit-Hub.git
+cd Orbit-Hub
+pip install -r requirements.txt
+python app.py
+```
+
+Buka http://127.0.0.1:5000. Semua modul langsung bisa dipakai, termasuk Roadmap empat program studi (Ilmu Komputer Reguler, Sistem Informasi, Kecerdasan Artifisial, Ilmu Komputer KKI) dan Galaksi Karier-nya: kurikulum dan katalognya sudah ada di repositori, jadi tidak perlu mengunduh atau mengimpor apa pun. Disarankan memakai virtual environment seperti di bawah.
+
 ## Jalankan di terminal
 
 Gunakan Python 3.10 atau lebih baru. Ekstrak ZIP. Di Windows, buka folder yang berisi `app.py` dan `requirements.txt`, klik bilah alamat File Explorer, ketik `cmd`, lalu tekan Enter.
@@ -63,7 +74,7 @@ Orbit menghitung target C di Python dengan bobot dan aturan nilai terbaik yang s
 
 ## Penyimpanan
 
-Data akun dan ruang tamu berada di `instance/akademik.sqlite3` pada komputer yang menjalankan Flask. Ruang tamu dikenali lewat cookie browser. Setelah login, gunakan **Salin ke akun saya** untuk menyalin mata kuliah tamu. Data akun tersedia kembali setelah login ulang. Untuk membawa rencana ke laptop lain, hentikan server, lalu salin folder proyek beserta `instance`. Ruang tamu tetap memerlukan cookie browser asal.
+Data akun dan ruang tamu berada di `instance/akademik.sqlite3` pada komputer yang menjalankan Flask. Ruang tamu dikenali lewat cookie browser. Setelah login, gunakan **Salin ke akun saya** untuk menyalin mata kuliah tamu. Data akun tersedia kembali setelah login ulang. Untuk membawa rencana ke laptop lain, hentikan server, lalu salin folder proyek beserta `instance`. Ruang tamu tetap memerlukan cookie browser asal. Basis data di `instance/` (`*.sqlite3`) berisi data pribadi dan tidak pernah ikut Git; yang ikut hanya kurikulum dan katalog Roadmap.
 
 Kata sandi hanya digunakan untuk permintaan login. Token Moodle disimpan dalam memori proses hingga keluar, server dimulai ulang, atau sesi delapan jam berakhir. Cookie sesi berisi identitas terverifikasi dan ID sesi acak. Konfigurasi ini ditujukan untuk satu proses Flask di laptop. `ORBIT_SECRET_KEY` dapat dipakai sebagai kunci sesi yang stabil. `ORBIT_HTTPS=1` mengaktifkan cookie khusus HTTPS.
 
@@ -76,8 +87,19 @@ Kata sandi hanya digunakan untuk permintaan login. Token Moodle disimpan dalam m
 | `data_scele.py` | Membaca data dari SCELE dan mengonversi skala nilai |
 | `akademik.py` | Halaman akademik, penyimpanan SQLite dan sinkronisasi |
 | `kalkulator.py` | Pemilihan nilai terbaik, IP semester dan perencana target C |
+| `modul_focus.py`, `focus_engine.py` | Agenda Penilaian: tugas, prioritas, dan beban mingguan |
+| `modul_roadmap.py`, `roadmap_*.py` | Roadmap Mata Kuliah, simulasi, analisis, dan Galaksi Karier |
+| `modul_dasbor.py` | Dasbor akademik dan penyalinan data tamu ke akun |
+| `orbit_identity.py`, `orbit_store.py`, `course_registry.py`, `academic_sources.py` | Identitas bersama dan penghubung antarmodul |
+| `scele_agenda.py` | Tenggat kalender SCELE ke Agenda, hanya atas permintaan |
 
 Jalankan pengujian dari folder proyek dengan `python -m unittest discover -s tests -v`. Tes memakai respons simulasi dan basis data sementara.
+
+## Roadmap, Galaksi Karier, dan Dasbor
+
+Roadmap ada di http://127.0.0.1:5000/modul/roadmap/ dan Galaksi Karier di `/modul/roadmap/galaksi`. Dasbor ada di `/dashboard`. Pilih program studi saat pertama membuka Roadmap; pilihan bisa diganti dari kepala halaman. Kurikulum dan katalog keempat prodi ada di `instance/roadmap/programs/` dan `instance/roadmap/specializations/` (ikut Git). Datanya hasil tangkapan course.csui.dev dan **belum diverifikasi terhadap kurikulum resmi**; lihat `instance/roadmap/programs/SUMBER_README.md`. Prodi tambahan dipasang dengan `roadmap_import.py` (`docs/ROADMAP_MODULE.md`). Kurikulum contoh sintetis ada di `/modul/roadmap/?kurikulum=demo`.
+
+Progres Roadmap dapat diekspor sebagai JSON dari panel Rencana. Data tamu tidak pernah digabung ke akun secara otomatis; pilih sendiri apa yang disalin di Dasbor.
 
 ## Tampilan dan interaksi
 
@@ -86,6 +108,8 @@ Mode malam aktif pada kunjungan pertama. Gunakan tombol Terang atau Malam di ata
 ## Tambah atau sambungkan modul
 
 Ubah daftar `FITUR` dalam `konten.py` untuk mengatur urutan dan isi kartu. Salin satu entri dan pilih slug unik untuk menambah kartu. Entri tanpa ilustrasi memakai ikon orbit bawaan. Agenda Penilaian bisa diganti oleh anggota ketiga. Pertahankan alamat kartu yang sudah dibagikan.
+
+Roadmap sudah terpasang; contoh berikut menunjukkan pola yang sama untuk modul baru.
 
 Contoh untuk memasang Roadmap:
 

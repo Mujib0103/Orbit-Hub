@@ -2,7 +2,8 @@
 
 Temuan audit v4.0 yang menyentuh berkas milik anggota lain **tidak diterapkan**. Setiap usulan disiapkan sebagai
 tambalan di `docs/v4-proposals/` agar pemilik berkas bisa meninjau, mengubah, atau menolaknya. Status
-semuanya: **menunggu persetujuan pemilik**.
+semuanya: **menunggu persetujuan pemilik**, kecuali P08 (README, diterapkan dan disesuaikan saat finalisasi)
+dan P09 (`test_akademik`, diterapkan oleh pemilik repositori).
 
 Cara memeriksa dan menerapkan satu usulan dari folder proyek:
 

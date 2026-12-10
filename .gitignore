@@ -1,6 +1,32 @@
 .venv/
 __pycache__/
-instance/
+# instance/ = data lokal: basis data SQLite pengguna, sesi, cadangan. Tidak pernah ikut Git,
+# KECUALI kurikulum dan katalog Galaksi Karier yang dibaca Roadmap (disetujui tim untuk didistribusikan).
+instance/*
+!instance/roadmap/
+instance/roadmap/*
+!instance/roadmap/programs/
+instance/roadmap/programs/*
+!instance/roadmap/programs/AI.json
+!instance/roadmap/programs/CS.json
+!instance/roadmap/programs/CS_KKI.json
+!instance/roadmap/programs/IS.json
+!instance/roadmap/programs/SUMBER_README.md
+!instance/roadmap/programs/validation_report.md
+!instance/roadmap/specializations/
+instance/roadmap/specializations/*
+!instance/roadmap/specializations/AI.json
+!instance/roadmap/specializations/CS_KKI.json
+!instance/roadmap/specializations/IS.json
+!instance/roadmap/specializations.json
+# Basis data dan rahasia tidak pernah ikut, di mana pun letaknya.
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+.env.*
+/csl
 *.py[cod]
 .env
 .DS_Store
@@ -8,7 +34,6 @@ Thumbs.db
 /dist/
 .venv-1/
 
-instance/
 
 # Data kurikulum terbatas (izin redistribusi belum jelas): dataset hasil ekstraksi dan katalog
 # bidang Galaksi Karier untuk dataset itu dipasang di instance/ (lihat docs/ROADMAP_MODULE.md).

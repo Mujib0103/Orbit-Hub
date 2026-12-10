@@ -1,0 +1,3541 @@
+{
+  "metadata": {
+    "program": "IS",
+    "program_name": "Sistem Informasi (SI) – Reguler",
+    "source_url": "https://course.csui.dev/?prodi=IS",
+    "source_har": "course.csui.dev(1).har",
+    "source_sha256": "5765e1d91ab3b21b8030deb26c9c10ff431d233202b59db9e7f6f1cda3f298a1",
+    "source_assets": {
+      "course_data": "/_next/static/chunks/app/page-d79441b0e934c546.js",
+      "mapping_logic": "/_next/static/chunks/646-3a05448dc36efd03.js",
+      "academic_data": "/_next/static/chunks/604.316b4b29e1599ff8.js"
+    },
+    "notes": [
+      "Raw source fields are preserved, including unusual course codes CSIM102113 and CSCE6042780; no corrections inferred.",
+      "Semester and elective cluster follow website grouping; elective semester is null (site displays semesters 5–8).",
+      "Direct links match source prerequisites to course codes; indirect links use shortest graph distance >= 2, not an eligibility guarantee.",
+      "No additional requirements are encoded in the IS course prerequisites; this does not imply no official rules.",
+      "Academic data is as captured; not independently validated against official curriculum."
+    ]
+  },
+  "statistics": {
+    "courses": 60,
+    "mandatory": 32,
+    "electives": 28,
+    "direct_edges": 50,
+    "indirect_pairs": 54,
+    "reachable_pairs": 104,
+    "courses_with_extra_requirements": 0,
+    "academic_records": 60,
+    "mandatory_credits_listed": 116
+  },
+  "semester_groups": {
+    "1": [
+      "UIGE600004",
+      "UIGE600003",
+      "CSGE601012",
+      "CSGE601010",
+      "CSGE601020",
+      "CSIM601190",
+      "CSIM601191"
+    ],
+    "2": [
+      "UIGE600006",
+      "CSGE601021",
+      "CSGE601011",
+      "CSIM601251",
+      "CSIM601280"
+    ],
+    "3": [
+      "CSGE602022",
+      "CSGE602040",
+      "CSGE602012",
+      "CSIM602155",
+      "CSIM102113"
+    ],
+    "4": [
+      "CSGE602023",
+      "CSGE602024",
+      "CSGE602070",
+      "CSIM602263",
+      "CSIM602281"
+    ],
+    "5": [
+      "CSIM603026",
+      "CSIM603183",
+      "CSIM603182",
+      "CSIM603154"
+    ],
+    "6": [
+      "CSGE603091",
+      "CSGE603130",
+      "CSIM603229"
+    ],
+    "7": [
+      "CSGE614093",
+      "CSGE604097"
+    ],
+    "8": [
+      "CSGE604099"
+    ],
+    "pilihan": [
+      "CSIE604274",
+      "CSIE604284",
+      "CSIE604171",
+      "CSIE604186",
+      "CSCE604174",
+      "CSIE604181",
+      "CSIE604160",
+      "CSCE604156",
+      "CSIE604271",
+      "CSIE604183",
+      "CSIE604161",
+      "CSIE604290",
+      "CSCE604243",
+      "CSIE604163",
+      "CSIE604276",
+      "CSIE604378",
+      "CSIE604180",
+      "CSIE604262",
+      "CSIE604165",
+      "CSCE604180",
+      "CSIE604279",
+      "CSIE604273",
+      "CSCE6042780",
+      "CSCE604258",
+      "CSIE604285",
+      "CSIE604182",
+      "CSCE604179",
+      "CSIE604080"
+    ]
+  },
+  "courses": {
+    "UIGE600004": {
+      "code": "UIGE600004",
+      "name": "MPK Agama",
+      "credits": 2,
+      "state": "Wajib Universitas",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Pemaparan materi oleh pengampu untuk menga online/offline; diskusi focus group dan home group; aktivitas diskusi dengan pengisian borang",
+        "topics": [
+          "Sejarah dan makna agama",
+          "Pokok-pokok ajaran agama",
+          "Hubungan agama dan budaya",
+          "Kasus-kasus yang terjadi di masyarakat berdasarkan ajaran agama",
+          "Konstruksi nilai-nilai ajaran agama dalam kehidupan sehari-hari."
+        ],
+        "learningOutcomes": [
+          "Mampu mengidentifikasi permasalahan Masyarakat dan bangsa dan menganalisis masalah tersebut dalam keagamaan."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "EMAS UI"
+        ]
+      }
+    },
+    "UIGE600003": {
+      "code": "UIGE600003",
+      "name": "MPK B. Inggris",
+      "credits": 2,
+      "state": "Wajib Universitas",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "",
+        "topics": [
+          "Materi ajar Bahasa Inggris untuk komunikasi secara verbal dan tertulis, utamanya untuk kegiatan akademis."
+        ],
+        "learningOutcomes": [
+          "Mampu berkomunikasi secara tertulis dan oral dengan Bahasa Inggris."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "UIGE600006": {
+      "code": "UIGE600006",
+      "name": "MPKT (MPKT)",
+      "credits": 6,
+      "state": "Wajib Universitas",
+      "prerequisites": [],
+      "semester": 2,
+      "semester_group": "2",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Pemaparan materi oleh pengampu diruang kelas online/offline; diskusi focus group dan home group; aktivitas diskusi dengan pengisian borang",
+        "topics": [
+          "Membangun karakter",
+          "Filsafat",
+          "Logika"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menggunakan bahasa lisan dan tulisan dalam bahasa Indonesia dan bahasa Inggris dengan baik untuk kegiatan akademik maupun nonakademik",
+          "(2) Memiliki integritas dan mampu berpikir kritis, kreatif, dan inovatif serta memiliki keingintahuan intelektual untuk memecahkan masalah pada tingkat individual dan kelompok",
+          "(3) Mampu memberikan alternatif pemecahan masalah terhadap beragam masalah yang timbul di lingkungan masyarakat, bangsa, dan negara",
+          "(4) Mampu memanfaatkan teknologi informasi komunikas",
+          "(5) Mampu mengidentifikasi ragam upaya wirausaha yang bercirikan inovasi dan kemandirian yang berlandaskan etika"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "EMAS UI"
+        ]
+      }
+    },
+    "CSGE601012": {
+      "code": "CSGE601012",
+      "name": "Kalkulus 1",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM102113"
+      ],
+      "unlocks_indirect": [
+        "CSGE603130",
+        "CSIE604284"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSIM102113": 1,
+        "CSGE603130": 2,
+        "CSIE604284": 3
+      },
+      "academic": {
+        "description": "Kalkulus merupakan mata ajaran wajib di Fasilkom dengan materi utama Kalkulus Dasar. Ada dua masalah dasar dalam Kalkulus, yaitu masalah garis singgung dan luas. Masalah garis singgung adalah bagaimana menentukan gradien garis singgung di suatu titik pada kurva. Sedangkan masalah luas adalah bagaimana menentukan luas daerah bidang di antara suatu kurva sumbu-x pada interval [a, b]. Kedua masalah tersebut melibatkan grafik fungsi bernilai nyata y = f(x), dan jawabannya merupakan limit perubahan dan jumlahan, yang kemudian kita kenal sebagai turunan dan integral. Oleh karena itu, Kalkulus sering disebut sebagai ilmu yang mempelajari limit. Jawaban dua masalah geometris tersebut merupakan kunci dari berbagai masalah terapan dalam ilmu pengetahuan dan teknologi.",
+        "topics": [
+          "Review: sistem bilangan dan fungsi",
+          "Limit dan kekontinuan",
+          "Turunan",
+          "Aplikasi Turunan: Optimization and L'Hopital",
+          "Indefinite Integral",
+          "Teknik pengintegralan",
+          "Definite Integral",
+          "Aplikasi Integral: luas bawah kurva dan volume"
+        ],
+        "learningOutcomes": [
+          "(1) Terampil memecahkan masalah yang berkaitan dengan Kalkulus",
+          "(2) Dapat melakukan logical reasoning dan membuat abstraksi matematika kalkulus."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE601010": {
+      "code": "CSGE601010",
+      "name": "Matematika Diskret 1",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM102113",
+        "CSCE604243"
+      ],
+      "unlocks_indirect": [
+        "CSGE603130",
+        "CSIE604284"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSIM102113": 1,
+        "CSCE604243": 1,
+        "CSGE603130": 2,
+        "CSIE604284": 3
+      },
+      "academic": {
+        "description": "Mata ajar ini memperkenalkan topik-topik dasar matematika diskrit, antara lain logika, struktur diskret dasar, dan analisis kombinatorik, yang menjadi dasar bagi topik-topik lanjutan dan aplikasinya pada ilmu komputer/sistem informasi.",
+        "topics": [
+          "Intro to Discrete Math",
+          "Propositional Logic",
+          "Applications of Propositional Logic",
+          "Satisfiability",
+          "Equivalence",
+          "Predicate Logic: Motivation & Introduction",
+          "Predicate Logic: Nested Quantifiers, Translating Sentences",
+          "Inference rules",
+          "Proving Methods: Direct Proof",
+          "Proving Methods: Indirect Proof",
+          "Set, Function, Sequence, Cardinality",
+          "Mathematical Inductions",
+          "Mathematical Inductions, Strong Induction",
+          "Counting: basic rules & pigeonhole principles",
+          "Counting: permutations, combinations, variations of permutation and combination, binomial coefficient"
+        ],
+        "learningOutcomes": [
+          "(1) mampu menjelaskan proposisi, membangun proposisi menggunakan operator logika proposisi, dan menentukan nilai kebenaran kalimat logika proposisi menggunakan tabel kebenaran.",
+          "(2) mampu menerapkan logika proposisi untuk memecahkan logic puzzles, menyatakan kalimat dalam bahasa alami, dan memeriksa konsistensi spesifikasi sebuah sistem.",
+          "(3) mampu menerapkan hukum ekivalensi untuk memeriksa ekivalensi dari dua kalimat logika proposisi dan menentukan apakah kalimat logika proposisi merupakan tautologi, kontradiksi, atau satisfiable.",
+          "(4) mampu menjelaskan predikat dan membangun kalimat logika predikat menggunakan operator logika dan kuantor.",
+          "(5) mampu menentukan ekivalensi dari dua kalimat logika predikat.",
+          "(6) mampu menyatakan kalimat dalam bahasa alami ke dalam kalimat logika predikat dan membedakan arti kalimat logika predikat berdasarkan"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE601020": {
+      "code": "CSGE601020",
+      "name": "Dasar-Dasar Pemrograman 1",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE601021",
+        "CSGE602022",
+        "CSGE602040",
+        "CSCE604258"
+      ],
+      "unlocks_indirect": [
+        "CSGE602023",
+        "CSGE602070",
+        "CSGE602024",
+        "CSGE603130",
+        "CSIM603026",
+        "CSIM603183",
+        "CSIM603229",
+        "CSCE604174",
+        "CSIE604276",
+        "CSIE604271",
+        "CSIE604181",
+        "CSIE604284",
+        "CSIE604262"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSGE601021": 1,
+        "CSGE602022": 1,
+        "CSGE602040": 1,
+        "CSCE604258": 1,
+        "CSGE602023": 2,
+        "CSGE602070": 2,
+        "CSGE602024": 2,
+        "CSGE603130": 2,
+        "CSIM603026": 2,
+        "CSIM603183": 3,
+        "CSIM603229": 3,
+        "CSCE604174": 3,
+        "CSIE604276": 3,
+        "CSIE604271": 3,
+        "CSIE604181": 3,
+        "CSIE604284": 3,
+        "CSIE604262": 4
+      },
+      "academic": {
+        "description": "Mata kuliah ini bertujuan untuk mengajarkan konsep-konsep dasar serta teknik untuk membuat program komputer menggunakan Bahasa Pemrograman Python. Mata kuliah ini diajarkan melalui kombinasi kuliah tatap muka serta sesi latihan pemrograman dengan setiap peserta kuliah mengakses PC yang tersambung ke Internet. Mata kuliah ini mempraktekkan prinsip pemrograman yang tidak bisa diajarkan dalam cara yang sepenuhnya linier, namun topik-topik awal tetap dibahas lagi di belakang dengan tingkat kedalaman yang lebih canggih. Bahasa yang digunakan adalah Phyton.",
+        "topics": [
+          "Pengenalan pemrograman & sistem komputer",
+          "Variable, tipe data, dan sistem bilangan",
+          "Selections and Loops",
+          "Strings",
+          "Text Files & Exception Handlings",
+          "Functions and Lists",
+          "Tuples, Mutability, Sets, and Dictionaries",
+          "Recursion",
+          "Classes and Objects",
+          "Graphical User Interfaces"
+        ],
+        "learningOutcomes": [
+          "(1) Menguasai konsepkonsep dan teknik-teknik dasar pemrograman dalam konteks pengenalan ilmu komputer",
+          "(2) Mampu membuat program komputer berorientasi obyek dengan benar dan sistematis."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE601021": {
+      "code": "CSGE601021",
+      "name": "Dasar-Dasar Pemrograman 2",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE601020"
+      ],
+      "semester": 2,
+      "semester_group": "2",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601020"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE602023",
+        "CSGE602070"
+      ],
+      "unlocks_indirect": [
+        "CSIM603183",
+        "CSIM603229",
+        "CSCE604174",
+        "CSIE604276",
+        "CSIE604271",
+        "CSIE604181",
+        "CSIE604262"
+      ],
+      "upstream_distance": {
+        "CSGE601020": 1
+      },
+      "downstream_distance": {
+        "CSGE602023": 1,
+        "CSGE602070": 1,
+        "CSIM603183": 2,
+        "CSIM603229": 2,
+        "CSCE604174": 2,
+        "CSIE604276": 2,
+        "CSIE604271": 2,
+        "CSIE604181": 2,
+        "CSIE604262": 3
+      },
+      "academic": {
+        "description": "Mata kuliah ini merupakan lanjutan dari Dasar-Dasar Pemrograman 1, yang berfokus pada paradigma pengembangan perangkat lunak skala medium, terutama dengan paradigma pemrograman berorientasi objek. Bahasa pemrograman yang digunakan adalah Java.",
+        "topics": [
+          "Elementary Programming",
+          "Selections and Loops",
+          "Methods and Recursion",
+          "Arrays",
+          "Generics",
+          "Objects and Classes",
+          "Object-Oriented Thinking",
+          "Inheritance and Polymorphism",
+          "Abstract Classes & Interfaces",
+          "Exception Handling & IO",
+          "GUI"
+        ],
+        "learningOutcomes": [
+          "(1) Menguasai konsepkonsep dan teknik-teknik dasar pemrograman dalam konteks pengenalan ilmu komputer",
+          "(2) Mampu membuat program komputer berorientasi obyek dengan benar dan sistematis."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE601011": {
+      "code": "CSGE601011",
+      "name": "Matematika Diskret 2",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 2,
+      "semester_group": "2",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSCE604243"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSCE604243": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini merupakan kelanjutan dari mata kuliah Matematika Diskrit 1 dan memberikan landasan teoritis untuk ilmu komputer.",
+        "topics": [
+          "Number Theory: Divisibility, Modular Arithmetic, Integer Representations",
+          "Number Theory: Primes, Greatest Common Divisors (GCD), Least Common Multiples (LCM), Linear Congruences",
+          "Advanced Counting Techniques: Modeling with Recurrence Relations",
+          "Advanced Counting Techniques: Generating Functions",
+          "Advanced Counting Techniques: Using Generating Functions to Solve Recurrence Relations",
+          "Relations: Relations and their properties, Representing Relations, n-ary relations and their applications",
+          "Relations: Closures of Relations",
+          "Equivalence Relations",
+          "Relations: Equivalence Relations",
+          "Relations: Partial Order",
+          "Graphs: Graphs and Graph Models, Graph Terminology and Special Types of Graphs, Representing Graphs",
+          "Graphs: Representing Graphs, Connectivity",
+          "Graphs: Euler and Hamilton Paths",
+          "Graphs: Graph Isomorphism, Bipartite and Matching"
+        ],
+        "learningOutcomes": [
+          "(1) mampu menjelaskan proposisi, membangun proposisi menggunakan operator logika proposisi, dan menentukan nilai kebenaran kalimat logika proposisi menggunakan tabel kebenaran.",
+          "(2) mampu menerapkan logika proposisi untuk memecahkan logic puzzles, menyatakan kalimat dalam bahasa alami, dan memeriksa konsistensi spesifikasi sebuah sistem.",
+          "(3) mampu menerapkan hukum ekivalensi untuk memeriksa ekivalensi dari dua kalimat logika proposisi dan menentukan apakah kalimat logika proposisi merupakan tautologi, kontradiksi, atau satisfiable.",
+          "(4) mampu menjelaskan predikat dan membangun kalimat logika predikat menggunakan operator logika dan kuantor.",
+          "(5) mampu menentukan ekivalensi dari dua kalimat logika predikat.",
+          "(6) mampu menyatakan kalimat dalam bahasa alami ke dalam kalimat logika predikat dan membedakan arti kalimat logika predikat berdasarkan"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602022": {
+      "code": "CSGE602022",
+      "name": "Pemrograman Berbasis Platform",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE601020"
+      ],
+      "semester": 3,
+      "semester_group": "3",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601020"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE602024"
+      ],
+      "unlocks_indirect": [
+        "CSIM603229"
+      ],
+      "upstream_distance": {
+        "CSGE601020": 1
+      },
+      "downstream_distance": {
+        "CSGE602024": 1,
+        "CSIM603229": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini akan membahas pengembangan perangkat lunak pada berbagai macam platform. Materi yang dipelajari berhubungan dengan berbagai macam konsep dan peraturan pemrograman yang diterapkan pada suatu platform. Sebagai contoh pemrograman pada platform yang relevan saat ini adalah perangkat bergerak (mobile), web, robotik dan kecerdasan buatan, perangkat tertanam, dan gaming. Setiap platform memiliki karakteristik yang berbeda mulai dari keteraturan pola pemrograman, mekanisme pemrosesan, interaksi antar komponen/application programming interface (API)/hardware, dan interaksi dengan pengguna yang diterapkan pada pemrograman high-level.",
+        "topics": [
+          "Introduction to Platform-Based Programming",
+          "Web Platform Development Framework",
+          "Test, Models, Views Templates & assets",
+          "Data delivery HTML, XML, dan JSON",
+          "Form, POST & GET, session, cookie, authentication, authorization",
+          "Navigation, layouting, HTML template, CSS, assets",
+          "Client-side programming with Jquery",
+          "Mobile platform development framework using Flutter",
+          "Antarmuka pengguna grafis",
+          "Mobile application delivery"
+        ],
+        "learningOutcomes": [
+          "Mampu mengimplementasikan sistem berbasis komputer termasuk aplikasi berbasis platform."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602040": {
+      "code": "CSGE602040",
+      "name": "Struktur Data & Algoritma",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE601020"
+      ],
+      "semester": 3,
+      "semester_group": "3",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601020"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE603130",
+        "CSIM603026"
+      ],
+      "unlocks_indirect": [
+        "CSIE604284",
+        "CSIM603229"
+      ],
+      "upstream_distance": {
+        "CSGE601020": 1
+      },
+      "downstream_distance": {
+        "CSGE603130": 1,
+        "CSIM603026": 1,
+        "CSIE604284": 2,
+        "CSIM603229": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini mengajarkan teknik-teknik dasar untuk abstraksi struktur data, algoritma-algoritma akses dan manipulasi struktur-struktur abstraksi tersebut; serta pengantar analisis kompleksitas eksekusi algoritma-algoritma tersebut.",
+        "topics": [
+          "Analisis Algoritma",
+          "Abstract Data Type",
+          "Recursion simple",
+          "Recursion",
+          "Sorting",
+          "Linked-list beserta variannya (singly, doubly, dan circular) dan operasi di dalamnya",
+          "Tree",
+          "Binary Search Tree",
+          "AVL Tree",
+          "Binary Heap",
+          "Graph",
+          "Hash Table"
+        ],
+        "learningOutcomes": [
+          "(1) Mahasiswa mampu melakukan formalisasi permasalahan dalam bentuk logika",
+          "(2) Mampu melakukan pembuktian terhadap suatu permasalahan dengan menggunakan teknik-teknik pembuktian",
+          "(3) Dapat menjelaskan himpunan dan fungsi",
+          "(4) Dapat memodelkan permasalahan berhitung dan menyelesaikannya",
+          "(5) Dapat memodelkan hubungan keterkaitan setiap permasalahan",
+          "(6) Dapat memodelkan permasalahan dalam bentuk graf dan tree yang selanjutnya dapat dicari solusi optimal"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602012": {
+      "code": "CSGE602012",
+      "name": "Aljabar Linier",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 3,
+      "semester_group": "3",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE603130"
+      ],
+      "unlocks_indirect": [
+        "CSIE604284"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSGE603130": 1,
+        "CSIE604284": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini membekali mahasiswa keterampilan pemecahan masalah terkait dengan aljabar vektor dan meningkatkan penalaran matematis (logis, konsisten, jelas, seksama) yang merupakan disposisi dan keterampilan berpikir kritis. Bahan kajian meliputi sistem persamaan linear, aljabar matriks, ruang vektor dan hasil kali dalam, nilai dan vektor eigen, serta transformasi linear.",
+        "topics": [
+          "Sistem persamaan linier",
+          "Aljabar matriks",
+          "Menghitung determinan: OBE & Cramer",
+          "Vektor pada bidang dan ruang",
+          "Ruang Vektor",
+          "Ruang hasil kali dalam",
+          "Eigenvector & Eigenvalues & Diagonalisasi Matriks",
+          "Aplikasi Diagonalisasi untuk PCA (computing)",
+          "Transformasi linier"
+        ],
+        "learningOutcomes": [
+          "(1) Dapat menyelesaikan masalah yang terkait dengan aljabar matriks dan vektor dengan strategi yang paling efektif",
+          "(2) Dapat melakukan logical reasoning dan membuat abstraksi matematika matriks dan vektor."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602023": {
+      "code": "CSGE602023",
+      "name": "Pengantar Keamanan Perangkat Lunak",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE601021"
+      ],
+      "semester": 4,
+      "semester_group": "4",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601021"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE601021": 1,
+        "CSGE601020": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini membahas mengenai keamanan perangkat lunak. Topik yang dibahas mencakup antara lain: Manajemen keamanan (informasi, kebijakan, prosedur), Manajemen resiko, Model dan tingkat keamanan pada jaringan, peralatan, aplikasi, serta kontrol akses dan keamanan fisik.",
+        "topics": [
+          "Introduction to Software Security",
+          "Common Security Vulnerabilities",
+          "Secure Coding Practices",
+          "Threat Modeling",
+          "Security Testing",
+          "Secure Software Development Lifecycle (SDLC)",
+          "Secure Development Tools and Frameworks",
+          "Best Practices and Future Trends"
+        ],
+        "learningOutcomes": [
+          "(1) mampu memahami konsep manajemen keamanan (informasi, kebijakan, prosedur), Manajemen resiko, model dan tingkat keamanan pada jaringan, peralatan, aplikasi, serta kontrol akses dan keamanan fisik.",
+          "(2) Mampu memecahkan masalah terkait isu keamanan pada software"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602024": {
+      "code": "CSGE602024",
+      "name": "Sistem Interaksi",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE602022"
+      ],
+      "semester": 4,
+      "semester_group": "4",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE602022"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601020"
+      ],
+      "unlocks_direct": [
+        "CSIM603229"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602022": 1,
+        "CSGE601020": 2
+      },
+      "downstream_distance": {
+        "CSIM603229": 1
+      },
+      "academic": {
+        "description": "Mata kuliah akan membekali mahasiswa dengan pengetahuan mengenai perancangan antarmuka untuk perangkat lunak. Capaian pembelajaran mata kuliah ini adalah mahasiswa mampu menerapkan prinsip-prinsip sistem interaksi dalam mengembangkan sebuah aplikasi atau menawarkan sebuah alternatif desain interaksi yang lebih baik. Mata kuliah disampaikan melalui metode pembelajaran aktif melalui diskusi kelompok kecil (small group discussion), pembelajaran berbasis proyek (Project-based Learning), dan penggunaan Learning Management System SC ELE. Ruang lingkup yang dibahas mencakup konteks historis dari human-computer interaction (HCI), interaction design, cognition, teknik-teknik dalam HCI, aspek sosial dalam HCI, pengumpulan dan analisis data, proses desain interaksi, prototyping, dan evaluasi.",
+        "topics": [
+          "Sejarah HCI, Interaction Design, UX, Conceptual Model",
+          "Attention, Memory, Mental Models",
+          "Social mechanisms, Telepresence, Sharable Technologies",
+          "Faktor-faktor dalam interaction design",
+          "User-centered design",
+          "Tipe-tipe interfaces, GUI, natural user interfaces",
+          "Karakteristik data kuantitatif dan kualitatif & pengumpulan data",
+          "Analisis data kualitatif dan kuantitatif",
+          "Functional & non-functional requirements",
+          "Low & high fidelity prototyping",
+          "Evaluation & usability testing"
+        ],
+        "learningOutcomes": [
+          "Mampu merancang sistem interaksi suatu aplikasi komputer sesuai prinsip-prinsip-prinsip interaksi manusia-komputer."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE602070": {
+      "code": "CSGE602070",
+      "name": "Basis Data",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE601021"
+      ],
+      "semester": 4,
+      "semester_group": "4",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601021"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601020"
+      ],
+      "unlocks_direct": [
+        "CSIM603183",
+        "CSIM603229",
+        "CSCE604174",
+        "CSIE604276",
+        "CSIE604271",
+        "CSIE604181"
+      ],
+      "unlocks_indirect": [
+        "CSIE604262"
+      ],
+      "upstream_distance": {
+        "CSGE601021": 1,
+        "CSGE601020": 2
+      },
+      "downstream_distance": {
+        "CSIM603183": 1,
+        "CSIM603229": 1,
+        "CSCE604174": 1,
+        "CSIE604276": 1,
+        "CSIE604271": 1,
+        "CSIE604181": 1,
+        "CSIE604262": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini membahas konsep dasar dari manajemen database yang mencakup aspek pemodelan dan desain, bahasa dan fasilitas, implementasi dan penggunaan database.",
+        "topics": [
+          "Konsep dan arsitektur sistem basis data",
+          "Pemodelan data menggunakan model ER",
+          "Relational DB design; ER/EER to relational mapping",
+          "Relational data model & relational DB constraint",
+          "SQL-DDL Insert/Update/Delete",
+          "SQL Basic & Advanced Query",
+          "SQL - Indexing",
+          "Trigger and Stored Procedure",
+          "Functional Dep. and Normalization",
+          "Practical Query Optimization",
+          "Non-relational DB: No-SQL"
+        ],
+        "learningOutcomes": [
+          "Mampu merancang dan mengelola basis data sesuai konteks permasalahan."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE603091": {
+      "code": "CSGE603091",
+      "name": "Metodologi Penelitian & Penulisan Ilmiah",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 6,
+      "semester_group": "6",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE604099"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSGE604099": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada metodologi penelitian dan penulisan ilmiah pada bidang Ilmu Komputer, Sistem Informasi, dan Teknologi Informasi (CS/SI/TI). Mata kuliah ini akan mengajarkan peserta untuk memiliki cara berpikir proses yang sistematis dan logis, secara ilmiah. Dalam mata kuliah ini peserta diminta untuk melakukan penelitian mini dan menulis karya ilmiah sebagai proses terintegrasi, di bidang CS/SI/TI. Secara garis besar, mata kuliah ini membahas bagaimana melakukan penelitian di bidang CS/SI/TI, sehingga \"peneliti\" dapat mengelola sumber dayanya secara optimal dan menulis laporan penelitian secara ilmiah. Selain itu, mata kuliah ini akan mengeksplorasi peran penelitian sebagai fungsi inti dalam mendorong pemahaman tentang pengetahuan, keterampilan, dan sikap baru di bidang pengembangan CS/SI/TI.",
+        "topics": [
+          "Basic understanding on research and scientific writing",
+          "Logical Thinking, Problem Identification and Hypotheses",
+          "Problem Statements and Paragraph Development",
+          "Literatures Review",
+          "Research Design",
+          "Survey Research",
+          "Qualitative Research",
+          "Writing Research Proposal",
+          "Experimental Research",
+          "Plagiarism"
+        ],
+        "learningOutcomes": [
+          "(1) Menghasilkan suatu tulisan ilmiah melalui proses penelitian dan kaidah penulisan ilmiah yang benar.",
+          "(2) Memberikan presentasi hasil tulisan ilmiah dengan menggunakan bahasa yang baik dan benar, serta mengakuti kaidah dalam mempresentasikan tulisan ilmiah."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE603130": {
+      "code": "CSGE603130",
+      "name": "Kecerdasan Artifisial & Sains Data Dasar",
+      "credits": 4,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSIM102113",
+        "CSGE602012",
+        "CSGE602040"
+      ],
+      "semester": 6,
+      "semester_group": "6",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM102113",
+        "CSGE602012",
+        "CSGE602040"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601012",
+        "CSGE601010",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [
+        "CSIE604284"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM102113": 1,
+        "CSGE602012": 1,
+        "CSGE602040": 1,
+        "CSGE601012": 2,
+        "CSGE601010": 2,
+        "CSGE601020": 2
+      },
+      "downstream_distance": {
+        "CSIE604284": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan konsep-konsep dasar kecerdasan artifisial (artificial intelligence) dan sains data (data science), serta berbagai pendekatan dan teknik-teknik dasar yang dapat dipergunakan untuk memecahkan berbagai permasalahan di bidang kecerdasan artifisial dan sains data. Mata kuliah ini memberikan eksposisi pertama kepada para peserta terhadap paradigma kecerdasan artifisial non-simbolik yang mencakup berbagai teknik pemelajaran mesin (machine learning) yang juga merupakan bagian inti dalam proses sains data untuk melakukan ekstraksi pengetahuan dari data yang tersedia. Cakupan mata kuliah ini berkisar pada pengertian dasar kecerdasan artifisial, pemelajaran mesin dan sains data, serta teknik-teknik klasifikasi, regresi, dan clustering tradisional.",
+        "topics": [
+          "Artificial Intelligence, Data Science, and Machine Learning: Introduction and Terminology",
+          "Problem Solving: Search & CSP",
+          "Knowledge, Reasoning, and Planning",
+          "Exploratory Data Analysis (EDA)",
+          "Data Preparation and Dimensionality Reduction",
+          "Clustering (K-means, hierarchical)",
+          "Classification and Regression Trees, and Random Forest",
+          "Model Evaluation, Performance Metric, Bias-Variance Tradeoff",
+          "K-Nearest Neighbor Classification and Regression",
+          "Naïve Bayes Classifier",
+          "Linear Regression, Logistic Regression, Softmax Regression, Ridge Regression, Lasso Regression",
+          "Support Vector Machines",
+          "Imbalanced Classification",
+          "Neural Networks"
+        ],
+        "learningOutcomes": [
+          "(1) Dapat menjelaskan konsep-konsep pokok dari intelligent, autonomous agent",
+          "(2) Dapat membedakan symbolic AI dan statistical AI dengan kelebihan dan kekurangannya",
+          "(3) Memiliki ketrampilan memproses data besar menggunakan alat bantu yang tersedia atau pun membuat program komputasi tersendiri secara efektif dan efisien",
+          "(4) Dapat memaparkan data dan hasil analisa dalam bentuk yang lebih mudah dipahami dan komprehensif"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE614093": {
+      "code": "CSGE614093",
+      "name": "Komputer dan Masyarakat",
+      "credits": 3,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 7,
+      "semester_group": "7",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini menimbulkan kesadaran dan kepekaan mahasiswa terhadap berbagai persoalan etika, sosial, dan ekonomi terkait penerapan teknologi komputer dalam kehidupan sehari-hari. Mahasiswa diharapkan mampu merespon positif terhadap masalah-masalah sosial yang ada dalam konteks disiplin ilmu komputer. Mahasiswa akan dihadapkan pada isu-isu yang berkaitan dengan teknologi informasi dan komputer, dan diharapkan mampu menganalisa isu tersebut dan memberikan solusi dari sudut pandang mereka sebagai mahasiswa ilmu komputer.",
+        "topics": [
+          "Information Technology and Our Ethics",
+          "Historical Perspectives",
+          "Social Impact",
+          "Our responsibilities as professionals",
+          "Dealing with new technology developments",
+          "Understanding the intellectual property issues"
+        ],
+        "learningOutcomes": [
+          "(1) Mahasiswa mampu menjabarkan isu-isu teknologi informasi yang ada di masyarakat",
+          "(2) Mampu menjabarkan tanggung jawabnya sebagai seorang praktisi sistem informasi di tengah masyarakat"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE604097": {
+      "code": "CSGE604097",
+      "name": "Kerja Praktik",
+      "credits": 6,
+      "state": "Wajib Fakultas",
+      "prerequisites": [],
+      "semester": 7,
+      "semester_group": "7",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memberikan kesempatan kepada mahasiswa untuk memperoleh pengalaman dalam penyelesaian permasalahan yang terdapat pada sebuah organisasi menggunakan Teknologi Informasi dan Komunikasi (TIK) dengan cara terjun secara langsung ke dunia kerja.",
+        "topics": [
+          "Mampu melaksanakan tugas di perusahaan tempat kerja praktik dengan baik serta menyusun dan mempresentasikan laporan kerja praktik."
+        ],
+        "learningOutcomes": [
+          "(1) Mampu pelaksanaan tugas diperusahaan tempat kerja praktik dengan baik",
+          "(2) Mampu menulis laporan kerja praktik sesuai kaidah ilmiah",
+          "(3) Mampu mempresentasikan hasil kegiatan kerja praktik"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSGE604099": {
+      "code": "CSGE604099",
+      "name": "Tugas Akhir Individu",
+      "credits": 6,
+      "state": "Wajib Fakultas",
+      "prerequisites": [
+        "CSGE603091"
+      ],
+      "semester": 8,
+      "semester_group": "8",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE603091"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE603091": 1
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini bertujuan melatih kemampuan mahasiswa untuk menerapkan pengetahuan dalam bidang ilmu komputer dan/atau sistem informasi pada satu kegiatan penelitian maupun penyelesaian masalah di suatu organisasi, industri dan masyarakat. Setelah mengikuti mata kuliah ini mahasiswa dapat menghasilkan tulisan ilmiah berbahasa Indonesia maupun Inggris dalam bentuk skripsi. Kegiatan dilakukan secara mandiri atau berkelompok dengan jumlah anggota maksimum 3 orang dibawah bimbingan oleh minimal seorang dosen dalam waktu maksimum dua semester.",
+        "topics": [
+          "Pengetahuan dalam bidang ilmu komputer dan/atau sistem informasi pada satu kegiatan penelitian maupun penyelesaian masalah di suatu organisasi, industri, dan masyarakat."
+        ],
+        "learningOutcomes": [
+          "(1) Mampu melakukan kegiatan penelitian sesuai dengan kaidah ilmiah",
+          "(2) Mampu menuliskan hasil penelitian dalam dokumen Tugas Akhir",
+          "(3) Presentasi hasil Tugas Akhir"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM601190": {
+      "code": "CSIM601190",
+      "name": "Manajemen Bisnis",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM602263",
+        "CSIM602281"
+      ],
+      "unlocks_indirect": [
+        "CSIE604161",
+        "CSIE604285",
+        "CSIE604163",
+        "CSIE604165"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSIM602263": 1,
+        "CSIM602281": 1,
+        "CSIE604161": 2,
+        "CSIE604285": 2,
+        "CSIE604163": 2,
+        "CSIE604165": 2
+      },
+      "academic": {
+        "description": "Kuliah ini bertujuan untuk meningkatkan pengetahuan dan kemampuan mahasiswa terkait aspek bisnis dan manajemen di dalam organisasi. Melalui contoh dan studi kasus, mahasiswa akan memahami konsep dasar organisasi bisnis serta membangun keterampilan analisis manajerial yang dibutuhkan lulusan sistem informasi. Bahasa yang akan digunakan pada mata kuliah ini adalah kombinasi antara Bahasa Indonesia dan Bahasa Inggris. Mayoritas bahan ajar dan ujian tertulis akan menggunakan Bahasa Inggris.",
+        "topics": [
+          "Taking Risk and Making Profit within Dynamics Business Environment",
+          "Understanding Economics and How It Affect Business",
+          "Demanding ethical and socially responsible behavior",
+          "How to form a business",
+          "Entrepreneurship and Starting a Small business",
+          "Business Model, Value Proposition Canvas, and Testing Business Idea",
+          "Marketing: Helping buyers buy",
+          "Developing and pricing goods and services",
+          "Distributing products",
+          "Using effective promotions",
+          "Understanding accounting and financial information",
+          "Financial management",
+          "Managing personal finance",
+          "Managers in the Workplace",
+          "Making Decisions",
+          "Constraints on Managers & Managing Change",
+          "Global Management",
+          "Planning and Goal-Setting",
+          "Strategic Planning",
+          "Organization Design",
+          "Organizing Around Team",
+          "Human Resources Management",
+          "Organizational Behavior",
+          "Leadership",
+          "Motivation",
+          "Controlling Activities and Operation"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu memahami konsep dasar bisnis dan tren dunia bisnis terkini",
+          "(2) Menjelaskan kepelemikan bisnis dan menerapkan tipe yang tepat untuk kasus tertentu",
+          "(3) Menjelaskan bisnis menggunakan business model canvas",
+          "(4) Menerapkan proses marketing yang tepat untuk sebuah bisnis",
+          "(5) Mampu menggalaskan sumber keuangan dan melakukan pengelolaan keuangan sederhana untuk sebuah bisnis",
+          "(6) Mampu menjelaskan peran manajer di sebuah organisasi",
+          "(7) Mampu menjelaskan tantangan yang dihadapi manajer saat ini",
+          "(8) Mampu menjelaskan fungsi manajer dalam melakukan planning, organizing, leading dan controlling di organisasi",
+          "(9) Mampu menggalasikan permasalahan manajemen di sebuah organisasi",
+          "(10) Mampu membuat dan mengajukan usulan blue print bisnis sederhana dengan menggunakan business model"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM601191": {
+      "code": "CSIM601191",
+      "name": "Komunikasi Bisnis dan Teknis",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [],
+      "semester": 1,
+      "semester_group": "1",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada strategi dan keterampilan untuk menulis dan berbicara yang efektif dalam organisasi bisnis. Mata kuliah ini akan mengajarkan siswa teknik- teknik dasar komunikasi yang berguna dalam konteks sehari-hari organisasi/bisnis.",
+        "topics": [
+          "Professional Communication",
+          "Collaboration, Interpersonal Communication, and Business Etiquette",
+          "Communication Challenges in A Diverse, Global Marketplace",
+          "Planning Business Messages",
+          "Writing Business Messages",
+          "Completing Business Messages",
+          "Digital Media",
+          "Social Media",
+          "Visual Media",
+          "Writing Routine and Positive Message",
+          "Writing Negative Message",
+          "Writing Persuasive Message",
+          "Finding, Evaluating, and Processing Information",
+          "Planning Reports and Proposals",
+          "Writing and Completing Reports and Proposals",
+          "Developing Presentation",
+          "Enhancing Presentation",
+          "Building Careers and Writing Resumes",
+          "Applying and Interviewing for Employment"
+        ],
+        "learningOutcomes": [],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIM601251": {
+      "code": "CSIM601251",
+      "name": "Dasar-Dasar Arsitektur Komputer",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [],
+      "semester": 2,
+      "semester_group": "2",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM602155"
+      ],
+      "unlocks_indirect": [
+        "CSIM603154",
+        "CSIE604378",
+        "CSIE604276",
+        "CSCE604179",
+        "CSIE604181",
+        "CSIE604274",
+        "CSCE604156",
+        "CSCE604243"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSIM602155": 1,
+        "CSIM603154": 2,
+        "CSIE604378": 3,
+        "CSIE604276": 3,
+        "CSCE604179": 3,
+        "CSIE604181": 3,
+        "CSIE604274": 3,
+        "CSCE604156": 3,
+        "CSCE604243": 3
+      },
+      "academic": {
+        "description": "Melalui kuliah ini mahasiswa diharapkan dapat mengerti komponen dasar dari suatu sistem komputer dan bagaimana komponen-komponen ini bekerja sama untuk menghasilkan fungsi yang diinginkan oleh pemakai komputer. Kuliah akan terbagi menjadi 2 bagian. Bagian pertama dari kuliah ini akan mempelajari tentang Sistem Digital, dan bagian kedua akan mempelajari tentang Arsitektur Komputer. Topik yang dicakup pada Sistem Digital adalah me-review representasi biner; merancang dan menganalisa rangkaian kombinasi; merancang dan menganalisa rangkaian sekuensial; komponen dasar lainnya seperti counter, register dan memori. Topik yang dibahas pada Arsitektur Komputer adalah: bahasa assembly, bagian-bagian dari suatu processor, siklus kerja processor, dan memory hierarchy.",
+        "topics": [
+          "Introduction to computer system",
+          "Data representations",
+          "Boolean algebra",
+          "Karnaugh Map",
+          "Logic gates and circuits",
+          "Combinational circuits",
+          "Sequential circuits",
+          "Register and memory",
+          "Intro to computer architecture",
+          "Datapath",
+          "Intro to AVR",
+          "AVR memory, stack, sub-routine",
+          "AVR I/O",
+          "AVR external interrupt",
+          "AVR internal interrupt (timer)"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu melakukan operasi aritmatika pada bilangan biner termasuk operasi pengurangan dengan representasi bilangan biner negatif yang berbeda, serta konversi bilangan dari satu basis/radix ke basis yang lain",
+          "(2) Mampu menerapkan prinsip-prinsip aljabar Boolean dalam menyederhanakan persamaan Boolean serta mengubahnya ke bentuk standard (SOP dan POS) atau bentuk kanonikal yang berbeda",
+          "(3) Mampu menerapkan metode Karnough Map untuk menyederhanakan persamaan Boolean",
+          "(4) Mampu menjelaskan berbagai gerbang logika dasar dan penerapannya pada rangkaian logika",
+          "(5) Mampu melakukan implementasi rangkaian kombinasi berdasarkan spesifikasi yang diberikan",
+          "(6) Mampu menganalisis fungsi yang dilakukan rangkaian kombinasi, baik yang menggunakan gerbang logika dasar atau komponen MSI",
+          "(7) Mampu menganalisis suatu rangkaian sekuensial",
+          "(8) Mampu menjelaskan fungsi, cara"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM601280": {
+      "code": "CSIM601280",
+      "name": "Prinsip-prinsip Sistem Informasi",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [],
+      "semester": 2,
+      "semester_group": "2",
+      "elective_cluster": null,
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM602281",
+        "CSIM603183",
+        "CSIM603182",
+        "CSIE604279",
+        "CSIE604181"
+      ],
+      "unlocks_indirect": [
+        "CSIM603229",
+        "CSIE604262",
+        "CSIE604182",
+        "CSIE604171",
+        "CSIE604183"
+      ],
+      "upstream_distance": {},
+      "downstream_distance": {
+        "CSIM602281": 1,
+        "CSIM603183": 1,
+        "CSIM603182": 1,
+        "CSIE604279": 1,
+        "CSIE604181": 1,
+        "CSIM603229": 2,
+        "CSIE604262": 2,
+        "CSIE604182": 2,
+        "CSIE604171": 2,
+        "CSIE604183": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini mengajarkan mahasiswa terkait aspek dan pengetahuan dasar serta prinsip-prinsip sistem informasi.",
+        "topics": [
+          "Konsep informasi",
+          "Pengantar teori organisasi dan manajemen",
+          "Sistem informasi dan pemodelan sistem informasi",
+          "Teknologi informasi",
+          "Internet, Intranet, dan Ekstranet",
+          "Business information system",
+          "Development process & toolkits",
+          "System conception, analysis, and design",
+          "System construction, implementation, and maintenance",
+          "Knowledge management",
+          "Learning organization"
+        ],
+        "learningOutcomes": [
+          "(1) mampu menjelaskan konsep sistem informasi dan menggunakan metode analisa sistem",
+          "(2) mampu menjelaskan konsep teknologi informasi dan menggunakan teknik system thinking",
+          "(3) mampu menjelaskan sistem informasi",
+          "(4) mampu menjelaskan proses pengembangan dan pengelolaan sistem informasi",
+          "(5) mampu menjelaskan proses pengembangan sistem informasi"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM602155": {
+      "code": "CSIM602155",
+      "name": "Pengantar Sistem Operasi",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSIM601251"
+      ],
+      "semester": 3,
+      "semester_group": "3",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM601251"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIM603154"
+      ],
+      "unlocks_indirect": [
+        "CSIE604378",
+        "CSIE604276",
+        "CSCE604179",
+        "CSIE604181",
+        "CSIE604274",
+        "CSCE604156",
+        "CSCE604243"
+      ],
+      "upstream_distance": {
+        "CSIM601251": 1
+      },
+      "downstream_distance": {
+        "CSIM603154": 1,
+        "CSIE604378": 2,
+        "CSIE604276": 2,
+        "CSCE604179": 2,
+        "CSIE604181": 2,
+        "CSIE604274": 2,
+        "CSCE604156": 2,
+        "CSCE604243": 2
+      },
+      "academic": {
+        "description": "Mata kuliah ini membahas tentang konsep dan hal-hal yang berkaitan dengan Sistem Operasi (Operating System), dengan cakupan materi yang telah disesuaikan dengan kebutuhan program studi sistem informasi.",
+        "topics": [
+          "Introduction & Operating System Structure",
+          "Virtualization, Shell Script & C Language",
+          "C Language & Processes",
+          "Thread & Synchronization",
+          "Synchronization & Deadlock",
+          "CPU Scheduling",
+          "Main Memory",
+          "Virtual Memory",
+          "Mass Storage systems & Input/Output",
+          "File system",
+          "Security & Protection",
+          "Network & Distributed System"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menjelaskan konsep dan struktur Sistem Operasi",
+          "(2) Mampu menjelaskan dan mendemonstrasikan konsep/teknik virtualisasi",
+          "(3) Mampu menggunakan perintah-perintah Linux pada program berbasis shell dan POSIX API pada program berbahasa C",
+          "(4) mampu menjelaskan konsep proses, thread dan concurrency, Synchronization & Deadlock, penjadwalan CPU, manajemen memori utama selama eksekusi proses, teknik memori virtual dalam mendukung penggunaan memori utama, Mass-Storage dan Input-Output, File System, Security & Protection, peran sistem operasi dalam teknologi jaringan dan sistem terdistribusi dan perkembangan sistem operasi terkini dalam dunia industri",
+          "(5) Mampu mengidentifikasi layanan sistem operasi untuk skala perusahaan"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM102113": {
+      "code": "CSIM102113",
+      "name": "Pengantar Statistika",
+      "credits": 4,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSGE601012",
+        "CSGE601010"
+      ],
+      "semester": 3,
+      "semester_group": "3",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE601012",
+        "CSGE601010"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSGE603130"
+      ],
+      "unlocks_indirect": [
+        "CSIE604284"
+      ],
+      "upstream_distance": {
+        "CSGE601012": 1,
+        "CSGE601010": 1
+      },
+      "downstream_distance": {
+        "CSGE603130": 1,
+        "CSIE604284": 2
+      },
+      "academic": {
+        "description": "Setelah lulus mata kuliah ini mahasiswa diharapkan mampu menerapkan konsep-konsep probabilitas dan statistik untuk menginterpretasikan data guna mendukung pemecahan masalah. Metode pembelajaran yang digunakan dalam mata kuliah ini adalah pembelajaran kooperatif. Ruang lingkup yang dibahas mencakup statistik deskriptif, teori probabilitas dasar, Teorema Bayes, variabel acak (Bernoulli, Binomial, Geometrik, Poisson, Uniform, Eksponensial, Normal), distribusi statistik sampel (central limit theorem), estimasi parameter (estimasi titik dan interval), dan uji hipotesis (mean dan varians). Mata kuliah ini juga berfokus untuk mengembangkan pengetahuan terkait teknik-teknik statistik lanjut yang diperlukan untuk mengolah data, sehingga bermanfaat dalam proses pengambilan keputusan. Mata kuliah ini mengembangkan keterampilan untuk memilih teknik statistik yang tepat untuk memecahkan kasus tertentu.",
+        "topics": [
+          "Introduction and descriptive statistics",
+          "Foundation to Inferential Statistics",
+          "T Test for Two Independent Samples",
+          "T Test for Two Related Samples",
+          "Anova",
+          "Repeated Measures Anova",
+          "Two Factor Anova",
+          "Simple Regression",
+          "Multiple Regression",
+          "EFA (Exploratory Factor Analysis)",
+          "SEM (Structural Equation Modeling)",
+          "CFA (Confirmatory Factor Analysis)",
+          "Non-parametric testing",
+          "Teori Probabilitas, Naïve Bayes",
+          "Discrete RV",
+          "Continuous RV"
+        ],
+        "learningOutcomes": [
+          "(1) Mahasiswa dapat menjelaskan karakteristik data menggunakan pendekatan statistik",
+          "(2) Dapat menjelaskan perbedaan antara statistik kriptif dan inferensial",
+          "(3) Mampu menciptakan konsep probabilitas, baik diskret maupun kontinu, termasuk kombinatorik, beberapa distribusi, ekspektasi dan versiensi, citra limit (theorems, untuk memecahkan masalah yang sesuai",
+          "(4) Mampu memecahkan masalah menggunakan teknik probabilitas."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM602263": {
+      "code": "CSIM602263",
+      "name": "Sistem Informasi Perusahaan dan Akuntansi",
+      "credits": 4,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSIM601190"
+      ],
+      "semester": 4,
+      "semester_group": "4",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM601190"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIE604161",
+        "CSIE604285",
+        "CSIE604163",
+        "CSIE604165"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM601190": 1
+      },
+      "downstream_distance": {
+        "CSIE604161": 1,
+        "CSIE604285": 1,
+        "CSIE604163": 1,
+        "CSIE604165": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini bertujuan untuk memberikan pengetahuan terhadap solusi SI terintegrasi bagi perusahaan dan metode implementasinya. Mata kuliah ini akan mengajarkan mahasiswa proses bisnis utama dan proses bisnis pendukung dalam suatu organisasi dan bagaimana memodelkan proses bisnis tersebut, termasuk pencatatan keuangan di dalam perusahaan. Di samping itu, diberikan pula kebutuhan terhadap solusi SI (aplikasi) yang dapat digunakan untuk mengimplementasikan proses bisnis tersebut. Proses bisnis utama yang diberikan dalam mata ajar ini mengambil contoh di bidang manufacturing yaitu meliputi proses utama di 3 area yaitu di area sales and marketing, procurement, dan production. Selain itu, akan diperkenalkan juga proses bisnis pendukung terkait pengelolaan sumber daya manusia dan keuangan perusahaan. Untuk proses bisnis utama, pembahasan area sales and marketing juga mencakup pengenalan konsep customer relationship management sementara untuk area production and procurement akan juga diperkenalkan konsep supply chain management. Kuliah ini juga bertujuan untuk meningkatkan pengetahuan dan kemampuan mahasiswa terkait pencatatan keuangan di perusahaan. Untuk pencatatan keuangan, peserta kuliah akan diajarkan dari mulai dasar pencatatan, seperti pengenalan akun, debit-kredit, cara membaca laporan keuangan, serta membuat laporan keuangan terintegrasi. Selain itu. peserta akan diajarkan mengenai implementasi Sistem Informasi Akuntansi.",
+        "topics": [
+          "Introduction to business process",
+          "Business Process Modelling",
+          "Introduction to Enterprise Systems & ERP Implementation",
+          "Sales & Distribution / Fulfillment Process (Revenue Cycle)",
+          "Material Management / Procurement (Expenditure Cycle)",
+          "Production Planning",
+          "Other Systems (CRM, HRM, etc.)",
+          "Accounting in action",
+          "Recording Process",
+          "Adjusting the account",
+          "Completion of the Accounting Cycle",
+          "Journal, ledger income statement",
+          "Accounting for Merchandising Operations",
+          "Revenue (Accounting Order to Cash) and Expenditure (Procure to Pay) Cycle",
+          "Inventories"
+        ],
+        "learningOutcomes": [
+          "(1) Menjelaskan konsep CRM dan menjelaskan bagaimana konsep CRM digunakan dalam proses sales & marketing",
+          "(2) Mahasiswa mampu menjelaskan bagaimana solusi IS terintegrasi sebagai kebutuhan bisnis untuk mengimplementasikan proses bisnis dalam suatu perusahaan",
+          "(3) Menjelaskan proses bisnis utama dalam suatu organisasi, terutama pada area sales & marketing, procurement dan production",
+          "(4) Menjelaskan proses bisnis pendukung dalam suatu organisasi, terutama terkait dengan pengelolaan sumber daya manusia",
+          "(5) Menggambarkan proses bisnis yang terdapat pada suatu organisasi dan mengidentifikasi permasalahan yang ada",
+          "(6) Mengidentifikasi tentang proses pencatatan akuntansi, dan menjelaskan langkah-langkahnya secara detail",
+          "(7) Menjelaskan konsep debit, kredit,"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM602281": {
+      "code": "CSIM602281",
+      "name": "Manajemen Proyek Teknologi Informasi",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSIM601280",
+        "CSIM601190"
+      ],
+      "semester": 4,
+      "semester_group": "4",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM601280",
+        "CSIM601190"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM601280": 1,
+        "CSIM601190": 1
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada standar pengetahuan yang dibutuhkan oleh Project Management Institute (PMI), yang merupakan organisasi sertifikasi terdepan di dunia untuk para profesional di semua disiplin Manajemen Proyek. Mata kuliah ini juga akan memperluas pengetahuan dan keterampilan dalam manajemen proyek TI untuk sistem perusahaan, dan akan memberikan kesempatan bagi mahasiswa untuk belajar bagaimana praktik dan prosedur yang digunakan dalam organisasi. Fokus khusus dari mata kuliah ini adalah bagaimana seorang manajer proyek bisa mengendalikan semua batasan dalam pelaksanaan proyek, baik dalam hal kapasitas staf, jadwal pengembangan sistem, biaya, perkiraan upaya, dan kualitas, serta bagaimana batasan-batasan ini terkait dengan konsep PMI®, dan bagaimana pengelolaannya sebaik-baiknya dalam pelaksanaan proyek dari berbagai skala.",
+        "topics": [
+          "Introduction of Project Management",
+          "The Project Management and IT Context",
+          "The Project Management Process Groups: A Case Study",
+          "Project Integration Management",
+          "Project Scope Management",
+          "Project Time Management",
+          "Project Cost Management",
+          "Project Quality Management",
+          "Project Human Resource Management",
+          "Project Communication Management",
+          "Project Stakeholder Management",
+          "Project Risk Management",
+          "Project Procurement Management"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menjelaskan perkembangan kebutuhan manajemen proyek",
+          "(2) Mampu menjelaskan pandangan 'sistem' dari manajemen proyek serta aplikasinya pada proyek TI",
+          "(3) Mampu menjelaskan lima grup proses dari manajemen proyek",
+          "(4) Mampu menjelaskan kerangka umum (overall framework) dari manajemen integrasi proyek (project integration management) sesuai dengan area-area pengetahuan (knowledge areas) dan siklus hidup proyek (project life cycle) serta mampu melakukan feasibility analysis untuk memilih proyek yang akan dilaksanakan",
+          "(5) Mampu memahami pentingnya manajemen cakupan proyek (project scope management) yang baik dan mampu menjelaskan proses, metode, proses pendefinisian cakupan proyek hingga menyusun work breakdown structure, memvalidasi dan mengontrol cakupan proyek",
+          "(6) Mampu menjelaskan pentingnya manajemen waktu proyek (project time management), biaya proyek (project"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM603026": {
+      "code": "CSIM603026",
+      "name": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+      "credits": 4,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSGE602040"
+      ],
+      "semester": 5,
+      "semester_group": "5",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE602040"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601020"
+      ],
+      "unlocks_direct": [
+        "CSIM603229"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602040": 1,
+        "CSGE601020": 2
+      },
+      "downstream_distance": {
+        "CSIM603229": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan teknologi pengembangan aplikasi enterprise terkini. Dimulai dari konsep pengembangan aplikasi, framework pengembangan terbaru, penggunaan database dan studi kasus yang dituangkan dalam tugas proyek berkelompok.",
+        "topics": [
+          "Introduction to Enterprise Application & Application Architecture",
+          "Layering",
+          "Development Using Framework & MVC Pattern",
+          "Organizing Domain Logic and Service Layer",
+          "Mapping to Relational Database",
+          "Presentation Layer Design",
+          "REST API",
+          "Unit Testing & UAT",
+          "Clean Coding",
+          "Microservice Architecture (webservice)",
+          "Application Security",
+          "Architectural Style",
+          "Containerized WebApp with Docker",
+          "Load Balancing",
+          "Static code analysis",
+          "CI/CD with docker dan gitlab"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menjelaskan konsep layering, MVC, dan software pattern dalam pengembangan enterprise application",
+          "(2) Mampu menjelaskan konsep dan kelebihan dan kekurangannya dari architecture style seperti microservice, event-driven",
+          "(3) Mampu melakukan unit testing, load testing, dan monitoring menggunakan tools seperti Junit, JMeter, Postman, curl",
+          "(4) Mampu menjelaskan konsep application security dan secure programming, static code analysis, concurrency control",
+          "(5) Mengevaluasi efisiensi/performance sebuah SQL query (explain plan) dan dapat mengoptimasi SQL tersebut (case-based)",
+          "(6) Dapat mengembangkan aplikasi sampai terinstall (continuous integration dan continuous delivery – CI/CD) menggunakan beberapa server menggunakan teknologi container dan load balancer, seperti Docker, docker-compose, Dockerfile, load balancing,"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM603183": {
+      "code": "CSIM603183",
+      "name": "Analisis dan Perancangan Sistem Informasi",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSGE602070",
+        "CSIM601280"
+      ],
+      "semester": 5,
+      "semester_group": "5",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE602070",
+        "CSIM601280"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601021",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [
+        "CSIM603229",
+        "CSIE604262"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602070": 1,
+        "CSIM601280": 1,
+        "CSGE601021": 2,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {
+        "CSIM603229": 1,
+        "CSIE604262": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini akan membahas konsep analisis dan perancangan sistem informasi (ANAPERANCIS), metodologi tentang bagaimana cara memperoleh kebutuhan pengguna sehingga rancangan SI dapat memenuhi kebutuhan organisasi. Berbagai pendekatan yang digunakan dalam metodologi ANAPERANCIS akan dibahas, termasuk penggunaan berbagai metode, teknik, proses, prosedur, dan alat untuk analisis dan perancangan. Selain itu, mata kuliah ini juga akan mengeksplorasi peran ANAPERANCIS yang telah beralih dari sekedar pendukung dalam pengembangan SI, menjadi fungsi inti (enabler) yang mendorong SI yang bersifat adaptif dan dapat diterima, melalui perbaikan kualitas informasi, perbaikan pengambilan keputusan dan perbaikan pembagian sumber daya, dan lain-lain. Perancangan SI harus dapat mencerminkan SI yang dapat membawa daya saing dan mempertahankan posisi strategis sebuah organisasi.",
+        "topics": [
+          "Introduction to Systems Analysis & Design",
+          "Project Identification and Selection",
+          "Project Management",
+          "Requirement Analysis",
+          "Use Case Analysis",
+          "Class Diagrams",
+          "Interaction Diagram",
+          "Process Modelling & Data Modelling",
+          "User Interface Design",
+          "Architecture Design",
+          "System Testing and Installation"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menjelaskan berbagai konsep, teknik, dan metode dalam setiap tahapan pengembangan sistem informasi",
+          "(2) Mampu menentukan kebutuhan bisnis dan permasalahan yang dihadapi oleh suatu organisasi terkait pengembangan sistem informasi",
+          "(3) Mampu menerapkan konsep, teknik, dan metode pengumpulan dan analisis kebutuhan fungsional dan non-fungsional dari sistem informasi",
+          "(4) Mampu menganalisis dan mengajukan usulan kebutuhan fungsional melalui pemodelan fungsional, struktural, perilaku dan proses dalam sebuah studi kasus proyek pengembangan sistem informasi di sebuah organisasi",
+          "(5) Mampu menganalisis arsitektur sistem informasi yang terdiri atas deployment diagram dan spesifikasi hardware dan software",
+          "(6) Mampu mengevaluasi rencana uji (test plan) dan rencana instalasi sistem informasi di sebuah organisasi",
+          "(7) Mampu merancang dan mengajukan usulan antarmuka sistem"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM603182": {
+      "code": "CSIM603182",
+      "name": "Manajemen Sistem Informasi",
+      "credits": 3,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSIM601280"
+      ],
+      "semester": 5,
+      "semester_group": "5",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM601280"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [
+        "CSIE604182",
+        "CSIE604171",
+        "CSIE604183"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM601280": 1
+      },
+      "downstream_distance": {
+        "CSIE604182": 1,
+        "CSIE604171": 1,
+        "CSIE604183": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini mengajarkan mahasiswa terkait aspek dan pengetahuan mengelola sistem informasi dalam suatu organisasi bisnis, baik dari aspek strategis maupun teknis. Mata kuliah ini merupakan jembatan antara dunia kampus dengan dunia kerja.",
+        "topics": [
+          "Pengantar Manajemen Sistem Informasi",
+          "Peranan Pimpinan dalam Manajemen Sistem Informasi",
+          "Peran Strategis Teknologi Informasi",
+          "Perencanaan Strategis Sistem Informasi",
+          "Rancangan Arsitektur TI Korporasi",
+          "Manajemen Telekomunikasi",
+          "Manajemen Sumberdaya Informasi",
+          "Manajemen Operasional",
+          "Manajemen Keamanan Informasi",
+          "Sistem Penunjang untuk Pengambilan Keputusan, Kolaborasi, dan Knowledge Work",
+          "Peluang & Tantangan dimasa Mendatang"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan dasar-dasar manajemen sistem informasi, peranan pimpinan dalam manajemen sistem informasi, peran strategis teknologi informasi, perancangan strategis sistem informasi, rancangan arsitektur TI korporasi, manajemen telekomunikasi, manajemen sumberdaya informasi, manajemen operasional, manajemen keamanan informasi, sistem penunjang untuk pengambilan keputusan, kolaborasi, dan knowledge work, peluang dan tantangan di masa mendatang terkait bidang manajemen."
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM603154": {
+      "code": "CSIM603154",
+      "name": "Jaringan Komunikasi dan Data",
+      "credits": 4,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSIM602155"
+      ],
+      "semester": 5,
+      "semester_group": "5",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSIM602155"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601251"
+      ],
+      "unlocks_direct": [
+        "CSIE604378",
+        "CSIE604276",
+        "CSCE604179",
+        "CSIE604181",
+        "CSIE604274",
+        "CSCE604156",
+        "CSCE604243"
+      ],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM602155": 1,
+        "CSIM601251": 2
+      },
+      "downstream_distance": {
+        "CSIE604378": 1,
+        "CSIE604276": 1,
+        "CSCE604179": 1,
+        "CSIE604181": 1,
+        "CSIE604274": 1,
+        "CSCE604156": 1,
+        "CSCE604243": 1
+      },
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan model referensi ISO/OSI dan TCP/IP untuk menganalisis, merancang, mengimplementasikan, dan mengelola jaringan komunikasi data.",
+        "topics": [
+          "Computer Networks and the Internet",
+          "Application layer",
+          "Transport layer",
+          "Network layer: data plane",
+          "Network layer: data and control plane",
+          "Link layer and LAN",
+          "Security in computer networks",
+          "Case study"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu menjelaskan komponen dasar jaringan komputer dan internet dan berbagai protokol jaringan komputer pada setiap layer komunikasi",
+          "(2) Mampu memeriksa paket IP pada jaringan komputer",
+          "(3) Mampu menerapkan metode pengalokasian alamat IP pada jaringan dan sub-jaringan",
+          "(4) Mampu mensimulasikan jaringan komputer",
+          "(5) Mampu menganalisis simulasi rancangan arsitektur dan sistem jaringan komputer dan nirkabel",
+          "(6) Mampu menganalisis dan mengevaluasi rancangan cetak biru sistem jaringan komputer"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIM603229": {
+      "code": "CSIM603229",
+      "name": "Proyek Pengembangan Sistem Informasi",
+      "credits": 6,
+      "state": "Wajib Program Studi",
+      "prerequisites": [
+        "CSGE602024",
+        "CSGE602070",
+        "CSIM603183",
+        "CSIM603026"
+      ],
+      "semester": 6,
+      "semester_group": "6",
+      "elective_cluster": null,
+      "prerequisites_direct": [
+        "CSGE602024",
+        "CSGE602070",
+        "CSIM603183",
+        "CSIM603026"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE602022",
+        "CSGE601021",
+        "CSIM601280",
+        "CSGE602040",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602024": 1,
+        "CSGE602070": 1,
+        "CSIM603183": 1,
+        "CSIM603026": 1,
+        "CSGE602022": 2,
+        "CSGE601021": 2,
+        "CSIM601280": 2,
+        "CSGE602040": 2,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mengajarkan mahasiswa terkait pengembangan suatu proyek sistem informasi. Proses pengembangan mencakup beberapa tahapan umum yaitu inisialisasi, perencanaan, analisis, desain, serta implementasi.",
+        "topics": [
+          "Project Initialization",
+          "Project Plan and Management",
+          "System Requirement Process",
+          "System Design",
+          "Project Implementation",
+          "Software Testing",
+          "System Delivery"
+        ],
+        "learningOutcomes": [
+          "(1) Mampu bekerja sama mengidentifikasi dan menganalisis permasalahan (problem statement) dalam sebuah organisasi, yang dapat diselesaikan dengan solusi TI",
+          "(2) Mampu bekerja sama mengidentifikasi alternatif solusi yang ada dan dapat mengajukan pilihan solusi yang tepat atas permasalahan tersebut baik merupakan solusi pengembangan sistem bespoke atau package",
+          "(3) Mampu bekerja sama merumuskan ruang lingkup proyek (project scope) yang akan dikerjakan, dengan mempertimbangkan ketersediaan/kebutuhan waktu dan sumber daya manusia yang akan terlibat",
+          "(4) Mampu bekerja sama dalam menyusun perencanaan mendetail, sehingga proyek terencana dengan baik dan feasible untuk dikerjakan",
+          "(5) Mendokumentasikan dengan jelas, akurat, efektif, dan efisien dari setiap aktivitas dalam pengembangan sistem",
+          "(6) Mengumpulkan requirement yang lebih lengkap dari klien,"
+        ],
+        "sublearningOutcomes": [],
+        "resources": [
+          "Scele Fasilkom UI"
+        ]
+      }
+    },
+    "CSIE604182": {
+      "code": "CSIE604182",
+      "name": "Tata Kelola SI/TI (IT Governance)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603182"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [
+        "CSIM603182"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601280"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603182": 1,
+        "CSIM601280": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Kuliah ini memperkenalkan konsep dan kerangka kerja tata kelola teknologi informasi (IT governance) yang dibutuhkan suatu organisasi untuk memastikan bahwa penerapan teknologi informasi (TI) dapat: selaras dengan strategi bisnis/organisasi, memberikan manfaat bagi bisnis/organisasi, risikonya terkendali, kinerjanya disempurnakan berdasarkan pengukuran, dan sumber dayanya digunakan secara optimal. Setelah lulus dari kuliah ini mahasiswa diharapkan dapat mengevaluasi penerapan tata kelola TI di suatu organisasi dan dapat menyusun rencana penerapan/penyempurnaan tata kelola TI secara tepat sasaran.",
+        "topics": [
+          "IT governance concepts",
+          "How IT management issues affect organisations",
+          "Strategies to apply the principles of IT Governance",
+          "How IT Governance helps address IT management issues",
+          "Who should be responsible for IT Governance",
+          "The need for a control framework driven by the need for IT Governance",
+          "How COBIT meets the requirement for an IT Governance Framework",
+          "How COBIT is used with other standards and best practices",
+          "The COBIT Framework and all the components of COBIT",
+          "How to apply COBIT in a practical situation",
+          "Ways to achieve effective governance with COBIT",
+          "The products and support that ITGI provides"
+        ],
+        "learningOutcomes": [
+          "Mampu mengevaluasi penerapan konsep tata kelola teknologi informasi di sebuah organisasi"
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604378": {
+      "code": "CSIE604378",
+      "name": "Manajemen Layanan TI (IT Service Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM603154"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSIM601251"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSIM602155": 2,
+        "CSIM601251": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mahasiswa mempelajari serta menganalisis layanan Teknologi Informasi (TI) yang dapat diterapkan dan dimanfaatkan dalam organisasi. Mata kuliah ini berfokus pada penyampaian dan dukungan layanan TI yang sesuai dengan kebutuhan bisnis organisasi.",
+        "topics": [
+          "Introduction to ITSM",
+          "Best Practice dalam Manajemen Layanan TI",
+          "Konsep Layanan; Service Management as a Practice",
+          "Service Management System",
+          "Understanding Current Services",
+          "Perencanaan dan Pengaturan Service Management System",
+          "Peningkatan Service Management System",
+          "Introduction to ITIL",
+          "Processes, functions and roles",
+          "Service Strategy",
+          "Service Design",
+          "Service Transition",
+          "Service Operation",
+          "Continual Service Improvement"
+        ],
+        "learningOutcomes": [
+          "Mampu mengelola layanan TI organisasi dengan menerapkan berbagai best practice industri"
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604174": {
+      "code": "CSCE604174",
+      "name": "Basis Data Lanjut (Advanced Databases)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSGE602070"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSGE602070"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601021",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602070": 1,
+        "CSGE601021": 2,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan kepada mahasiswa tentang teknologi terkini dan metode yang digunakan dalam sistem dan manajemen basis data. Mahasiswa akan mempelajari lebih dalam terkait teknik-teknik yang digunakan oleh DBMS (Database Management System) untuk memproses, mengoptimasi, dan mengeksekusi query pada multi-user system. Topik umum yang diajarkan antara lain: storage and file structure; indexing, query planning and optimization; transaction processing and concurrency control; data recovery; data warehouse and data mining; distributed database; big data management; dan teori-teori manajemen basis data lainnya.",
+        "topics": [
+          "Storage and File Structure",
+          "Indexing",
+          "Query Processing",
+          "Query Optimization",
+          "Monitoring and Tuning",
+          "Transaction Processing",
+          "Concurrency Control",
+          "Database Recovery",
+          "Data Warehouse",
+          "Data Mining",
+          "Distributed Databases",
+          "Big Data"
+        ],
+        "learningOutcomes": [
+          "Mampu merancang sistem basis data dengan mempertimbangkan performa sistem dan aspek multiuser."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604276": {
+      "code": "CSIE604276",
+      "name": "Manajemen Infrastruktur (Infrastructure Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154",
+        "CSGE602070"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM603154",
+        "CSGE602070"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSGE601021",
+        "CSIM601251",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSGE602070": 1,
+        "CSIM602155": 2,
+        "CSGE601021": 2,
+        "CSIM601251": 3,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan infrastruktur Teknologi Informasi (TI) modern dan aktivitas-aktivitas yang diperlukan untuk pengelolaan infrastruktur tersebut. Aktivitas pengelolaan software dan hardware akan dipelajari dalam mata kuliah ini. Pada akhir mata kuliah ini peserta memiliki kemampuan dapat merancang infrastruktur sesuai dengan kebutuhan organisasi.",
+        "topics": [
+          "Konsep Infrastruktur",
+          "Pengenalan filosofi dan kriteria Data Center",
+          "Desain Data Center",
+          "Power, Network & Server Farms",
+          "Maintenance Data Center",
+          "Konsolidasi Data Center",
+          "Teknologi Penyimpanan Data",
+          "Arsitektur Server dan Jaringan",
+          "Adaptive Infrastructure",
+          "Perancangan Infrastruktur TI",
+          "Infrastructure Pattern",
+          "Capacity Planning & Infrastructure Maturity Model",
+          "Cloud Computing & DevOps"
+        ],
+        "learningOutcomes": [
+          "Mampu mendesain infrastruktur TI, arsitektur, serta rancangan implementasi infrastruktur IT berbasis software (enkapsulasi)."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604290": {
+      "code": "CSIE604290",
+      "name": "Kewirausahaan SI/TI (Technopreneurship)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Kepribadian & Keterampilan Berkarya",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memberikan dasar untuk kewirausahaan teknologi. Penekanan mata kuliah ini adalah pada pemahaman konsep dasar dan karakteristik yang mungkin mempengaruhi keberhasilan usaha teknologi.",
+        "topics": [
+          "Course introduction and an overview of technology entrepreneurship",
+          "The entrepreneurial mind set",
+          "Technology entrepreneurship and its impact",
+          "Opportunity and the business",
+          "Vision and building a competitive advantage",
+          "The business model",
+          "Business model patterns",
+          "Competitive business strategies",
+          "Innovation strategies",
+          "The business plan and its presentation, lean startup and customer development",
+          "Legal formation & source of capital"
+        ],
+        "learningOutcomes": [
+          "Mampu memahami dan mengaplikasikan konsep technopreneurship dan teknologi yang terkait."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604262": {
+      "code": "CSIE604262",
+      "name": "Manajemen Proses Bisnis (Business Process Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603183"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Perusahaan",
+      "prerequisites_direct": [
+        "CSIM603183"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE602070",
+        "CSIM601280",
+        "CSGE601021",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603183": 1,
+        "CSGE602070": 2,
+        "CSIM601280": 2,
+        "CSGE601021": 3,
+        "CSGE601020": 4
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mendalami cara-cara di mana proses bisnis dapat dianalisis, didesain ulang, dan ditingkatkan. Proses bisnis adalah serangkaian aktivitas yang bersama-sama mewujudkan tujuan bisnis dalam lingkungan organisasi dan teknis. Proses ini berlangsung dalam satu organisasi tetapi mungkin perlu berinteraksi dengan proses di organisasi lain. Manajemen proses bisnis atau business process management (BPM) berkaitan dengan konsep, metode, dan teknik yang mendukung desain, administrasi, konfigurasi, penetapan, dan analisis proses bisnis.",
+        "topics": [
+          "What is BPM?",
+          "Process Identification",
+          "Essential Process Modeling",
+          "Process discovery; Process scoping",
+          "Qualitative Process Analysis",
+          "Quantitative Process Analysis",
+          "Process Redesign",
+          "Process Automation",
+          "Process Monitoring",
+          "Implementing Six Sigma for Improving Business Processes",
+          "The Role of Information Technology in Business Process Management"
+        ],
+        "learningOutcomes": [
+          "Mampu memahami proses bisnis dari perspektif manajemen umum, dan mempelajari alat, kerangka kerja analitis, dan prinsip umum untuk mengelola proses bisnis."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604171": {
+      "code": "CSIE604171",
+      "name": "Arsitektur Perusahaan (Enterprise Architecture)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603182"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM603182"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601280"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603182": 1,
+        "CSIM601280": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada konsep dasar, struktur, metodologi, dan framework enterprise architecture yang bertujuan menyelaraskan teknologi informasi dan visi atau strategi organisasi.",
+        "topics": [
+          "Introduction to Enterprise Architecture",
+          "Understanding Business IT Alignment",
+          "Enterprise Architecture Artefacts, Principles, Methodology, and Lifecycle",
+          "Enterprise Architecture Framework",
+          "Developing Current Architecture Views",
+          "Developing Future Architecture Views",
+          "Developing an Enterprise Architecture Management Plan",
+          "Introduction to TOGAF 9.1",
+          "Capital Planning and Project Management for Enterprise Architecture",
+          "Security and Privacy in Enterprise Architecture",
+          "Enterprise Architecture Repository and Support Tools",
+          "Emerging Trends in EA"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan konsep Enterprise Architecture (EA) dan merancang solusi EA yang sesuai."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604180": {
+      "code": "CSIE604180",
+      "name": "Manajemen Pengetahuan (Knowledge Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berisi teori dan penerapan Manajemen Pengetahuan (Knowledge Management) yang mencakup teknologi dan alat (tools) yang digunakan dalam mengelola pengetahuan sesuai dengan kondisi dan kebutuhan organisasi secara efektif. Dalam mata kuliah ini juga dibahas tentang karakteristik, representasi komputer, akses, dan pemanfaatan informasi versus pengetahuan dalam konteks sumber daya manusia. Setelah menyelesaikan mata kuliah ini Mahasiswa mampu untuk menganalisis dan merancang KM solution pada organisasi berdasarkan contingency factor pada organisasi tersebut secara berkelompok.",
+        "topics": [
+          "Introduction to Knowledge Management",
+          "The Nature of Knowledge",
+          "Knowledge Management Foundations",
+          "Knowledge Management Solutions",
+          "Organizational Impacts of Knowledge Management",
+          "Factors Influencing Knowledge Management",
+          "Knowledge Application Systems",
+          "Knowledge Capture Systems",
+          "Knowledge Sharing Systems",
+          "Knowledge Discovery Systems",
+          "Emergent Knowledge Management Practices",
+          "Leadership and Assessment of Knowledge Management and The Future of Knowledge Management"
+        ],
+        "learningOutcomes": [
+          "Mampu mengidentifikasi pengetahuan dan infrastruktur dan proses yang diperlukan untuk mengelola pengetahuan tersebut."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604273": {
+      "code": "CSIE604273",
+      "name": "Pengelolaan Data Besar (Big Data Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini adalah untuk memperkenalkan mahasiswa pada topik pengolahan data yang selain memiliki ukuran yang besar, juga memiliki struktur yang bervariasi. Kuliah ini akan membahas teknik penambangan data, penyimpanan, dan pengolahan data menggunakan model data non-relational (NoSQL), distributed file system, dan big data analytics.",
+        "topics": [
+          "Introduction to Big Data and Data Analytics",
+          "Introduction to HDFS, Big Data Ecosystem, Big Data in Organization, Tutorial HDFS",
+          "Classification and Regression",
+          "Data Preprocessing for Analytics and Clustering Techniques",
+          "Apache Spark (Basic)",
+          "Apache Spark (Spark Machine Learning)",
+          "Big Data Management and Maturity Model",
+          "NoSQL",
+          "Big Data Technology Presentation"
+        ],
+        "learningOutcomes": [
+          "Mampu merancang atau mengevaluasi solusi SI/TI yang berkaitan dengan pengolahan data besar."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604279": {
+      "code": "CSIE604279",
+      "name": "Pembangunan TIK untuk Negara Berkembang (ICT for Development)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM601280"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM601280"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM601280": 1
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini akan memperkenalkan siswa pada debat dan praktik seputar penggunaan Teknologi Informasi dan Komunikasi (TIK) dengan fokus pada negara-negara Global South. Mata kuliah ini akan memanfaatkan sumber daya dari Antropologi, Studi Pembangunan, Ekonomi, Geografi, dan Sejarah untuk memeriksa kerangka teoritis dan konseptual yang mendukung pembangunan - sebagai praktik, sebagai subjek penelitian, dan sebagai wacana. Mata kuliah ini juga akan banyak mengambil studi kasus untuk landasan teori dalam praktek dan akan memperkenalkan siswa ke berbagai proyek yang telah menggunakan TIK sebagai solusi untuk masalah di Afrika, Asia dan Amerika.",
+        "topics": [
+          "From the Origins of ICTD to Big Data and Development",
+          "Development Theory",
+          "Critiques of ICTD",
+          "Development in the Network Society",
+          "Social Inclusion",
+          "ICTs and Low-Income Groups",
+          "Knowledge Economies and Development in the Global South",
+          "Digital Labour and Development"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan konsep ICT for development dan penerapannya."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604080": {
+      "code": "CSIE604080",
+      "name": "Topik Khusus SI (Special Topics on IS)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini membahas topik-topik terbaru terkait perkembangan manajemen/tata kelola SI/TI beserta aspek teknologinya sehingga mahasiswa mempunyai pemahaman terhadap isu-isu terkini terkait tata kelola SI/TI dan mempunyai gambaran arah pengembangan tata kelola SI/TI lebih lanjut.",
+        "topics": [
+          "Konsep khusus dan/atau tren terkait tata kelola TI"
+        ],
+        "learningOutcomes": [
+          "Mampu menerapkan konsep pengembangan bisnis digital dan/atau manajemen keamanan informasi dan/atau tata kelola SI/TI."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604180": {
+      "code": "CSCE604180",
+      "name": "Pemasaran Media Digital (Digital Media Marketing)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini menggabungkan konsep teoritis dengan aplikasi praktis untuk memberikan pemahaman komprehensif tentang saluran pemasaran digital, strategi, dan analitik. Tujuannya adalah untuk membekali mahasiswa dengan keterampilan yang dibutuhkan untuk mengembangkan, menerapkan, dan mengevaluasi strategi pemasaran digital secara efektif.",
+        "topics": [
+          "Introduction to Digital Marketing",
+          "Market Research and Consumer Behavior",
+          "Search Engine Optimization (SEO)",
+          "Content Marketing",
+          "Social Media Marketing",
+          "Email Marketing",
+          "Pay-Per-Click (PPC) and Paid Advertising",
+          "Analytics and Data Interpretation",
+          "Mobile Marketing",
+          "Influencer Marketing",
+          "Real-World Case Studies",
+          "Developing a Digital Marketing Plan"
+        ],
+        "learningOutcomes": [
+          "Mampu mengembangkan, melaksanakan, dan menilai strategi pemasaran digital yang dapat menggunakan beberapa media digital (channel) untuk mencapai tujuan bisnis tertentu."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE6042780": {
+      "code": "CSCE6042780",
+      "name": "Pengelolaan Produk Digital (Digital Product Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Lainnya",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mengeksplorasi dasar-dasar manajemen produk digital, menekankan tanggung jawab strategis dan taktis dari peran tersebut. Topiknya berkisar dari strategi dan visi produk hingga riset pengguna, perencanaan peta jalan, metodologi agile, dan analitik.",
+        "topics": [
+          "Introduction to Product Management",
+          "Market Research and User Personas",
+          "Product Strategy and Vision",
+          "Product Roadmapping",
+          "Agile Methodologies",
+          "Working with Cross-Functional Teams",
+          "User Research Techniques",
+          "Analytics and KPIs",
+          "A/B Testing Fundamentals",
+          "Monetization Strategies",
+          "Go-to-Market Strategy",
+          "Product Growth and Scaling",
+          "Ethics in Product Management",
+          "Course Review and Career Paths"
+        ],
+        "learningOutcomes": [
+          "Mampu membuat rencana, mengembangkan, meluncurkan, dan mengelola produk SI/TI dengan menganalisis kebutuhan pasar, serta merumuskan visi strategis, memprioritaskan tugas, berkolaborasi dengan tim lintas fungsi, dan menerapkan analisis data untuk perbaikan berkelanjutan sesuai dengan kode etik yang berlaku."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604179": {
+      "code": "CSCE604179",
+      "name": "Teknologi Mobile",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM603154"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSIM601251"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSIM602155": 2,
+        "CSIM601251": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memberikan gambaran umum tentang teknologi mobile dari sudut pandang Ilmu Komputer dan Sistem Informasi. Teknologi mobile merupakan salah satu komponen dari terminologi Information and Communication Technology (ICT), yaitu pada domain Communication Technology (Telecom). Integrasi dan kolaborasi antara IT dan Communication (dalam hal ini teknologi mobile) sebetulnya sudah dilakukan sejak sekitar tahun 1990-an. Pada masa sekarang ini, perekat kedua teknologi tersebut ada pada agenda Digital Transformation dari hampir setiap pemain di industri. ICT sendiri sekarang sudah berkembang menjadi IOCT (Information, Operation and Communication Technology), yang mengharuskan pemahaman lebih jauh mengenai Operation Technology (OT) dari setiap industri, sehingga bisa memetakan solusi ICT apa yang bisa mengatasi tantangan pada OT. Pada praktiknya, IT banyak berperan pada sisi aplikasi, big data dan analytics, serta security, sedangkan CT dalam hal connectivity, infrastructure, dan services. Ditambah dengan adanya teknologi 5G sebagai perkembangan dari 4G LTE, semakin memperkuat peran CT dan memperkaya jenis aplikasi yang dapat di deliver.",
+        "topics": [
+          "Overview teknologi seluler 1G (AMPS)",
+          "Overview teknologi seluler 2G (GSM dan cdmaOne)",
+          "Overview teknologi seluler 3G (UMTS dan HSPA serta CDMA2000 dan CDMA EV-DO)",
+          "Overview teknologi seluler 4G (LTE)",
+          "Overview teknologi seluler 5G",
+          "Overview teknologi akses IoT Low Powered Wide Area Network (LPWAN), seperti LoRa, dan NB-IoT"
+        ],
+        "learningOutcomes": [
+          "Mampu membangun aplikasi mobile berbasis jaringan nirkabel yang aman sebagai solusi permasalahan yang sedang dihadapai oleh industry."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604160": {
+      "code": "CSIE604160",
+      "name": "E-dagang (E-commerce)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Perusahaan",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "",
+        "topics": [
+          "Introduction to E-commerce",
+          "E-Marketplace: Mechanisms and Tools",
+          "Retailing in E-commerce",
+          "Business-to-Business Ecommerce",
+          "Innovative E-commerce Systems",
+          "Mobile Commerce",
+          "Social Commerce",
+          "Social Enterprise, and Other Social Commerce Topics",
+          "Marketing and Advertising (Google Certification)",
+          "E-commerce Security & Payment System",
+          "E-commerce Strategies"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan konsep e-dagang dan penerapannya"
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604161": {
+      "code": "CSIE604161",
+      "name": "Kesehatan Elektronik (E-health)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM602263"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Perusahaan",
+      "prerequisites_direct": [
+        "CSIM602263"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601190"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM602263": 1,
+        "CSIM601190": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mengantarkan mahasiswa dalam memahami konsep dan regulasi e-health yang dapat digunakan di organisasi kesehatan. Mata kuliah ini juga akan memperkenalkan mahasiswa terkait teknologi yang umum digunakan dalam mengimplementasi e-health seperti teknologi HL7, DICOM, dan lain sebagainya. Mata kuliah ini disiapkan untuk mahasiswa yang akan bekerja sebagai konsultan TI yang berperan sebagai arsitek sistem di organisasi.",
+        "topics": [
+          "Informasi Kesehatan (Rekam Medis Elektronis)",
+          "Standar Teknologi Pengembangan dalam Implementasi E-health",
+          "Arsitektur Sistem Informasi Manajemen Rumah Sakit (SIMRS)",
+          "Mobile Health Technologies and Applications",
+          "Social network and Cloud Computing on E-health",
+          "Security and Privacy in E-health Applications over the Cloud",
+          "Tantangan Manajemen dalam Implementasi SIMRS"
+        ],
+        "learningOutcomes": [
+          "Mampu menerapkan konsep pengembangan bisnis digital dan/atau manajemen keamanan informasi dan/atau tata kelola SI/TI."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604284": {
+      "code": "CSIE604284",
+      "name": "Analitika Media Sosial (Social Media Analytics)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSGE603130"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [
+        "CSGE603130"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM102113",
+        "CSGE602012",
+        "CSGE602040",
+        "CSGE601012",
+        "CSGE601010",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE603130": 1,
+        "CSIM102113": 2,
+        "CSGE602012": 2,
+        "CSGE602040": 2,
+        "CSGE601012": 3,
+        "CSGE601010": 3,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Media sosial telah mengubah cara manusia untuk berinteraksi satu sama lain dan mendorong perubahan dalam proses persebaran informasi. Media sosial, seperti microblogs, blogs, social networking sites, dan internet forum, sudah menjadi bagian dari kehidupan sehari-hari, dan sering digunakan untuk membangun jaringan pertemanan serta mempublikasikan konten yang sangat beragam, mulai dari berita, fakta, tanggapan, opini, dan pengalaman pribadi terhadap suatu topik. Dengan kekayaan informasi tersebut, media sosial menyediakan data yang sangat besar untuk dianalisis.",
+        "topics": [
+          "social media text analytics",
+          "social network analysis",
+          "location-based analysis",
+          "social media user profiling"
+        ],
+        "learningOutcomes": [
+          "Mampu mengembangkan solusi analitik berdasarkan hasil analisis dan pengolahan data media sosial untuk menyelesaikan permasalahan bisnis, akademik, atau domain pengetahuan lainnya."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604271": {
+      "code": "CSIE604271",
+      "name": "Inteligensi Bisnis (Business Intelligence)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSGE602070"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSGE602070"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSGE601021",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE602070": 1,
+        "CSGE601021": 2,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini juga memperkenalkan teknologi-teknologi yang digunakan dalam pengolahan data di perusahaan sesuai dengan state of the art bisnis dan teknologi yang berkembang. Diharapkan, setelah mengambil mata kuliah ini, mahasiswa mampu melakukan pengambilan keputusan dengan berbagai sumber data, teknik, metodologi, dan teknologi di kondisi lingkungan yang dinamis. Mata kuliah ini juga bertujuan membekali mahasiswa kemampuan bekerja dengan data dalam skala besar dan menguasai berbagai teknik untuk menilai informasi bisnis yang terkandung dalam data tersebut.",
+        "topics": [
+          "Decision Support System and Business Intelligence",
+          "Decision Making, Modelling, and Support",
+          "Business Reporting and Visual Analytics",
+          "Business Performance Management",
+          "LAB: Tableau (Case Study)",
+          "Data Warehouse",
+          "Business Intelligence Case Study",
+          "Model-Based Decision: Multi-Criteria Systems & Optimization",
+          "Data Mining for Business Intelligence (Intro)",
+          "Data Mining: Type of Data and Data Quality",
+          "Data Mining: Data Preparation",
+          "Data Mining: Clustering and Classification"
+        ],
+        "learningOutcomes": [
+          "Mampu menganalisis dan merancang datawarehouse sebagai sumber informasi di tingkat manajerial."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604285": {
+      "code": "CSIE604285",
+      "name": "Sistem Informasi Sumber Daya Manusia (Human Resource Information Systems)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM602263"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [
+        "CSIM602263"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601190"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM602263": 1,
+        "CSIM601190": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini bertujuan untuk memberikan pengetahuan tentang manajemen sumber daya manusia di perusahaan, metode implementasi pada konteks riil serta regulasinya. Mata kuliah ini akan mengajarkan mahasiswa konsep manajemen sumber daya manusia dan mampu menjelaskan urgensi konsep tersebut untuk para manajer di perusahaan. Di samping itu, diberikan pula kebutuhan terhadap solusi SI (aplikasi) yang dapat digunakan untuk mengimplementasikan konsep tersebut. Pembahasan utama pada perkuliahan ini akan fokus kepada strategi manajemen sumber daya manusia, proses rekrutmen, tes & seleksi karyawan, pelatihan & pengembangan, proses penilaian kinerja, pengelolaan karir di perusahaan, kompensasi & financial incentive, benefit & service dan bagaimana mengelola relasi karyawan. Mahasiswa selanjutnya juga akan diberikan pengetahuan mengenai tantangan sumber daya manusia, serta menganalisis bagaimana meningkatkan efektifitas penerapan knowledge dan skill sumber daya manusia di dalam tantangan global.",
+        "topics": [
+          "Introduction to HRM",
+          "Strategic HR",
+          "Personal Planning, Recruitment, & Placement",
+          "Employee testing & selection",
+          "Interviewing Candidate",
+          "Training and development",
+          "Performance Management Appraisal",
+          "Coaching & Career Management",
+          "Compensation & Financial Incentive",
+          "Benefit and Service",
+          "Employee Relation",
+          "Global HRM"
+        ],
+        "learningOutcomes": [
+          "Dapat mengidentifikasi proses-proses bisnis pengelolaan sumber daya manusia di dalam organisasi serta mengidentifikasi dan menerapkan solusi berbasis TI untuk pengelolaannya."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604163": {
+      "code": "CSIE604163",
+      "name": "Manajemen Hubungan Pelanggan (Customer Relationship Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM602263"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Perusahaan",
+      "prerequisites_direct": [
+        "CSIM602263"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601190"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM602263": 1,
+        "CSIM601190": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada konsep dan teknologi informasi manajemen hubungan pelanggan sebagai solusi bisnis perusahaan yang lengkap. Kuliah ini akan mengajarkan mahasiswa prinsip-prinsip dasar, implementasi dan praktik dari Manajemen Hubungan Pelanggan untuk meningkatkan capaian dari pemasaran, penjualan, dan layanan yang mencakup fase-fase siklus hidup pelanggan yaitu customer acquisition, retention dan development, yang pada saat yang sama juga mendukung tujuan organisasi yang lebih besar/luas.",
+        "topics": [
+          "Overview BRP",
+          "Introduction to CRM",
+          "Understanding Relationships",
+          "Customer Acquisition, Customer Retention",
+          "Customer Portfolio Management",
+          "Managing Customer Experience",
+          "How to Deliver Customer-Experience Value",
+          "Sales Force Automation",
+          "Marketing Automation",
+          "Service Automation",
+          "Dev. and Managing Customer-Related DB",
+          "Implementing CRM"
+        ],
+        "learningOutcomes": [
+          "Dapat menganalisis CRM di organisasi dan merumuskan rekomendasi dukungan teknologi CRM untuk meningkatkan pengelolaan hubungan organisasi dengan pelanggan."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604165": {
+      "code": "CSIE604165",
+      "name": "Manajemen Rantai Suplai (Supply Chain Management)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM602263"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Perusahaan",
+      "prerequisites_direct": [
+        "CSIM602263"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601190"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM602263": 1,
+        "CSIM601190": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini berfokus pada metodologi dan praktik Manajemen Rantai Suplai perusahaan sebagai solusi bisnis yang lengkap. Rantai suplai terkait dengan integrasi yang efisien dari pemasok, pabrik, gudang dan toko sehingga produk didistribusikan ke pelanggan dalam jumlah yang tepat dan pada waktu yang tepat. Salah satu tujuan utama dari Manajemen Rantai Suplai adalah untuk meminimalkan biaya rantai suplai dalam memberikan berbagai layanan. Kuliah ini cocok bagi mahasiswa yang berencana untuk menjadi konsultan TI, perdagangan atau manufaktur perusahaan. Selain itu, kuliah ini akan mengajarkan mahasiswa konsep dasar dan implementasi Manajemen Rantai Suplai dengan menggambarkan kompleksitas perencanaan kolaboratif dalam rantai suplai.",
+        "topics": [
+          "Introduction to Supply Chain",
+          "Achieving Strategic Fit and SCM Drivers and Obstacles",
+          "Designing Distribution Networks and Network Design in the Supply Chain",
+          "Designing Global Supply Chain Networks",
+          "Demand Forecasting",
+          "Aggregate Planning in a Supply Chain",
+          "Sales and Operations Planning: Planning Supply and Demand in a Supply Chain, Coordination in a Supply Chain",
+          "Managing Economies of Scale in a Supply Chain",
+          "Managing Uncertainty in a Supply Chain",
+          "Determining the Optimal Level of Product Availability"
+        ],
+        "learningOutcomes": [
+          "Mampu menganalisis solusi berbasis TI untuk pengelolaan logistik yang terjadi antara perusahaan, supplier dan pelanggan."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604186": {
+      "code": "CSIE604186",
+      "name": "Aspek Legal Keamanan Informasi dan SI/TI (Legal Aspects of Information Security and Information Technology)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {},
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini bertujuan untuk membekali mahasiswa dengan pemahaman komprehensif mengenai permasalahan hukum seputar SI/TI. Topiknya meliputi hak kekayaan intelektual, kejahatan dunia maya, perlindungan data, dan hukum kontrak dalam bidang SI/TI.",
+        "topics": [
+          "Introduction to Legal Aspects of IT",
+          "Intellectual Property: Copyright, Patents, and Trademarks",
+          "Software Licenses and Contracts",
+          "Data Protection and Privacy",
+          "Cybercrimes and Security",
+          "E-Commerce and Consumer Protection",
+          "Employment Laws in IT",
+          "Telecommunication Laws",
+          "Internet Governance and Regulation",
+          "Artificial Intelligence and Law",
+          "Social Media and Law",
+          "Ethical Considerations in IT Law"
+        ],
+        "learningOutcomes": [
+          "Mampu secara kritis memahami, mengevaluasi, dan mengaplikasikan prisip legal pengelolaan SI/TI."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604181": {
+      "code": "CSIE604181",
+      "name": "Dasar-dasar Audit SI (Introduction to IS Audit)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154",
+        "CSIM601280",
+        "CSGE602070"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [
+        "CSIM603154",
+        "CSIM601280",
+        "CSGE602070"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSGE601021",
+        "CSIM601251",
+        "CSGE601020"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSIM601280": 1,
+        "CSGE602070": 1,
+        "CSIM602155": 2,
+        "CSGE601021": 2,
+        "CSIM601251": 3,
+        "CSGE601020": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Dalam mata kuliah ini, mahasiswa akan mempelajari siklus hidup audit TI, mulai dari pengumpulan informasi, perencanaan, pengujian, dan pelaporan. Mahasiswa juga akan mempelajari kerangka kerja dan metodologi untuk melakukan audit TI dan bagaimana audit TI sesuai dengan fungsi audit internal secara keseluruhan. Mahasiswa juga akan diperkenalkan berbagai tipe audit TI serta kontrol apa saja yang harus diperhatikan untuk setiap tipe audit TI tersebut untuk memastikan bahwa aset TI organisasi dikontrol, di monitor, dan dinilai secara memadai, dan diselaraskan dengan tujuan bisnisnya",
+        "topics": [
+          "IS Audit Fundamentals",
+          "IS Audit Process",
+          "ISACA IS Audit, Assurance Standards Framework, and IS Audit Drivers",
+          "IS Audit Types: Internal and External Audit",
+          "COBIT 2019 and Auditing IT Governance",
+          "Auditing Application and IT Project",
+          "Auditing Business Continuity",
+          "Auditing Infrastructure and Operations",
+          "Auditing Information Security",
+          "Auditing Cloud Computing and Outsourced Operation",
+          "Auditing Network Performance"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan konsep, proses daur hidup, berbagai kerangka beserta tipe-tipe, dan kontrol yang perlu dievaluasi audit TI, serta membuat rencana audit TI."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604183": {
+      "code": "CSIE604183",
+      "name": "Keamanan Siber Level Strategis Perusahaan (Strategic Cybersecurity)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603182"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Sistem Informasi & Aplikasi",
+      "prerequisites_direct": [
+        "CSIM603182"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM601280"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603182": 1,
+        "CSIM601280": 2
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mengantarkan mahasiswa dalam memahami konsep keamanan siber dari perspektif yang lebih tinggi. Mata kuliah ini berfokus pada pengamanan siber di organisasi terutama pada sisi people dan process walaupun tidak melupakan unsur technology. Pada mata kuliah ini pula dikenalkan strategi-strategi yang dapat dilakukan di organisasi untuk meningkatkan keamanan sibernya.",
+        "topics": [
+          "History of Cyber Security",
+          "Introduction to Strategic Cyber Security",
+          "People, Process and Technology in Cyber Security",
+          "Law and Regulations",
+          "Security Threats, from High Level Perspective",
+          "Mitigation Strategies",
+          "Security Frameworks and Standards",
+          "Security Policies",
+          "Security Education Training and Awareness",
+          "Cyber Threat Intelligence",
+          "Open Source Intelligence"
+        ],
+        "learningOutcomes": [
+          "Mampu menjelaskan konsep strategic cyber security dan merancang solusi EAI yang sesuai."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSIE604274": {
+      "code": "CSIE604274",
+      "name": "Administrasi Sistem (System Administration)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Teknologi Informasi",
+      "prerequisites_direct": [
+        "CSIM603154"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSIM601251"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSIM602155": 2,
+        "CSIM601251": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini memperkenalkan prinsip-prinsip dan prosedur praktis dalam administrasi sistem. Setelah menyelesaikan mata kuliah ini, mahasiswa mampu melakukan instalasi, konfigurasi dan pengelolaan layanan sistem berbasis client-server yang umum digunakan oleh perusahaan. Metode pengajaran dimulai dengan paparan layanan sistem, kemudian dilanjutkan dengan praktik implementasi layanan.",
+        "topics": [
+          "Introduction to Linux",
+          "Shell programming",
+          "Network and package management",
+          "User and group management",
+          "Storage management",
+          "Backup and logging",
+          "Cloud computing",
+          "Single sign on system",
+          "DNS and DHCP",
+          "NFS and Samba",
+          "Web service",
+          "Mail service",
+          "Firewall",
+          "System monitoring"
+        ],
+        "learningOutcomes": [
+          "Mampu mengelola sistem dengan mengimplementasikan solusi dan praktik terbaik."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604156": {
+      "code": "CSCE604156",
+      "name": "Forensik Digital (Digital Forensics)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSIM603154"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Arsitektur & Infrastruktur",
+      "prerequisites_direct": [
+        "CSIM603154"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSIM601251"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSIM603154": 1,
+        "CSIM602155": 2,
+        "CSIM601251": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Memberikan pemahaman tentang proses proses dalam cyber forensic dan kaitannya dengan bidang forensic yang lain. Menjelaskan tentang teknologi yang digunakan dalam bidang ini serta tantangannya. Perancangan penggunaan forensik di korporasi maupun dalam pemerintahan. Selain itu akan dibahas juga mengenai pencegahan fraud, serta topik topik penelitian dalam bidang ini.",
+        "topics": [
+          "Fundamentals of computer and forensics",
+          "File system forensic analysis",
+          "Forensic log analysis",
+          "Mobile device forensics",
+          "Malware analysis",
+          "Multimedia forensics",
+          "Fraud prevention and cyber forensics research"
+        ],
+        "learningOutcomes": [
+          "Memahami peran cyber forensic dalam menangani masalah criminal dan memahami teknologi forensic untuk file, multimedia maupun HP."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604243": {
+      "code": "CSCE604243",
+      "name": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSGE601010",
+        "CSGE601011",
+        "CSIM603154"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Komputasi & Algoritma",
+      "prerequisites_direct": [
+        "CSGE601010",
+        "CSGE601011",
+        "CSIM603154"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [
+        "CSIM602155",
+        "CSIM601251"
+      ],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE601010": 1,
+        "CSGE601011": 1,
+        "CSIM603154": 1,
+        "CSIM602155": 2,
+        "CSIM601251": 3
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini mengajarkan dasar-dasar kriptografi dan memahami teknik-teknik kriptografi yang digunakan untuk mengamankan informasi.",
+        "topics": [
+          "Introduction Modular Mathematics dan Extended Euclidean Algorithm",
+          "Groups, Rings, and Fields Polynomial Arithmetic",
+          "Prime Number",
+          "Elliptic Curve Cryptography",
+          "Kriptografi klasik",
+          "Data Encryption Standard",
+          "Advanced Encryption Standard",
+          "Mode of Operations",
+          "Hash Function",
+          "Public Key Cryptography and RSA",
+          "Digital Signature: RSA and DSA",
+          "Diffie-Hellman Key Exchange dan PRNG",
+          "PGP"
+        ],
+        "learningOutcomes": [
+          "Memahami teknik-teknik kriptografi yang digunakan untuk mengamankan informasi, yaitu: kriptografi simetrik, kriptografi asimetrik, fungsi hash, tanda-tangan digital, dan protokol keamanan dasar."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    },
+    "CSCE604258": {
+      "code": "CSCE604258",
+      "name": "Peretasan secara Etis (Ethical Hacking)",
+      "credits": 3,
+      "state": "Pilihan",
+      "prerequisites": [
+        "CSGE601020"
+      ],
+      "semester": null,
+      "semester_group": "pilihan",
+      "elective_cluster": "Arsitektur & Infrastruktur",
+      "prerequisites_direct": [
+        "CSGE601020"
+      ],
+      "extra_requirements": [],
+      "minimum_credits": null,
+      "prerequisites_indirect": [],
+      "unlocks_direct": [],
+      "unlocks_indirect": [],
+      "upstream_distance": {
+        "CSGE601020": 1
+      },
+      "downstream_distance": {},
+      "academic": {
+        "description": "Mata kuliah ini membahas tentang teknik-teknik eksploitasi program binary. Topik-topik yang akan dibahas adalah sebagai berikut: konsep dasar memori dan eksekusi program, bahasa assembly, C, debugger, disassembler, atau decompiler, stack overflow, heap-based overflow, teknik-teknik pertahanan dan contoh kerentanan di dunia nyata.",
+        "topics": [
+          "Konsep dasar memori dan eksekusi program (Intel Architecture), elf format",
+          "Bahasa pemrograman: Assembly",
+          "Bahasa pemrograman: C",
+          "Tools: Hex Editor, Debugger, Disassembler, Decompiler",
+          "Stack Overflows",
+          "Basic Heap-based overflow",
+          "Format Strings",
+          "Shellcode",
+          "Return Oriented Programming",
+          "Heap Exploitation",
+          "Countermeasures/Protections",
+          "Advanced Topics: Real vulnerabilities"
+        ],
+        "learningOutcomes": [
+          "Memahami konsep dasar bagaimana sebuah program bisa dieksekusi dan menerapkan teknik-teknik untuk eksploitasi program binary."
+        ],
+        "sublearningOutcomes": [],
+        "resources": []
+      }
+    }
+  },
+  "edges": [
+    {
+      "from_code": "CSGE601012",
+      "to_code": "CSIM102113",
+      "from_name": "Kalkulus 1",
+      "to_name": "Pengantar Statistika"
+    },
+    {
+      "from_code": "CSGE601010",
+      "to_code": "CSIM102113",
+      "from_name": "Matematika Diskret 1",
+      "to_name": "Pengantar Statistika"
+    },
+    {
+      "from_code": "CSGE601010",
+      "to_code": "CSCE604243",
+      "from_name": "Matematika Diskret 1",
+      "to_name": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)"
+    },
+    {
+      "from_code": "CSGE601020",
+      "to_code": "CSGE601021",
+      "from_name": "Dasar-Dasar Pemrograman 1",
+      "to_name": "Dasar-Dasar Pemrograman 2"
+    },
+    {
+      "from_code": "CSGE601020",
+      "to_code": "CSGE602022",
+      "from_name": "Dasar-Dasar Pemrograman 1",
+      "to_name": "Pemrograman Berbasis Platform"
+    },
+    {
+      "from_code": "CSGE601020",
+      "to_code": "CSGE602040",
+      "from_name": "Dasar-Dasar Pemrograman 1",
+      "to_name": "Struktur Data & Algoritma"
+    },
+    {
+      "from_code": "CSGE601020",
+      "to_code": "CSCE604258",
+      "from_name": "Dasar-Dasar Pemrograman 1",
+      "to_name": "Peretasan secara Etis (Ethical Hacking)"
+    },
+    {
+      "from_code": "CSGE601021",
+      "to_code": "CSGE602023",
+      "from_name": "Dasar-Dasar Pemrograman 2",
+      "to_name": "Pengantar Keamanan Perangkat Lunak"
+    },
+    {
+      "from_code": "CSGE601021",
+      "to_code": "CSGE602070",
+      "from_name": "Dasar-Dasar Pemrograman 2",
+      "to_name": "Basis Data"
+    },
+    {
+      "from_code": "CSGE601011",
+      "to_code": "CSCE604243",
+      "from_name": "Matematika Diskret 2",
+      "to_name": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)"
+    },
+    {
+      "from_code": "CSGE602022",
+      "to_code": "CSGE602024",
+      "from_name": "Pemrograman Berbasis Platform",
+      "to_name": "Sistem Interaksi"
+    },
+    {
+      "from_code": "CSGE602040",
+      "to_code": "CSGE603130",
+      "from_name": "Struktur Data & Algoritma",
+      "to_name": "Kecerdasan Artifisial & Sains Data Dasar"
+    },
+    {
+      "from_code": "CSGE602040",
+      "to_code": "CSIM603026",
+      "from_name": "Struktur Data & Algoritma",
+      "to_name": "Arsitektur dan Pemrograman Aplikasi Perusahaan"
+    },
+    {
+      "from_code": "CSGE602012",
+      "to_code": "CSGE603130",
+      "from_name": "Aljabar Linier",
+      "to_name": "Kecerdasan Artifisial & Sains Data Dasar"
+    },
+    {
+      "from_code": "CSGE602024",
+      "to_code": "CSIM603229",
+      "from_name": "Sistem Interaksi",
+      "to_name": "Proyek Pengembangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSIM603183",
+      "from_name": "Basis Data",
+      "to_name": "Analisis dan Perancangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSIM603229",
+      "from_name": "Basis Data",
+      "to_name": "Proyek Pengembangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSCE604174",
+      "from_name": "Basis Data",
+      "to_name": "Basis Data Lanjut (Advanced Databases)"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSIE604276",
+      "from_name": "Basis Data",
+      "to_name": "Manajemen Infrastruktur (Infrastructure Management)"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSIE604271",
+      "from_name": "Basis Data",
+      "to_name": "Inteligensi Bisnis (Business Intelligence)"
+    },
+    {
+      "from_code": "CSGE602070",
+      "to_code": "CSIE604181",
+      "from_name": "Basis Data",
+      "to_name": "Dasar-dasar Audit SI (Introduction to IS Audit)"
+    },
+    {
+      "from_code": "CSGE603091",
+      "to_code": "CSGE604099",
+      "from_name": "Metodologi Penelitian & Penulisan Ilmiah",
+      "to_name": "Tugas Akhir Individu"
+    },
+    {
+      "from_code": "CSGE603130",
+      "to_code": "CSIE604284",
+      "from_name": "Kecerdasan Artifisial & Sains Data Dasar",
+      "to_name": "Analitika Media Sosial (Social Media Analytics)"
+    },
+    {
+      "from_code": "CSIM601190",
+      "to_code": "CSIM602263",
+      "from_name": "Manajemen Bisnis",
+      "to_name": "Sistem Informasi Perusahaan dan Akuntansi"
+    },
+    {
+      "from_code": "CSIM601190",
+      "to_code": "CSIM602281",
+      "from_name": "Manajemen Bisnis",
+      "to_name": "Manajemen Proyek Teknologi Informasi"
+    },
+    {
+      "from_code": "CSIM601251",
+      "to_code": "CSIM602155",
+      "from_name": "Dasar-Dasar Arsitektur Komputer",
+      "to_name": "Pengantar Sistem Operasi"
+    },
+    {
+      "from_code": "CSIM601280",
+      "to_code": "CSIM602281",
+      "from_name": "Prinsip-prinsip Sistem Informasi",
+      "to_name": "Manajemen Proyek Teknologi Informasi"
+    },
+    {
+      "from_code": "CSIM601280",
+      "to_code": "CSIM603183",
+      "from_name": "Prinsip-prinsip Sistem Informasi",
+      "to_name": "Analisis dan Perancangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSIM601280",
+      "to_code": "CSIM603182",
+      "from_name": "Prinsip-prinsip Sistem Informasi",
+      "to_name": "Manajemen Sistem Informasi"
+    },
+    {
+      "from_code": "CSIM601280",
+      "to_code": "CSIE604279",
+      "from_name": "Prinsip-prinsip Sistem Informasi",
+      "to_name": "Pembangunan TIK untuk Negara Berkembang (ICT for Development)"
+    },
+    {
+      "from_code": "CSIM601280",
+      "to_code": "CSIE604181",
+      "from_name": "Prinsip-prinsip Sistem Informasi",
+      "to_name": "Dasar-dasar Audit SI (Introduction to IS Audit)"
+    },
+    {
+      "from_code": "CSIM602155",
+      "to_code": "CSIM603154",
+      "from_name": "Pengantar Sistem Operasi",
+      "to_name": "Jaringan Komunikasi dan Data"
+    },
+    {
+      "from_code": "CSIM102113",
+      "to_code": "CSGE603130",
+      "from_name": "Pengantar Statistika",
+      "to_name": "Kecerdasan Artifisial & Sains Data Dasar"
+    },
+    {
+      "from_code": "CSIM602263",
+      "to_code": "CSIE604161",
+      "from_name": "Sistem Informasi Perusahaan dan Akuntansi",
+      "to_name": "Kesehatan Elektronik (E-health)"
+    },
+    {
+      "from_code": "CSIM602263",
+      "to_code": "CSIE604285",
+      "from_name": "Sistem Informasi Perusahaan dan Akuntansi",
+      "to_name": "Sistem Informasi Sumber Daya Manusia (Human Resource Information Systems)"
+    },
+    {
+      "from_code": "CSIM602263",
+      "to_code": "CSIE604163",
+      "from_name": "Sistem Informasi Perusahaan dan Akuntansi",
+      "to_name": "Manajemen Hubungan Pelanggan (Customer Relationship Management)"
+    },
+    {
+      "from_code": "CSIM602263",
+      "to_code": "CSIE604165",
+      "from_name": "Sistem Informasi Perusahaan dan Akuntansi",
+      "to_name": "Manajemen Rantai Suplai (Supply Chain Management)"
+    },
+    {
+      "from_code": "CSIM603026",
+      "to_code": "CSIM603229",
+      "from_name": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+      "to_name": "Proyek Pengembangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSIM603183",
+      "to_code": "CSIM603229",
+      "from_name": "Analisis dan Perancangan Sistem Informasi",
+      "to_name": "Proyek Pengembangan Sistem Informasi"
+    },
+    {
+      "from_code": "CSIM603183",
+      "to_code": "CSIE604262",
+      "from_name": "Analisis dan Perancangan Sistem Informasi",
+      "to_name": "Manajemen Proses Bisnis (Business Process Management)"
+    },
+    {
+      "from_code": "CSIM603182",
+      "to_code": "CSIE604182",
+      "from_name": "Manajemen Sistem Informasi",
+      "to_name": "Tata Kelola SI/TI (IT Governance)"
+    },
+    {
+      "from_code": "CSIM603182",
+      "to_code": "CSIE604171",
+      "from_name": "Manajemen Sistem Informasi",
+      "to_name": "Arsitektur Perusahaan (Enterprise Architecture)"
+    },
+    {
+      "from_code": "CSIM603182",
+      "to_code": "CSIE604183",
+      "from_name": "Manajemen Sistem Informasi",
+      "to_name": "Keamanan Siber Level Strategis Perusahaan (Strategic Cybersecurity)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSIE604378",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Manajemen Layanan TI (IT Service Management)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSIE604276",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Manajemen Infrastruktur (Infrastructure Management)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSCE604179",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Teknologi Mobile"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSIE604181",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Dasar-dasar Audit SI (Introduction to IS Audit)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSIE604274",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Administrasi Sistem (System Administration)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSCE604156",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Forensik Digital (Digital Forensics)"
+    },
+    {
+      "from_code": "CSIM603154",
+      "to_code": "CSCE604243",
+      "from_name": "Jaringan Komunikasi dan Data",
+      "to_name": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)"
+    }
+  ]
+}

@@ -1,0 +1,597 @@
+{
+  "_catatan": "Katalog bidang minat Orbit Career Galaxy untuk program Ilmu Komputer KKI (CS_KKI). Disusun oleh Orbit Hub sebagai jalur EKSPLORASI, bukan peminatan resmi universitas. Berkas ini hanya memuat kode mata kuliah, nama untuk pemeriksaan, penjelasan yang ditulis sendiri, dan istilah bukti pendek (label topik) yang diperiksa terhadap dataset lokal saat dimuat. Dataset sumber tetap di luar Git.",
+  "versi": 1,
+  "program": "CS_KKI",
+  "bidang": [
+    {
+      "id": "ai",
+      "nama": "Kecerdasan Artifisial",
+      "nama_en": "Artificial Intelligence",
+      "ringkas": "Mesin yang mencari solusi, menalar, dan belajar dari data: dari pencarian dan logika hingga jaringan saraf, bahasa, dan penglihatan komputer.",
+      "kompetensi": [
+        "Pencarian dan penalaran",
+        "Pembelajaran mesin",
+        "Jaringan saraf dalam",
+        "Bahasa dan penglihatan"
+      ],
+      "visual": {
+        "palet": "lavender",
+        "pola": "pita",
+        "cincin": 2,
+        "miring": -18
+      },
+      "matkul": [
+        {
+          "kode": "CSGE603130",
+          "nama": "Introduction to Artificial Intelligence and Data Science",
+          "peran": "inti",
+          "alasan": "Mata kuliah wajib yang paling langsung membahas pencarian, penalaran, dan pembelajaran mesin.",
+          "bukti": [
+            "Problem Solving: Search & CSP",
+            "Knowledge, Reasoning, and Planning"
+          ]
+        },
+        {
+          "kode": "CSGE602012",
+          "nama": "Linear Algebra",
+          "peran": "fondasi",
+          "alasan": "Data dan parameter model diolah sebagai vektor dan matriks; nilai eigen muncul lagi saat mereduksi dimensi.",
+          "bukti": [
+            "Vector spaces",
+            "Eigen value and Eigen vector"
+          ]
+        },
+        {
+          "kode": "CSCM602013",
+          "nama": "Statistics & Probability",
+          "peran": "fondasi",
+          "alasan": "Probabilitas bersyarat, aturan Bayes, dan estimasi parameter menjadi bahasa banyak metode pembelajaran mesin.",
+          "bukti": [
+            "Bayes' rule",
+            "Parameter estimation"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Data Structures & Algorithms",
+          "peran": "fondasi",
+          "alasan": "Pencarian dalam ruang solusi bertumpu pada representasi graf dan struktur data yang efisien.",
+          "bukti": [
+            "Graph representation and algorithms",
+            "Hash table"
+          ]
+        },
+        {
+          "kode": "CSGE601010",
+          "nama": "Discrete Mathematics 1",
+          "peran": "fondasi",
+          "alasan": "Logika proposisi dan predikat adalah dasar representasi pengetahuan dan penalaran otomatis.",
+          "bukti": [
+            "Propositional logic",
+            "First-order predicate logic"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "sains-data",
+      "nama": "Sains Data",
+      "nama_en": "Data Science",
+      "ringkas": "Mengumpulkan, menyimpan, menelaah, dan memodelkan data untuk menjawab pertanyaan dengan bukti.",
+      "kompetensi": [
+        "Statistika dan inferensi",
+        "Pengelolaan data",
+        "Penambangan data",
+        "Pemodelan prediktif"
+      ],
+      "visual": {
+        "palet": "zamrud",
+        "pola": "arus",
+        "cincin": 1,
+        "miring": 12
+      },
+      "matkul": [
+        {
+          "kode": "CSGE603130",
+          "nama": "Introduction to Artificial Intelligence and Data Science",
+          "peran": "inti",
+          "alasan": "Memperkenalkan siklus kerja sains data: eksplorasi, persiapan data, pemodelan, dan evaluasi model.",
+          "bukti": [
+            "Exploratory Data Analysis (EDA)",
+            "Data Preparation and Dimensionality Reduction"
+          ]
+        },
+        {
+          "kode": "CSGE602070",
+          "nama": "Databases",
+          "peran": "inti",
+          "alasan": "Sebagian besar data disimpan dan diambil lewat basis data relasional; SQL adalah alat kerja harian.",
+          "bukti": [
+            "Relational DB design",
+            "SQL Basic & Advanced Query"
+          ]
+        },
+        {
+          "kode": "CSCM602013",
+          "nama": "Statistics & Probability",
+          "peran": "fondasi",
+          "alasan": "Statistika deskriptif dan inferensi adalah cara utama membaca data dan menilai seberapa yakin sebuah kesimpulan.",
+          "bukti": [
+            "Descriptive Statistics",
+            "Statistical inference"
+          ]
+        },
+        {
+          "kode": "CSGE602012",
+          "nama": "Linear Algebra",
+          "peran": "fondasi",
+          "alasan": "Data tabular diolah sebagai matriks; reduksi dimensi memakai konsep ruang vektor.",
+          "bukti": [
+            "Matrices",
+            "Vector spaces"
+          ]
+        },
+        {
+          "kode": "CSGE601012",
+          "nama": "Calculus 1",
+          "peran": "fondasi",
+          "alasan": "Turunan dipakai saat model dilatih dengan meminimalkan galat.",
+          "bukti": [
+            "Derivative and its applications"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "rekayasa-pl",
+      "nama": "Rekayasa Perangkat Lunak",
+      "nama_en": "Software Engineering",
+      "ringkas": "Membangun perangkat lunak yang benar, mudah dirawat, dan dikerjakan bersama: dari kebutuhan, desain, dan pengujian hingga rilis.",
+      "kompetensi": [
+        "Desain dan arsitektur",
+        "Pengujian dan mutu",
+        "Proses dan kolaborasi",
+        "Aplikasi web dan mobile"
+      ],
+      "visual": {
+        "palet": "biru",
+        "pola": "kisi",
+        "cincin": 1,
+        "miring": -8
+      },
+      "matkul": [
+        {
+          "kode": "CSCM603125",
+          "nama": "Software Engineering",
+          "peran": "inti",
+          "alasan": "Proses rekayasa dari analisis kebutuhan, pemodelan, dan desain sampai manajemen mutu.",
+          "bukti": [
+            "Requirement Analysis",
+            "Agile Development"
+          ]
+        },
+        {
+          "kode": "CSCM602223",
+          "nama": "Advanced Programming",
+          "peran": "inti",
+          "alasan": "Pola desain, pengembangan berbasis tes, dan integrasi berkelanjutan untuk kode yang dirawat lama.",
+          "bukti": [
+            "Design Patterns",
+            "Continuous Integration & DevOps"
+          ]
+        },
+        {
+          "kode": "CSCM603228",
+          "nama": "Software Engineering Projects",
+          "peran": "inti",
+          "alasan": "Menerapkan semuanya dalam proyek tim dengan Scrum, pengujian, dan deployment otomatis.",
+          "bukti": [
+            "Scrum",
+            "continuous integration"
+          ]
+        },
+        {
+          "kode": "CSGE602022",
+          "nama": "Platform-based Development",
+          "peran": "inti",
+          "alasan": "Membangun aplikasi web dan mobile dengan framework, termasuk aspek keamanannya.",
+          "bukti": [
+            "Web Platform Development Framework",
+            "Mobile platform development framework using Flutter"
+          ]
+        },
+        {
+          "kode": "CSGE602070",
+          "nama": "Databases",
+          "peran": "inti",
+          "alasan": "Merancang skema data yang konsisten dan ternormalisasi untuk aplikasi.",
+          "bukti": [
+            "Functional Dependency and Normalization"
+          ]
+        },
+        {
+          "kode": "CSGE602024",
+          "nama": "Human Computer Interaction",
+          "peran": "inti",
+          "alasan": "Merancang, membuat purwarupa, dan mengevaluasi antarmuka bersama penggunanya.",
+          "bukti": [
+            "Prototyping and System Construction",
+            "System Evaluation"
+          ]
+        },
+        {
+          "kode": "CSGE601021",
+          "nama": "Foundations of Programming 2",
+          "peran": "fondasi",
+          "alasan": "Pemrograman berorientasi objek dan pengujian unit adalah keterampilan harian rekayasa perangkat lunak.",
+          "bukti": [
+            "Inheritance",
+            "Unit Testing"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Data Structures & Algorithms",
+          "peran": "fondasi",
+          "alasan": "Memilih struktur data yang tepat menentukan kinerja dan kejelasan kode.",
+          "bukti": [
+            "Abstract Data Types"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "keamanan",
+      "nama": "Keamanan Siber",
+      "nama_en": "Cybersecurity",
+      "ringkas": "Memahami cara sistem diserang dan dipertahankan: dari kriptografi dan keamanan aplikasi hingga eksploitasi tingkat rendah dan forensik.",
+      "kompetensi": [
+        "Keamanan aplikasi",
+        "Kriptografi",
+        "Keamanan jaringan",
+        "Analisis celah dan forensik"
+      ],
+      "visual": {
+        "palet": "tembaga",
+        "pola": "perisai",
+        "cincin": 1,
+        "miring": 22
+      },
+      "matkul": [
+        {
+          "kode": "CSCM603154",
+          "nama": "Computer Networks & Security",
+          "peran": "inti",
+          "alasan": "Separuh akhir materinya membahas keamanan jaringan: kriptografi, autentikasi, TLS, dan firewall.",
+          "bukti": [
+            "principles of cryptography",
+            "operational security (firewall)"
+          ]
+        },
+        {
+          "kode": "CSGE601011",
+          "nama": "Discrete Mathematics 2",
+          "peran": "fondasi",
+          "alasan": "Teori bilangan bulat adalah dasar aritmetika modular dalam kriptografi.",
+          "bukti": [
+            "Theory of Integers"
+          ]
+        },
+        {
+          "kode": "CSCM601252",
+          "nama": "Introduction to Computer Organization",
+          "peran": "fondasi",
+          "alasan": "Bahasa rakitan dan organisasi memori diperlukan untuk menganalisis celah tingkat rendah.",
+          "bukti": [
+            "MIPS Assembly Language",
+            "Memory System"
+          ]
+        },
+        {
+          "kode": "CSCM602055",
+          "nama": "Operating Systems",
+          "peran": "fondasi",
+          "alasan": "Proses, sinkronisasi, dan memori virtual adalah wilayah yang diserang sekaligus dilindungi.",
+          "bukti": [
+            "process synchronization",
+            "Virtual memory"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "game",
+      "nama": "Game & Interaksi",
+      "nama_en": "Game Development & Interaction",
+      "ringkas": "Merancang pengalaman interaktif: proses produksi game, interaksi manusia–komputer, dan matematika ruang yang menggerakkan objek.",
+      "kompetensi": [
+        "Produksi game",
+        "Desain interaksi",
+        "Geometri dan transformasi",
+        "Antarmuka"
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI.",
+      "visual": {
+        "palet": "magenta",
+        "pola": "pusaran",
+        "cincin": 2,
+        "miring": 26
+      },
+      "matkul": [
+        {
+          "kode": "CSGE602024",
+          "nama": "Human Computer Interaction",
+          "peran": "inti",
+          "alasan": "Merancang pengalaman yang dipahami pemain berawal dari proses desain interaksi dan prinsip kognisi manusia.",
+          "bukti": [
+            "Interaction Design Process",
+            "Basic principles of psychology (cognition)"
+          ]
+        },
+        {
+          "kode": "CSGE602022",
+          "nama": "Platform-based Development",
+          "peran": "inti",
+          "alasan": "Membangun antarmuka web dan mobile, tempat banyak aplikasi interaktif dijalankan.",
+          "bukti": [
+            "User Interfaces",
+            "Mobile platform development framework using Flutter"
+          ]
+        },
+        {
+          "kode": "CSGE601021",
+          "nama": "Foundations of Programming 2",
+          "peran": "fondasi",
+          "alasan": "Kelas, pewarisan, dan antarmuka grafis adalah cara umum menyusun objek dan layar dalam program interaktif.",
+          "bukti": [
+            "Polymorphism",
+            "Graphical User Interfaces"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Data Structures & Algorithms",
+          "peran": "fondasi",
+          "alasan": "Graf dan struktur data efisien dipakai untuk peta level, pencarian jalur, dan pengelolaan banyak objek.",
+          "bukti": [
+            "Graph representation and algorithms"
+          ]
+        },
+        {
+          "kode": "CSGE602012",
+          "nama": "Linear Algebra",
+          "peran": "fondasi",
+          "alasan": "Transformasi linear adalah matematika di balik menggeser, memutar, dan menskalakan objek di ruang 2D dan 3D.",
+          "bukti": [
+            "Linear transformation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud",
+      "nama": "Cloud & Infrastruktur",
+      "nama_en": "Cloud & Infrastructure",
+      "ringkas": "Menjalankan layanan yang andal dan berskala: sistem operasi, jaringan, virtualisasi, sistem terdistribusi, dan operasi.",
+      "kompetensi": [
+        "Sistem operasi dan jaringan",
+        "Virtualisasi dan cloud",
+        "Sistem terdistribusi",
+        "Operasi dan deployment"
+      ],
+      "visual": {
+        "palet": "es",
+        "pola": "awan",
+        "cincin": 2,
+        "miring": -24
+      },
+      "matkul": [
+        {
+          "kode": "CSCM602055",
+          "nama": "Operating Systems",
+          "peran": "inti",
+          "alasan": "Penjadwalan proses, memori, dan mesin virtual adalah dasar setiap server dan layanan cloud.",
+          "bukti": [
+            "virtual machines",
+            "CPU scheduling"
+          ]
+        },
+        {
+          "kode": "CSCM603154",
+          "nama": "Computer Networks & Security",
+          "peran": "inti",
+          "alasan": "Layanan cloud adalah layanan jaringan; lapisan transport dan jaringan menentukan cara layanan saling terhubung.",
+          "bukti": [
+            "Transport layer",
+            "Network layer: data plane"
+          ]
+        },
+        {
+          "kode": "CSCM602223",
+          "nama": "Advanced Programming",
+          "peran": "inti",
+          "alasan": "Integrasi berkelanjutan, deployment, dan pemantauan adalah praktik operasi sehari-hari.",
+          "bukti": [
+            "Continuous Integration & DevOps",
+            "Deployment & Monitoring"
+          ]
+        },
+        {
+          "kode": "CSCM601252",
+          "nama": "Introduction to Computer Organization",
+          "peran": "fondasi",
+          "alasan": "Kinerja prosesor dan memori menentukan kapasitas mesin yang menjalankan layanan.",
+          "bukti": [
+            "Performance",
+            "Processor: Pipeline"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "robotika-iot",
+      "nama": "Robotika & IoT",
+      "nama_en": "Robotics & Internet of Things",
+      "ringkas": "Perangkat lunak yang menyentuh dunia fisik: mikrokontroler, sensor, jaringan perangkat, dan robot yang bergerak.",
+      "kompetensi": [
+        "Sistem digital dan mikrokontroler",
+        "Sensor dan aktuator",
+        "Jaringan perangkat",
+        "Gerak dan persepsi"
+      ],
+      "visual": {
+        "palet": "emas",
+        "pola": "logam",
+        "cincin": 1,
+        "miring": 16
+      },
+      "matkul": [
+        {
+          "kode": "CSCM601252",
+          "nama": "Introduction to Computer Organization",
+          "peran": "inti",
+          "alasan": "Memprogram mikrokontroler AVR dengan bahasa rakitan, dekat dengan cara kerja perangkat tertanam.",
+          "bukti": [
+            "Introduction to AVR",
+            "Assembly Language Based on AVR"
+          ]
+        },
+        {
+          "kode": "CSCM603154",
+          "nama": "Computer Networks & Security",
+          "peran": "inti",
+          "alasan": "Perangkat IoT berkomunikasi lewat protokol jaringan.",
+          "bukti": [
+            "Link layer and LAN",
+            "Application layer"
+          ]
+        },
+        {
+          "kode": "CSCM602055",
+          "nama": "Operating Systems",
+          "peran": "inti",
+          "alasan": "Interupsi dan penjadwalan proses mendasari sistem yang harus bereaksi tepat waktu.",
+          "bukti": [
+            "interrupts",
+            "CPU scheduling"
+          ]
+        },
+        {
+          "kode": "CSCM601150",
+          "nama": "Introduction to Digital Systems",
+          "peran": "fondasi",
+          "alasan": "Gerbang logika, register, dan memori adalah bahan penyusun setiap perangkat keras.",
+          "bukti": [
+            "Digital logic gates",
+            "Registers"
+          ]
+        },
+        {
+          "kode": "CSGE602012",
+          "nama": "Linear Algebra",
+          "peran": "fondasi",
+          "alasan": "Kinematika robot memakai transformasi linear untuk menyatakan posisi dan orientasi.",
+          "bukti": [
+            "Linear transformation"
+          ]
+        },
+        {
+          "kode": "CSCM601213",
+          "nama": "Calculus 2",
+          "peran": "fondasi",
+          "alasan": "Gerak dan sistem dinamis dimodelkan dengan persamaan diferensial biasa.",
+          "bukti": [
+            "Ordinary Differential Equations"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    },
+    {
+      "id": "algoritma",
+      "nama": "Algoritma & Komputasi",
+      "nama_en": "Algorithms & Computing",
+      "ringkas": "Inti teoretis ilmu komputer: merancang dan menganalisis algoritma, bahasa formal, dan metode numerik.",
+      "kompetensi": [
+        "Desain dan analisis algoritma",
+        "Matematika diskret",
+        "Teori bahasa dan kompilator",
+        "Komputasi numerik"
+      ],
+      "visual": {
+        "palet": "nila",
+        "pola": "segi",
+        "cincin": 2,
+        "miring": -12
+      },
+      "matkul": [
+        {
+          "kode": "CSGE602040",
+          "nama": "Data Structures & Algorithms",
+          "peran": "inti",
+          "alasan": "Struktur data hierarkis dan tabel hash beserta algoritma yang memakainya.",
+          "bukti": [
+            "Hierarchical data model: Tree",
+            "Hash table"
+          ]
+        },
+        {
+          "kode": "CSCM603142",
+          "nama": "Algorithm Design & Analysis",
+          "peran": "inti",
+          "alasan": "Paradigma desain algoritma dan cara membuktikan efisiensinya.",
+          "bukti": [
+            "Divide and conquer",
+            "Dynamic programming"
+          ]
+        },
+        {
+          "kode": "CSCM602241",
+          "nama": "Automata & Theory of Languages",
+          "peran": "inti",
+          "alasan": "Model komputasi formal: bahasa reguler dan automata hingga.",
+          "bukti": [
+            "Regular languages",
+            "Deterministic Finite automata"
+          ]
+        },
+        {
+          "kode": "CSCM603117",
+          "nama": "Numerical Analysis",
+          "peran": "inti",
+          "alasan": "Komputasi dengan presisi terbatas: kestabilan numerik dan integrasi numerik.",
+          "bukti": [
+            "numerical stability",
+            "Numerical Integration"
+          ]
+        },
+        {
+          "kode": "CSGE601010",
+          "nama": "Discrete Mathematics 1",
+          "peran": "fondasi",
+          "alasan": "Pembuktian dengan induksi dan kombinatorika dipakai untuk menganalisis algoritma.",
+          "bukti": [
+            "Mathematical induction",
+            "Permutations"
+          ]
+        },
+        {
+          "kode": "CSGE601011",
+          "nama": "Discrete Mathematics 2",
+          "peran": "fondasi",
+          "alasan": "Relasi rekurens dan teori graf adalah alat utama analisis algoritma.",
+          "bukti": [
+            "Recurrence Relations",
+            "Graphs"
+          ]
+        }
+      ],
+      "catatan": "Di IK KKI, semester 6–8 dijalani di kampus mitra. Dataset tidak memuat mata kuliah pilihan di sana, jadi bidang ini hanya memuat mata kuliah wajib semester 1–5 di UI."
+    }
+  ]
+}

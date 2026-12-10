@@ -41,8 +41,8 @@ A, B, C, D, E, F, P, S = "AAA101", "BBB201", "CCC301", "DDD101", "EEE401", "FFF2
 
 
 def real_catalogue():
-    """Katalog untuk dataset asli tidak ikut Git (label turunan dataset). Dipasang di instance/ dengan
-    ``python roadmap_import.py --katalog``; uji yang membutuhkannya dilewati di salinan baru."""
+    """Katalog bidang untuk kurikulum IK. Sejak finalisasi ikut Git di ``instance/roadmap/`` (disetujui tim);
+    ``ORBIT_ROADMAP_CATALOGUE`` dapat menunjuk berkas lain. Uji dilewati bila berkasnya tidak ada."""
     for path in (os.environ.get("ORBIT_ROADMAP_CATALOGUE"), ROOT / "instance" / "roadmap" / "specializations.json"):
         if path and Path(path).is_file():
             return Path(path)
@@ -718,19 +718,58 @@ class UjiImporKatalog(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("git") and (ROOT / ".git").exists(), "Bukan salinan Git.")
 class UjiBatasDistribusi(unittest.TestCase):
-    """Data terbatas tidak bisa ikut Git tanpa sengaja; data sintetis tetap ikut."""
+    """Kurikulum dan katalog keempat prodi ikut Git (keputusan tim saat finalisasi) agar ``git clone`` +
+    ``python app.py`` langsung bekerja. Data pribadi, basis data, dan rahasia tidak pernah ikut."""
+
+    PROGRAMS = ("AI", "CS", "CS_KKI", "IS")
+    DISTRIBUTED = tuple(f"instance/roadmap/programs/{p}.json" for p in PROGRAMS) + (
+        "instance/roadmap/programs/SUMBER_README.md", "instance/roadmap/programs/validation_report.md",
+        "instance/roadmap/specializations.json",                       # katalog IK (lokasi lama, dipakai catalogue_path)
+        "instance/roadmap/specializations/AI.json", "instance/roadmap/specializations/CS_KKI.json",
+        "instance/roadmap/specializations/IS.json")
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
 
     def ignored(self, path):
-        return subprocess.run(["git", "check-ignore", "-q", "--no-index", path], cwd=ROOT).returncode == 0
+        return self.git("check-ignore", "-q", "--no-index", path).returncode == 0
 
-    def test_data_terbatas_diabaikan(self):
-        for path in ("instance/roadmap/curriculum.json", "instance/roadmap/specializations.json",
-                     "data/roadmap/specializations.json", "csui_curriculum_complete.json",
-                     "data/csui_curriculum_complete.json"):
-            self.assertTrue(self.ignored(path), path)
+    def test_kurikulum_dan_katalog_keempat_prodi_terdistribusi(self):
+        for path in self.DISTRIBUTED:
+            self.assertFalse(self.ignored(path), path)
+            self.assertTrue((ROOT / path).is_file(), f"{path} tidak ada di salinan ini")
         for path in ("data/roadmap/demo_specializations.json", "data/roadmap/demo_curriculum.json",
                      "data/roadmap/aliases.json"):
             self.assertFalse(self.ignored(path), path)
+
+    def test_data_pribadi_dan_rahasia_diabaikan(self):
+        for path in ("instance/akademik.sqlite3", "instance/roadmap.sqlite3", "instance/orbit_focus.sqlite3",
+                     "instance/orbit_hub.sqlite3", "instance/roadmap.sqlite3-journal", "instance/roadmap.sqlite3-wal",
+                     "instance/lain.db", "instance/cadangan/apa-saja.json", "instance/sesi.json",
+                     "instance/roadmap/import.json", "instance/roadmap/specializations-import.json",
+                     "instance/roadmap/specializations/IS.import.json", "instance/roadmap/programs/catatan.txt",
+                     "instance/roadmap/curriculum.json",                 # duplikat lama; tidak dibutuhkan
+                     "data/roadmap/specializations.json", "csui_curriculum_complete.json",
+                     ".env", ".env.local", ".venv/pyvenv.cfg", ".venv-1/pyvenv.cfg", "__pycache__/app.cpython-313.pyc",
+                     "akademik.sqlite3", "csl"):
+            self.assertTrue(self.ignored(path), path)
+
+    def test_isi_instance_yang_tercatat_hanya_daftar_izin(self):
+        tracked = self.git("ls-files").stdout.splitlines()
+        if not tracked:
+            self.skipTest("git ls-files kosong")
+        in_instance = {path for path in tracked if path.startswith("instance/")}
+        self.assertLessEqual(in_instance, set(self.DISTRIBUTED), in_instance - set(self.DISTRIBUTED))
+        risky = [p for p in tracked if p.endswith((".sqlite3", ".db", ".har")) or p.startswith((".env", ".venv"))
+                 or "__pycache__" in p or p == "csl"]
+        self.assertEqual(risky, [])
+
+    def test_dataset_tidak_memuat_identitas_pengguna(self):
+        owner = re.compile(r"(scele|tamu)/[0-9a-f]{4,}")
+        for path in self.DISTRIBUTED:
+            file = ROOT / path
+            if file.is_file():
+                self.assertIsNone(owner.search(file.read_text(encoding="utf-8")), path)
 
 
 # --------------------------------------------------------------------------- frontend (Node)

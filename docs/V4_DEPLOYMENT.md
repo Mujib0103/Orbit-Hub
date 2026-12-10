@@ -23,8 +23,9 @@ python app.py                   # debug mati, hanya 127.0.0.1:5000
 
 ## 2. Kurikulum dan katalog per program studi
 
-Kurikulum hasil ekstraksi dan katalog bidang Galaksi Karier **tidak** disimpan di repositori. Pasang ke
-`instance/roadmap/` dengan `roadmap_import.py` (lihat `docs/ROADMAP_MODULE.md`):
+Kurikulum keempat prodi (AI, CS, CS_KKI, IS) dan katalog Galaksi Karier-nya **ikut repositori** di
+`instance/roadmap/` (keputusan tim saat finalisasi), jadi salinan baru langsung lengkap. Prodi **tambahan**
+dipasang dengan `roadmap_import.py` (lihat `docs/ROADMAP_MODULE.md`):
 
 ```sh
 python roadmap_import.py jalur/ke/dataset.json --periksa             # validasi saja
@@ -54,7 +55,7 @@ Semua butir berikut wajib, dan penerapan publik tetap memerlukan tinjauan keaman
 | `ORBIT_SECRET_KEY` | Tanpa itu kunci acak per proses: sesi putus setiap mulai ulang. | Nilai acak ≥ 32 bita dari variabel lingkungan, tidak pernah di Git. Usulan P07 menambah peringatan log. |
 | Satu proses | Token SCELE dan pembatas laju login disimpan di memori proses (SEC-4). | Satu worker. Lebih dari satu worker memerlukan penyimpanan token bersama dan `RATELIMIT_STORAGE_URI` (mis. Redis). Belum diimplementasikan. |
 | Data pengguna | Basis data SQLite lokal berisi nilai dan rencana. | Cadangan terjadwal folder `instance/`; jangan pernah memasukkan `instance/` ke Git atau artefak rilis. |
-| Kurikulum | Izin redistribusi dataset hasil ekstraksi belum jelas. | Jangan menyajikan dataset atau katalog asli secara publik sebelum izinnya jelas. |
+| Kurikulum | Dataset hasil tangkapan course.csui.dev; situs sumber tidak mencantumkan lisensi. | Tim memutuskan mendistribusikannya di repositori untuk penilaian. Tampilkan catatan sumber dan "belum diverifikasi terhadap kurikulum resmi"; tarik bila pemilik sumber keberatan. |
 | Afiliasi | Orbit bukan layanan resmi UI. | Pertahankan pernyataan "bukan layanan resmi Universitas Indonesia" di footer. |
 
 ## 5. Header keamanan
