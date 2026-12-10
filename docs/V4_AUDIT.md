@@ -103,3 +103,61 @@ Kolom **Pemilik** menentukan siapa yang harus menyetujui perubahan. "Fondasi/Roa
   persetujuan, tautan konfirmasi, pemindahan data tamu (tidak otomatis).
 - Tema malam/terang/sistem sebelum *first paint*, penanda fitur, jeda animasi, *reduced motion*.
 - Identitas bersama `akademik.owner()`, CSRF, isolasi tamu/akun, GET tanpa tulis.
+
+## 5. Status setelah v4.0 (2026-12-10)
+
+Bukti: matriks QA ulang yang sama dengan Fase 0 (7 lebar × 2 tema, 420 tangkapan, server QA terisolasi dengan
+data sintetis), uji otomatis, dan pemeriksaan terarah per fase. "Usulan" = tambalan di `docs/v4-proposals/`,
+**belum diterapkan**, menunggu pemilik berkas (`docs/V4_PROPOSALS.md`).
+
+| Temuan | Status | Bukti / commit |
+|---|---|---|
+| H-1 | Selesai | Entri di luar kurikulum aktif disimpan dan ditulis ulang; baris rusak → 409 tanpa tulis (`8f3af39`, `tests/test_roadmap_integritas.py`). |
+| H-2 | Sebagian | Dua bingkai + satu peta modul `app_nav` didokumentasikan (`V4_DESIGN_SYSTEM.md` §1). Penyatuan penuh memerlukan `layouts/public.html` (bersama, Mujiburrahman). |
+| H-3 | Usulan P01, P02 | Tabel status beranda + teks kartu Roadmap. |
+| H-4 | Selesai | Header ringkas di bawah 56rem (`c036614`); luapan 0 di semua lebar. |
+| H-5 | Selesai | Simpul redup tanpa opacity, ≥ 5,2:1 (`400d1ee`); pola sama di ilustrasi beranda (`dc1929b`). |
+| H-6 | Selesai | Baris kosong di atas peta dihapus (`400d1ee`). |
+| H-7 | Selesai | Konfirmasi dengan jumlah + urungkan sekali + riwayat (`8f3af39`). |
+| M-1 | Usulan P05, P06 | Agenda: konfirmasi deklaratif, grafik kosong ringkas, penyelarasan visual. |
+| M-2 | Usulan P03 | Ubin IP Kalkulator untuk tema terang. |
+| M-3 | Usulan P04 | Keadaan kosong Nilai SCELE. |
+| M-4 | Selesai | Galaksi 768: CLS 0,407 → 0,067 (`681dfcc`); `/scele` 0,42 → 0,008 dan 404 0,19 → 0 lewat `layout.css` (`8f53e60`). Matriks: 0 tangkapan CLS > 0,1 (Fase 0: 8). |
+| M-5 | Selesai | `9eaf344`. |
+| M-6, M-7, M-8 | Selesai | `400d1ee`. |
+| M-9 | Sebagian | Bilah seluler satu baris (`681dfcc`). Tumpang tindih label planet tidak terlihat pada katalog sintetis 3 bidang; **belum diverifikasi** dengan katalog 7–8 bidang (katalog asli tidak boleh tampil di tangkapan QA). |
+| M-10 | Selesai | Target ≥ 24 px (`681dfcc`). Matriks: 0 tangkapan dengan target < 24 px (Fase 0: 42). |
+| M-11 | Selesai | `400d1ee`. |
+| M-12 | Selesai | `orbit_security.py` (`3354451`); lihat `V4_SECURITY_AUDIT.md` §4. |
+| M-13 | Usulan P07 + dokumentasi | `docs/V4_DEPLOYMENT.md`. |
+| M-14 | Selesai | Riwayat 50 langkah + ekspor JSON (`8f3af39`). |
+| M-15 | Usulan P09 | Terbukti menghilangkan WinError 32 pada salinan uji. |
+| M-16 | Keputusan tim | Tidak diubah. |
+| L-1, L-2 | Keputusan tim | `V4_PROPOSALS.md`. |
+| L-3 | Usulan P04, P05 | Setelah diterapkan, `SCRIPT_SRC` bisa menjadi `'self'`. |
+| L-4 | Usulan P01 | Klaim usang di bagian "Ruang pribadi" diperbaiki lewat tabel. |
+| L-5 | Selesai | Tab modul dua baris di bawah ±360 px; 320 px tidak meluap (`6362a14`). |
+| L-6 | Selesai | Pra-lukis sebelum animasi kedatangan (`681dfcc`). |
+| L-7 | Tidak ditindaklanjuti | Matriks v4: TTFB maks 60 ms (Fase 0: 3 949 ms, tidak terulang). |
+| L-8 | Selesai | `400d1ee`. |
+| L-9 | Usulan P08 | README. |
+| L-10 | Selesai | `data-confirm` bersama di `ui.js` (`8110cb4`). |
+
+### Matriks QA: Fase 0 → v4.0 (jumlah tangkapan bermasalah dari 420)
+
+| Pemeriksaan | Fase 0 | v4.0 |
+|---|---|---|
+| Luapan horizontal > 1 px | 10 | 0 |
+| Target sentuh < 24 px | 42 | 0 |
+| CLS > 0,1 | 8 | 0 |
+| Kontras rendah, di luar beranda (heuristik) | 17 | 4\* |
+| Galat muat, `h1`≠1, `main`≠1, id ganda, kontrol tanpa nama, isian tanpa label, galat konsol, aset eksternal | 0 | 0 |
+| TTFB median / maks | 13 / 3 949 ms | 15 / 60 ms |
+| LCP median / maks | 120 / 4 040 ms | 116 / 568 ms |
+
+\* Keempatnya rasio 1,00 pada label Galaksi yang sengaja tak terlihat (`opacity: 0`, tampil saat fokus) dan teks
+khusus pembaca layar; bukan teks yang terlihat. Beranda diperiksa terpisah setelah digulir (bagian muncul saat
+terlihat): 0 teks kontras rendah di 1440/390, malam dan terang, setelah `dc1929b`.
+
+Tidak dijalankan: pembaca layar nyata, perangkat fisik, Lighthouse, dan browser selain Chromium headless
+(dirender perangkat lunak, jadi waktu frame pesimistis).

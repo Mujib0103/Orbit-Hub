@@ -98,3 +98,17 @@ Alternatif tanpa skrip: pengguna menyusun ulang rencana secara manual dari dafta
 
 Modul milik anggota lain (Kalkulator, Agenda) tidak diaudit sedalam Roadmap di fase ini; temuan untuk modul itu
 dicatat di `docs/V4_AUDIT.md` sebagai usulan yang memerlukan persetujuan pemiliknya.
+
+## 4. Status setelah v4.0 (2026-12-10)
+
+| Temuan | Status |
+|---|---|
+| DI-1 | **Selesai** (`8f3af39`). `kept_entries` menyimpan entri di luar kurikulum aktif; baris yang tak terbaca memicu `StoredProgressError` (409) tanpa tulis. Penyalinan data tamu melewati program yang baris akunnya tak terbaca dan memberi tahu pengguna (`tests/test_integrasi.py::test_salin_tamu_melewati_baris_akun_rusak`). |
+| DI-2 | **Selesai.** Konfirmasi dengan jumlah mata kuliah, lalu satu langkah urungkan. |
+| DI-3 | **Selesai.** Tabel aditif `roadmap_history` (50 langkah terakhir per pemilik/program), dibuat otomatis saat tulis pertama; tidak ada migrasi. |
+| DI-4 | **Selesai.** `GET /modul/roadmap/ekspor`, hanya pemilik aktif, `no-store`. |
+| DI-5, DI-6 | Tidak perlu perubahan; tetap teruji. |
+
+Rencana semester pengguna yang hilang (§2) **belum dipulihkan**; pemulihan dari cadangan memerlukan persetujuan
+eksplisit pengguna. Perubahan v4.0 mencegah kehilangan serupa ke depan (urungkan + riwayat) tetapi tidak mengubah
+data lama.

@@ -42,3 +42,20 @@ Tidak ditemukan temuan **Kritis**. Tidak ada alur kerja yang perlu dihentikan.
 - Uji penetrasi otomatis, pemindaian ketergantungan berbasis basis data CVE, dan uji dengan akun SCELE asli
   **belum dijalankan**.
 - Ketersediaan kalender SCELE asli tetap **belum terverifikasi** tanpa akun resmi yang diizinkan.
+
+## 4. Status setelah v4.0 (2026-12-10)
+
+| Temuan | Status |
+|---|---|
+| SEC-1 | **Selesai.** `orbit_security.py` (dipasang di `create_app()`) memberi CSP, `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `Permissions-Policy` pada setiap respons termasuk statis dan 404; header blueprint pribadi tidak ditimpa. `tests/test_keamanan_header.py` (5 uji). Browser: 0 pelanggaran CSP saat muat dan saat interaksi (Roadmap fetch, Galaksi, tema, ekspor). |
+| SEC-2 | **Sebagian.** CSP terpasang dengan `script-src 'self' 'unsafe-inline'`. Usulan P04 dan P05 menghapus skrip/atribut inline; setelah itu `SCRIPT_SRC = "'self'"`. Penangan `data-confirm` bersama sudah tersedia. |
+| SEC-3 | Usulan P07 (peringatan) + `docs/V4_DEPLOYMENT.md`. |
+| SEC-4 | Didokumentasikan (`V4_DEPLOYMENT.md` §4: satu proses). Tidak diimplementasikan. |
+| SEC-5 | **Selesai untuk HSTS:** dikirim hanya bila `ORBIT_HTTPS=1`. Panduan HTTPS di `V4_DEPLOYMENT.md`. |
+| SEC-6 | Keputusan tim (L-2 di `V4_PROPOSALS.md`). |
+
+Basis data asli tidak disentuh oleh QA: sidik baca-saja (`sha256` + jumlah baris) diambil sebelum matriks. Hash
+`akademik.sqlite3` dan `roadmap.sqlite3` berubah selama jendela QA; pemeriksaan baca-saja menunjukkan penulisnya
+server pengembangan pengguna sendiri (port 5000: login akun asli dan pilihan program studi pada pukul yang sama
+dengan waktu ubah berkas). Pemilik QA tiruan tidak ada di basis data asli, jumlah baris sama, dan
+`roadmap_progress` tidak berubah (`updated_at` tetap 2026-12-08).
