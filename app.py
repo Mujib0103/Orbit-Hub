@@ -8,6 +8,7 @@ from kalkulator import truncate
 from modul_focus import bp as focus_bp
 from modul_roadmap import bp as roadmap_bp
 from modul_dasbor import bp as dasbor_bp
+from orbit_security import pasang_keamanan
 
 def alamat_modul(fitur):
     tujuan = fitur.get("tujuan")
@@ -26,6 +27,7 @@ def create_app():
     app.register_blueprint(akademik)
     app.register_blueprint(roadmap_bp)
     app.register_blueprint(dasbor_bp)
+    pasang_keamanan(app)
 
     @app.template_filter("angka")
     def angka(nilai):
