@@ -184,6 +184,7 @@
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }
 
@@ -215,14 +216,16 @@
   display: none;
 }
 
-@media (max-width: 46rem) {
+@media (max-width: 56rem) {
   .site-header .theme-switch__label {
     display: inline;
   }
 }
 
-/* ---------- Compact header (phones, narrow windows, 200% zoom) ---------- */
-@media (max-width: 46rem) {
+/* ---------- Compact header (phones, tablets, narrow windows, 200% zoom) ---
+   56rem: below this the six links + theme switch no longer fit on one row
+   (v4 audit H-4: 768px overflowed by 6px and "Cara kerja" wrapped). */
+@media (max-width: 56rem) {
   .site-header__bar {
     padding-inline-start: var(--space-4);
   }

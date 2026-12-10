@@ -32,7 +32,7 @@ export function initMenus(scope = document) {
     if (!root || !panel) return;
 
     // The menu button only exists below this width (see layout.css).
-    const compact = window.matchMedia("(max-width: 46rem)");
+    const compact = window.matchMedia("(max-width: 56rem)");
 
     const setOpen = (open, { returnFocus = false } = {}) => {
       root.dataset.menu = open ? "open" : "closed";
