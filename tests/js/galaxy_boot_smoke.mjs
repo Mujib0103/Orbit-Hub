@@ -291,7 +291,8 @@ await scenario("boot + idle", async () => {
   const frames = flushFrames();
   ok(frames > 1 && frames < 200, `arrival tween ends (${frames} frames)`);
   ok(rafQueue.length === 0 && api.state.pending === 0 && !api.state.animating, "idle: no loop keeps running");
-  ok(api.stats.frames === frames, "stats count frames");
+  // +1: the synchronous pre-paint at the final camera before the arrival tween (v4.0, L-6).
+  ok(api.stats.frames === frames + 1, `stats count every render (${api.stats.frames} vs ${frames} rAF + 1 pre-paint)`);
   ok(api.stats.sprites >= 1 && api.stats.sprites <= bundle.page.payload.scene.fields.length * 2, `cached sprites (${api.stats.sprites})`);
   ok(api.hits.length === bundle.page.payload.scene.fields.length, `one hit target per planet (${api.hits.length})`);
   const nodes = page.content.querySelectorAll("[data-gx-node]");

@@ -70,9 +70,12 @@
       <p class="gx-hint js-only" data-gx-hint aria-hidden="true">Seret untuk memutar · klik planet atau satelit untuk membuka</p>
     </section>
 
-    <aside class="gx-panel" id="gx-panel" aria-labelledby="gx-panel-title" data-gx-panel tabindex="-1">
+    {#- v4.0 (M-4): on phones the galaxy overview starts with the sheet collapsed. Rendering that state here
+        (it only has an effect at <= 48rem, see galaxy.css) avoids the 0.4 layout shift when galaxy.js
+        collapsed it after load. -#}
+    <aside class="gx-panel" id="gx-panel" aria-labelledby="gx-panel-title" data-gx-panel tabindex="-1"{% if not f %} data-collapsed{% endif %}>
       <div class="gx-panel__grip js-only">
-        <button type="button" class="gx-grip" data-gx-sheet aria-expanded="true" aria-controls="gx-panel-body"><span class="gx-grip__bar" aria-hidden="true"></span><span class="gx-grip__peek" data-gx-peek></span><span class="visually-hidden" data-gx-sheetlabel>Ciutkan panel</span></button>
+        <button type="button" class="gx-grip" data-gx-sheet aria-expanded="{{ 'true' if f else 'false' }}" aria-controls="gx-panel-body"><span class="gx-grip__bar" aria-hidden="true"></span><span class="gx-grip__peek" data-gx-peek></span><span class="visually-hidden" data-gx-sheetlabel>{{ "Ciutkan panel" if f else "Buka panel" }}</span></button>
       </div>
       <div class="gx-panel__body" id="gx-panel-body" data-gx-body>
         {% include "roadmap/_galaxy_panel.html" %}
