@@ -1,3 +1,4 @@
+from contextlib import closing
 import json
 from pathlib import Path
 import re
@@ -511,7 +512,7 @@ class UjiAlurWeb(unittest.TestCase):
         self.client.get("/kalkulator")
         csrf=self.csrf(self.client)
         new=self.client.post("/kalkulator/tambah",data=dict(csrf=csrf,name="Metode"))
-        with sqlite3.connect(self.app.config["ORBIT_DB"]) as db:
+        with closing(sqlite3.connect(self.app.config["ORBIT_DB"])) as db, db:
             owner,courses=db.execute("SELECT owner,courses FROM workspace").fetchone()
             cs=json.loads(courses)
             cs[0].update(source="12",sks=3,mode="published")
@@ -527,7 +528,7 @@ class UjiAlurWeb(unittest.TestCase):
         self.assertIn("3,70",self.client.get("/kalkulator").text)
         resp=self.client.post(new.location+"/simpan",json=c,headers={"X-CSRF-Token":csrf})
         self.assertEqual(resp.status_code,200)
-        with sqlite3.connect(self.app.config["ORBIT_DB"]) as db:
+        with closing(sqlite3.connect(self.app.config["ORBIT_DB"])) as db, db:
             clean=json.loads(db.execute("SELECT snapshot FROM workspace").fetchone()[0])
         self.assertNotIn("teks-lama",str(clean))
         self.assertNotIn("catatan-lama",str(clean))

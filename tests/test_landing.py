@@ -81,8 +81,12 @@ class UjiLanding(unittest.TestCase):
     def test_urutan_narasi(self):
         html = self.html()
         order = ["judul-utama", 'id="orbit"', 'id="nilai"', 'id="roadmap"', 'id="planner"',
-                 'id="fitur"', 'id="ruang"', 'id="faq"', 'id="judul-penutup"']
+                 'id="fitur"', 'id="faq"', 'id="judul-penutup"']
         positions = [html.index(marker) for marker in order]
+        # The "Ruang pribadi" section is hidden on purpose (team design decision): it must not be rendered,
+        # not even as an HTML comment, and nothing may link to it.
+        self.assertNotIn('id="ruang"', html)
+        self.assertNotIn("Yang sudah ada, dan yang belum", html)
         self.assertEqual(positions, sorted(positions), "sections out of order")
         self.assertEqual(parse(html).h1, 1)
         self.assertIn("Setiap semester", html)
@@ -122,14 +126,18 @@ class UjiLanding(unittest.TestCase):
 
     def test_integrasi_rencana_tidak_tampil_tersedia(self):
         html = self.html()
+        # The status board left the landing page with the hidden "ruang" section. Whatever status rows remain
+        # (now or later), planned or unverified integrations must never be presented as available.
         rows = re.findall(r'<tr><th scope="row">(.*?)</th><td>(.*?)</td></tr>', html, re.S)
         status = {re.sub(r"<span.*", "", name).strip(): cell for name, cell in rows}
-        self.assertIn("Tersedia", status["Impor dari SCELE"])
-        self.assertIn("Nilai per komponen", html)
-        for name in ("Masuk dengan SSO UI", "Data SLCM", "Ulasan komunitas per angkatan",
-                     "Ruang pribadi dan onboarding", "Cadangan ekspor dan impor JSON"):
-            self.assertIn(name, status)
-            self.assertNotIn("Tersedia", status[name], name)
+        planned = ("Masuk dengan SSO UI", "Data SLCM", "Ulasan komunitas per angkatan")
+        for name in planned:
+            if name in status:
+                self.assertNotIn("Tersedia", status[name], name)
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+        for name in ("SSO UI", "SLCM"):
+            for m in re.finditer(re.escape(name), text):
+                self.assertNotRegex(text[m.start():m.end() + 40], r"\bTersedia\b", name)
         for unsafe in ('type="password"', 'type="email"', "Buat akun", "Coba demo", "Daftar sekarang"):
             self.assertNotIn(unsafe, html)
 
