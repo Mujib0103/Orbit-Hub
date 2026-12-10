@@ -1,0 +1,680 @@
+{
+  "_catatan": "Katalog bidang minat Orbit Career Galaxy untuk program Kecerdasan Artifisial (AI) – Reguler (AI). Disusun oleh Orbit Hub sebagai jalur EKSPLORASI, bukan peminatan resmi universitas. Berkas ini hanya memuat kode mata kuliah, nama untuk pemeriksaan, penjelasan yang ditulis sendiri, dan istilah bukti pendek (label topik) yang diperiksa terhadap dataset lokal saat dimuat. Dataset sumber tetap di luar Git.",
+  "versi": 1,
+  "program": "AI",
+  "bidang": [
+    {
+      "id": "pemelajaran-mesin",
+      "nama": "Pemelajaran Mesin",
+      "nama_en": "Machine Learning",
+      "ringkas": "Model yang belajar dari data: dari regresi dan pohon keputusan sampai jaringan saraf, model probabilistik, dan pemelajaran penguatan.",
+      "kompetensi": [
+        "Regresi dan klasifikasi",
+        "Jaringan saraf dalam",
+        "Optimisasi",
+        "Evaluasi model"
+      ],
+      "visual": {
+        "palet": "lavender",
+        "pola": "pita",
+        "cincin": 2,
+        "miring": -18
+      },
+      "matkul": [
+        {
+          "kode": "CSAM602130",
+          "nama": "Sains Data dan Pemelajaran Mesin",
+          "peran": "inti",
+          "alasan": "Siklus sains data dan model pemelajaran mesin utama: regresi, GLM, pohon keputusan, bagging, dan boosting.",
+          "bukti": [
+            "Linear and Polynomial Regression",
+            "Bagging and Boosting"
+          ]
+        },
+        {
+          "kode": "CSAM602232",
+          "nama": "Pemelajaran Dalam",
+          "peran": "inti",
+          "alasan": "Jaringan saraf dalam: perseptron berlapis, backpropagation, optimisasi, dan generalisasi. Menurut dataset, mata kuliah ini prasyarat langsung Pemelajaran Penguatan dan Pemelajaran Mesin Graf.",
+          "bukti": [
+            "Multilayer Perceptrons",
+            "Backpropagation"
+          ]
+        },
+        {
+          "kode": "CSAM601012",
+          "nama": "Struktur Linear",
+          "peran": "fondasi",
+          "alasan": "Data diperlakukan sebagai vektor; nilai eigen dan SVD dipakai untuk mereduksi dimensi.",
+          "bukti": [
+            "Data as Vectors",
+            "Singular Value Decomposition"
+          ]
+        },
+        {
+          "kode": "CSAM601014",
+          "nama": "Probabilitas dan Statistika",
+          "peran": "fondasi",
+          "alasan": "Probabilitas bersyarat dan estimasi kemungkinan maksimum adalah bahasa banyak metode pemelajaran mesin.",
+          "bukti": [
+            "Conditional Probability and Bayes",
+            "Point estimation using Maximum Likelihood"
+          ]
+        },
+        {
+          "kode": "CSAM602013",
+          "nama": "Kalkulus Multivariat",
+          "peran": "fondasi",
+          "alasan": "Gradien, Jacobian, dan kalkulus matriks dipakai saat model dilatih.",
+          "bukti": [
+            "The Gradient Vector",
+            "Matrix Calculus"
+          ]
+        },
+        {
+          "kode": "CSAM602241",
+          "nama": "Pencarian dan Optimisasi",
+          "peran": "fondasi",
+          "alasan": "Penurunan gradien dan metode adaptifnya adalah cara melatih hampir semua model. Menurut dataset, mata kuliah ini prasyarat langsung Pemelajaran Mesin Klasik.",
+          "bukti": [
+            "First-Order Optimization I",
+            "Bayesian Optimization"
+          ]
+        },
+        {
+          "kode": "CSAE604030",
+          "nama": "Pemelajaran Mesin Klasik",
+          "peran": "pilihan",
+          "alasan": "Pendalaman metode klasik: SVM, metode kernel, ensemble, dan model grafis probabilistik. Menurut dataset, Sains Data dan Pemelajaran Mesin menjadi prasyarat langsungnya.",
+          "bukti": [
+            "Support Vector Machine (SVM)",
+            "Model Grafis Probabilistik"
+          ]
+        },
+        {
+          "kode": "CSAE604233",
+          "nama": "Pemelajaran Penguatan",
+          "peran": "pilihan",
+          "alasan": "Agen yang belajar dari imbalan: proses keputusan Markov, pemelajaran TD, DQN, dan policy gradient.",
+          "bukti": [
+            "Proses Keputusan Markov",
+            "Deep Q-Network (DQN)"
+          ]
+        },
+        {
+          "kode": "CSEA604031",
+          "nama": "Pemelajaran Mesin Graf",
+          "peran": "pilihan",
+          "alasan": "Pemelajaran mesin pada data graf: embedding graf dan graph neural network.",
+          "bukti": [
+            "Embedding Graf Klasik",
+            "Graph Neural Network (GNN)"
+          ]
+        },
+        {
+          "kode": "CSAE604033",
+          "nama": "Peramalan Kuantitatif",
+          "peran": "pilihan",
+          "alasan": "Peramalan deret waktu dari ARIMA sampai pemelajaran mesin.",
+          "bukti": [
+            "Model ARIMA",
+            "Peramalan dengan Pembelajaran Mesin"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bahasa-generatif",
+      "nama": "Bahasa & AI Generatif",
+      "nama_en": "Language & Generative AI",
+      "ringkas": "Mesin yang memahami dan menghasilkan bahasa, gambar, dan suara: model bahasa, transformer, model difusi, dan sistem temu-balik.",
+      "kompetensi": [
+        "Model bahasa",
+        "Transformer dan atensi",
+        "Model generatif",
+        "Temu-balik informasi"
+      ],
+      "visual": {
+        "palet": "magenta",
+        "pola": "pusaran",
+        "cincin": 3,
+        "miring": 16
+      },
+      "matkul": [
+        {
+          "kode": "CSAM603134",
+          "nama": "Pengolahan Bahasa Manusia",
+          "peran": "inti",
+          "alasan": "Pemrosesan bahasa manusia dari model bahasa N-gram sampai model bahasa neural dan pelabelan sekuens. Menurut dataset, mata kuliah ini prasyarat langsung Pemrosesan Bahasa Lisan.",
+          "bukti": [
+            "Basic Language Models",
+            "Sequence Labeling"
+          ]
+        },
+        {
+          "kode": "CSAM603135",
+          "nama": "Kecerdasan Artifisial Generatif",
+          "peran": "inti",
+          "alasan": "Model generatif modern: VAE, GAN, model difusi, dan transformer autoregresif.",
+          "bukti": [
+            "Generative Adversarial Networks (GANs)",
+            "Diffusion Models"
+          ]
+        },
+        {
+          "kode": "CSAM602232",
+          "nama": "Pemelajaran Dalam",
+          "peran": "fondasi",
+          "alasan": "Pemodelan sekuens, atensi, dan transformer adalah dasar model bahasa besar.",
+          "bukti": [
+            "Sequence Modeling",
+            "Attention & Transformers"
+          ]
+        },
+        {
+          "kode": "CSAM601014",
+          "nama": "Probabilitas dan Statistika",
+          "peran": "fondasi",
+          "alasan": "Entropi dan estimasi kemungkinan maksimum mendasari cara model bahasa dilatih dan dinilai.",
+          "bukti": [
+            "Information Theory",
+            "Maximum Likelihood"
+          ]
+        },
+        {
+          "kode": "CSAE604135",
+          "nama": "Temu-Balik Informasi",
+          "peran": "pilihan",
+          "alasan": "Sistem temu-balik dari TF-IDF dan BM25 sampai dense retrieval dan RAG.",
+          "bukti": [
+            "Dense Retrieval dan Neural Ranking",
+            "Retrieval-Augmented Generation (RAG)"
+          ]
+        },
+        {
+          "kode": "CSAE604032",
+          "nama": "Pemrosesan Bahasa Lisan",
+          "peran": "pilihan",
+          "alasan": "Bahasa lisan: pengenalan suara otomatis dan sintesis suara.",
+          "bukti": [
+            "Pengenalan Suara Otomatis",
+            "Sintesis suara (Text-to-Speech/TTS)"
+          ]
+        },
+        {
+          "kode": "CSAE604236",
+          "nama": "Analitika Data Sosial",
+          "peran": "pilihan",
+          "alasan": "Menerapkan pemrosesan bahasa alami pada data sosial. Menurut dataset, Pengolahan Bahasa Manusia menjadi prasyarat langsungnya.",
+          "bukti": [
+            "Pemrosesan bahasa alami untuk data sosial",
+            "Analitika Jejaring"
+          ]
+        },
+        {
+          "kode": "CSAE604131",
+          "nama": "Graf Pengetahuan",
+          "peran": "pilihan",
+          "alasan": "Membangun graf pengetahuan dari teks dengan ekstraksi entitas dan relasi.",
+          "bukti": [
+            "Konstruksi Graf Pengetahuan dari Teks"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penglihatan-robotika",
+      "nama": "Penglihatan Komputer & Robotika",
+      "nama_en": "Computer Vision & Robotics",
+      "ringkas": "Mesin yang melihat dan bergerak di dunia nyata: pengolahan citra, deteksi objek, robot bergerak, dan AI pada perangkat kecil.",
+      "kompetensi": [
+        "Pengolahan citra",
+        "Deteksi dan segmentasi objek",
+        "Kinematika dan navigasi robot",
+        "AI di perangkat tepi"
+      ],
+      "visual": {
+        "palet": "es",
+        "pola": "segi",
+        "cincin": 2,
+        "miring": -30
+      },
+      "matkul": [
+        {
+          "kode": "CSAM602233",
+          "nama": "Penglihatan Komputer",
+          "peran": "inti",
+          "alasan": "Pengolahan citra digital, ekstraksi fitur, deteksi objek, dan segmentasi citra.",
+          "bukti": [
+            "Object Detection",
+            "Image Segmentation"
+          ]
+        },
+        {
+          "kode": "CSAM602232",
+          "nama": "Pemelajaran Dalam",
+          "peran": "fondasi",
+          "alasan": "Konvolusi dan jaringan saraf untuk penglihatan dipakai di sistem penglihatan modern.",
+          "bukti": [
+            "Deep Learning for Vision"
+          ]
+        },
+        {
+          "kode": "CSAM601012",
+          "nama": "Struktur Linear",
+          "peran": "fondasi",
+          "alasan": "Transformasi linear dipakai untuk memetakan ruang 3D ke citra 2D dan menggerakkan objek.",
+          "bukti": [
+            "Linear Functions as Data Maps"
+          ]
+        },
+        {
+          "kode": "CSAM602150",
+          "nama": "Pengantar Arsitektur Komputer dan Sistem Operasi",
+          "peran": "fondasi",
+          "alasan": "Akselerasi perangkat keras dan konkurensi menentukan seberapa cepat model berjalan di mesin. Menurut dataset, mata kuliah ini prasyarat langsung Robotika.",
+          "bukti": [
+            "AI Hardware Acceleration",
+            "Concurrency & Parallelism"
+          ]
+        },
+        {
+          "kode": "CSAE604232",
+          "nama": "Robotika",
+          "peran": "pilihan",
+          "alasan": "Robot beroda dan drone: kinematika, persepsi, lokalisasi, dan perencanaan jalur dengan ROS.",
+          "bukti": [
+            "Kinematika Wheeled Mobile Robot",
+            "Perencanaan (Planning): Path Planning"
+          ]
+        },
+        {
+          "kode": "CSAE604034",
+          "nama": "Kecerdasan Artifisial Tepi",
+          "peran": "pilihan",
+          "alasan": "Menjalankan model di perangkat tepi: kompresi, kuantisasi, dan TinyML pada mikrokontroler.",
+          "bukti": [
+            "Kuantisasi Model",
+            "TinyML pada Mikrokontroler"
+          ]
+        },
+        {
+          "kode": "CSAE604233",
+          "nama": "Pemelajaran Penguatan",
+          "peran": "pilihan",
+          "alasan": "Pemelajaran penguatan dipakai untuk mengajari agen, termasuk robot, mengambil keputusan.",
+          "bukti": [
+            "Metode Policy Gradient",
+            "Metode Actor-Critic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rekayasa-data",
+      "nama": "Rekayasa Data",
+      "nama_en": "Data Engineering",
+      "ringkas": "Menyiapkan data yang dipakai model: mengambil, membersihkan, menyimpan, dan menyajikan data dalam skala besar.",
+      "kompetensi": [
+        "SQL dan pemodelan data",
+        "Pipeline data",
+        "Basis data vektor dan graf",
+        "Visualisasi data"
+      ],
+      "visual": {
+        "palet": "biru",
+        "pola": "arus",
+        "cincin": 1,
+        "miring": 12
+      },
+      "matkul": [
+        {
+          "kode": "CSAM602271",
+          "nama": "Rekayasa Data",
+          "peran": "inti",
+          "alasan": "Siklus rekayasa data: akuisisi dari API dan scraping, pembersihan, transformasi, dan penyimpanan. Menurut dataset, mata kuliah ini prasyarat langsung Basis Data Kecerdasan Artifisial.",
+          "bukti": [
+            "Data Acquisition II: APIs and Web Scraping",
+            "Storage Systems & Formats"
+          ]
+        },
+        {
+          "kode": "CSGE602070",
+          "nama": "Basis Data",
+          "peran": "inti",
+          "alasan": "Pemodelan data relasional, SQL lanjut, dan normalisasi.",
+          "bukti": [
+            "SQL - Advanced Querying techniques",
+            "Functional Dependency and Normalization"
+          ]
+        },
+        {
+          "kode": "CSAM602130",
+          "nama": "Sains Data dan Pemelajaran Mesin",
+          "peran": "fondasi",
+          "alasan": "Siklus sains data dan eksplorasi data berdimensi tinggi menentukan data seperti apa yang perlu disiapkan.",
+          "bukti": [
+            "Data Science Lifecycle Foundations",
+            "High-Dimensional Exploratory Data Analysis and Cleaning"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Struktur Data dan Algoritma",
+          "peran": "fondasi",
+          "alasan": "Pohon dan tabel hash adalah struktur di balik indeks basis data.",
+          "bukti": [
+            "Binary Search Tree",
+            "Hash Table"
+          ]
+        },
+        {
+          "kode": "CSAE604070",
+          "nama": "Basis Data Kecerdasan Artifisial",
+          "peran": "pilihan",
+          "alasan": "Infrastruktur data untuk AI: pengindeksan vektor, basis data graf, dan feature store.",
+          "bukti": [
+            "Pengindeksan Vektor",
+            "Feature Store"
+          ]
+        },
+        {
+          "kode": "CSAE604037",
+          "nama": "Penambangan Data",
+          "peran": "pilihan",
+          "alasan": "Penambangan data tabular, teks, dan multimodal, termasuk aturan asosiasi dan deteksi anomali.",
+          "bukti": [
+            "Penambangan Aturan (Rule Mining)",
+            "Klastering Lanjut dan Deteksi Outlier/Anomali"
+          ]
+        },
+        {
+          "kode": "CSAE604035",
+          "nama": "Visualisasi Data dan Informasi",
+          "peran": "pilihan",
+          "alasan": "Menyajikan data dengan visualisasi interaktif dan dasbor.",
+          "bukti": [
+            "Visualisasi Interaktif",
+            "Desain Dashboard dan Narrative Visualization"
+          ]
+        },
+        {
+          "kode": "CSAE604131",
+          "nama": "Graf Pengetahuan",
+          "peran": "pilihan",
+          "alasan": "Menyimpan dan mengueri data graf dengan RDF, SPARQL, dan property graph.",
+          "bukti": [
+            "Kueri Data Graf RDF: SPARQL",
+            "Model Data Property Graph"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sistem-ai",
+      "nama": "Rekayasa Sistem AI & MLOps",
+      "nama_en": "AI Systems Engineering & MLOps",
+      "ringkas": "Membawa model ke produksi: penyajian model, kontainer, CI/CD, pemantauan, dan pemeliharaan sistem AI.",
+      "kompetensi": [
+        "Penyajian model",
+        "Kontainer dan orkestrasi",
+        "CI/CD untuk AI",
+        "Pemantauan dan pemeliharaan model"
+      ],
+      "visual": {
+        "palet": "tembaga",
+        "pola": "logam",
+        "cincin": 3,
+        "miring": -10
+      },
+      "matkul": [
+        {
+          "kode": "CSAM602251",
+          "nama": "Rekayasa dan Operasi Sistem Kecerdasan Artifisial",
+          "peran": "inti",
+          "alasan": "Siklus hidup model di produksi: penyajian, infrastruktur kontainer, CI/CD, dan pemantauan. Menurut dataset, mata kuliah ini prasyarat langsung Kecerdasan Artifisial Tepi.",
+          "bukti": [
+            "Model Serving Techniques",
+            "CI/CD for AI Systems"
+          ]
+        },
+        {
+          "kode": "CSAM603223",
+          "nama": "Proyek Pengembangan Produk Kecerdasan Artifisial",
+          "peran": "inti",
+          "alasan": "Proyek produk AI dari pipeline data dan model dasar sampai pemantauan dan pelatihan ulang.",
+          "bukti": [
+            "Baseline Model & Inference Pipeline",
+            "Monitoring & Retraining Design"
+          ]
+        },
+        {
+          "kode": "CSAM602150",
+          "nama": "Pengantar Arsitektur Komputer dan Sistem Operasi",
+          "peran": "fondasi",
+          "alasan": "Lingkungan Unix dan manajemen sumber daya sistem operasi adalah tempat layanan model berjalan.",
+          "bukti": [
+            "Unix Environment",
+            "OS Kernels & Resource Management"
+          ]
+        },
+        {
+          "kode": "CSAM603152",
+          "nama": "Jaringan Sistem Komputer",
+          "peran": "fondasi",
+          "alasan": "Layanan model berkomunikasi lewat protokol jaringan pada lapisan aplikasi dan transport.",
+          "bukti": [
+            "Application layer",
+            "Transport layer"
+          ]
+        },
+        {
+          "kode": "CSGE601021",
+          "nama": "Dasar-Dasar Pemrograman 2",
+          "peran": "fondasi",
+          "alasan": "Pemikiran berorientasi objek dan penanganan galat membuat kode layanan mudah dirawat.",
+          "bukti": [
+            "Object-Oriented Thinking",
+            "Exception Handling and Text I/O"
+          ]
+        },
+        {
+          "kode": "CSAE604034",
+          "nama": "Kecerdasan Artifisial Tepi",
+          "peran": "pilihan",
+          "alasan": "Membawa praktik MLOps ke perangkat tepi, termasuk kompresi model.",
+          "bukti": [
+            "Dari MLOps menuju Edge Deployment",
+            "Kompresi Model"
+          ]
+        },
+        {
+          "kode": "CSAE604070",
+          "nama": "Basis Data Kecerdasan Artifisial",
+          "peran": "pilihan",
+          "alasan": "Arsitektur basis data vektor dan operasional infrastruktur data untuk sistem AI.",
+          "bukti": [
+            "Arsitektur Sistem Vector Database",
+            "Skalabilitas dan Operasional Infrastruktur Data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-bertanggung-jawab",
+      "nama": "AI Bertanggung Jawab & Desain Produk",
+      "nama_en": "Responsible AI & Product Design",
+      "ringkas": "AI yang adil, dapat dijelaskan, dan berguna bagi penggunanya: etika, keadilan, interpretabilitas, dan desain produk AI.",
+      "kompetensi": [
+        "Keadilan dan bias",
+        "AI yang dapat dijelaskan",
+        "Desain produk berpusat pada manusia",
+        "Tata kelola AI"
+      ],
+      "visual": {
+        "palet": "emas",
+        "pola": "perisai",
+        "cincin": 2,
+        "miring": 24
+      },
+      "matkul": [
+        {
+          "kode": "CSAM603090",
+          "nama": "Etika Kecerdasan Artifisial",
+          "peran": "inti",
+          "alasan": "Keadilan dan bias dalam pemelajaran mesin, metode penjelasan seperti SHAP dan LIME, serta audit etika.",
+          "bukti": [
+            "Fairness & Bias in Machine Learning",
+            "Post-hoc Methods for Explainable AI"
+          ]
+        },
+        {
+          "kode": "CSAM601022",
+          "nama": "Desain Produk Kecerdasan Artifisial",
+          "peran": "inti",
+          "alasan": "Merancang produk AI berpusat pada manusia: riset pengguna, desain antarmuka, dan purwarupa. Menurut dataset, mata kuliah ini prasyarat langsung Visualisasi Data dan Informasi.",
+          "bukti": [
+            "AI Product Design Basics",
+            "Low-Fidelity Prototyping"
+          ]
+        },
+        {
+          "kode": "CSAM603223",
+          "nama": "Proyek Pengembangan Produk Kecerdasan Artifisial",
+          "peran": "inti",
+          "alasan": "Meninjau keadilan, penjelasan, dan pengalaman pengguna dalam proyek produk AI.",
+          "bukti": [
+            "Fairness, Explainability, and UX Review"
+          ]
+        },
+        {
+          "kode": "CSAM601014",
+          "nama": "Probabilitas dan Statistika",
+          "peran": "fondasi",
+          "alasan": "Desain eksperimen dan analisis variansi dipakai untuk membandingkan sistem secara adil.",
+          "bukti": [
+            "Experimental Design (Comparative Analysis)"
+          ]
+        },
+        {
+          "kode": "CSGE614093",
+          "nama": "Komputer dan Masyarakat",
+          "peran": "fondasi",
+          "alasan": "Dampak sosial teknologi dan isu kekayaan intelektual.",
+          "bukti": [
+            "social impacts",
+            "intellectual property issues"
+          ]
+        },
+        {
+          "kode": "CSAE604035",
+          "nama": "Visualisasi Data dan Informasi",
+          "peran": "pilihan",
+          "alasan": "Visualisasi untuk menjelaskan model AI dan menghindari visualisasi yang menyesatkan.",
+          "bukti": [
+            "Visualisasi untuk Interpretabilitas Model Kecerdasan Artifisial",
+            "Etika Visualisasi"
+          ]
+        },
+        {
+          "kode": "CSAE604135",
+          "nama": "Temu-Balik Informasi",
+          "peran": "pilihan",
+          "alasan": "Isu etika dan bias dalam sistem temu-balik informasi.",
+          "bukti": [
+            "Isu Etika dan Bias dalam Sistem Temu-Balik Informasi"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "penalaran-simbolik",
+      "nama": "Penalaran & Pengetahuan",
+      "nama_en": "Reasoning & Knowledge",
+      "ringkas": "AI yang menalar secara eksplisit: logika, representasi pengetahuan, pencarian, dan pemrograman logika.",
+      "kompetensi": [
+        "Logika dan pembuktian",
+        "Representasi pengetahuan",
+        "Pencarian dan pemenuhan kendala",
+        "Pemrograman logika"
+      ],
+      "visual": {
+        "palet": "nila",
+        "pola": "kisi",
+        "cincin": 1,
+        "miring": 30
+      },
+      "matkul": [
+        {
+          "kode": "CSAM602131",
+          "nama": "Representasi Pengetahuan dan Penalaran",
+          "peran": "inti",
+          "alasan": "Representasi pengetahuan dan penalaran dengan logika orde pertama, resolusi, dan logika deskripsi. Menurut dataset, mata kuliah ini prasyarat langsung Pemrograman Logika dan Graf Pengetahuan.",
+          "bukti": [
+            "First-Order Logic (FOL)",
+            "Description Logic"
+          ]
+        },
+        {
+          "kode": "CSAM602241",
+          "nama": "Pencarian dan Optimisasi",
+          "peran": "inti",
+          "alasan": "Pencarian berinformasi seperti A*, pencarian lokal, dan pemenuhan kendala.",
+          "bukti": [
+            "Informed Search: A* Search",
+            "Constraint Satisfaction"
+          ]
+        },
+        {
+          "kode": "CSAM601010",
+          "nama": "Logika dan Struktur Diskret",
+          "peran": "fondasi",
+          "alasan": "Logika proposisi dan predikat serta teknik pembuktian adalah dasar penalaran otomatis.",
+          "bukti": [
+            "Propositional Logic",
+            "Proof techniques"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Struktur Data dan Algoritma",
+          "peran": "fondasi",
+          "alasan": "Penelusuran graf seperti BFS dan DFS adalah inti algoritma pencarian.",
+          "bukti": [
+            "Graph: Breadth-First Search"
+          ]
+        },
+        {
+          "kode": "CSAE604222",
+          "nama": "Pemrograman Logika",
+          "peran": "pilihan",
+          "alasan": "Pemrograman logika dengan Prolog: unifikasi, resolusi SLD, dan pemrograman logika berkendala.",
+          "bukti": [
+            "Unifikasi dan Resolusi SLD",
+            "Constraint Logic Programming (CLP)"
+          ]
+        },
+        {
+          "kode": "CSAE604131",
+          "nama": "Graf Pengetahuan",
+          "peran": "pilihan",
+          "alasan": "Ontologi, skema, dan validasi graf pengetahuan.",
+          "bukti": [
+            "Ontologi dan Skema Graf Pengetahuan",
+            "Validasi Graf Pengetahuan"
+          ]
+        },
+        {
+          "kode": "CSAE604240",
+          "nama": "Bioinformatika",
+          "peran": "pilihan",
+          "alasan": "Algoritma pada data biologis: penjajaran sekuens, perakitan genom, dan filogenetika.",
+          "bukti": [
+            "Algoritma Penjajaran Sekuens",
+            "Perakitan Genom"
+          ]
+        }
+      ]
+    }
+  ]
+}

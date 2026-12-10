@@ -1,0 +1,844 @@
+{
+  "_catatan": "Katalog bidang minat Orbit Career Galaxy untuk program Sistem Informasi (SI) – Reguler (IS). Disusun oleh Orbit Hub sebagai jalur EKSPLORASI, bukan peminatan resmi universitas. Berkas ini hanya memuat kode mata kuliah, nama untuk pemeriksaan, penjelasan yang ditulis sendiri, dan istilah bukti pendek (label topik) yang diperiksa terhadap dataset lokal saat dimuat. Dataset sumber tetap di luar Git.",
+  "versi": 1,
+  "program": "IS",
+  "bidang": [
+    {
+      "id": "analisis-bisnis",
+      "nama": "Analisis Bisnis & Proses",
+      "nama_en": "Business & Process Analysis",
+      "ringkas": "Menerjemahkan kebutuhan organisasi menjadi proses dan sistem: memetakan proses, menggali kebutuhan, lalu merancang solusinya.",
+      "kompetensi": [
+        "Pemodelan proses bisnis",
+        "Analisis kebutuhan",
+        "Perancangan sistem informasi",
+        "Komunikasi dengan pemangku kepentingan"
+      ],
+      "visual": {
+        "palet": "emas",
+        "pola": "segi",
+        "cincin": 2,
+        "miring": 14
+      },
+      "matkul": [
+        {
+          "kode": "CSIM603183",
+          "nama": "Analisis dan Perancangan Sistem Informasi",
+          "peran": "inti",
+          "alasan": "Inti pekerjaan analis: menggali kebutuhan, memodelkan proses dan data, lalu merancang sistemnya.",
+          "bukti": [
+            "Requirement Analysis",
+            "Process Modelling & Data Modelling"
+          ]
+        },
+        {
+          "kode": "CSIM602263",
+          "nama": "Sistem Informasi Perusahaan dan Akuntansi",
+          "peran": "inti",
+          "alasan": "Memperkenalkan proses bisnis dan cara memodelkannya, lalu melihatnya bekerja di siklus pendapatan dan pengeluaran perusahaan.",
+          "bukti": [
+            "Introduction to business process",
+            "Business Process Modelling"
+          ]
+        },
+        {
+          "kode": "CSIM601280",
+          "nama": "Prinsip-prinsip Sistem Informasi",
+          "peran": "fondasi",
+          "alasan": "Kerangka dasar sistem informasi dalam organisasi, termasuk tahapan konsepsi, analisis, dan desain sistem.",
+          "bukti": [
+            "System conception, analysis, and design",
+            "Business information system"
+          ]
+        },
+        {
+          "kode": "CSIM601190",
+          "nama": "Manajemen Bisnis",
+          "peran": "fondasi",
+          "alasan": "Memahami cara bisnis berjalan dan menghasilkan nilai sebelum menganalisis prosesnya.",
+          "bukti": [
+            "Business Model, Value Proposition Canvas",
+            "How to form a business"
+          ]
+        },
+        {
+          "kode": "CSIM601191",
+          "nama": "Komunikasi Bisnis dan Teknis",
+          "peran": "fondasi",
+          "alasan": "Analis menulis laporan, proposal, dan pesan bisnis yang jelas bagi pemangku kepentingan.",
+          "bukti": [
+            "Planning Reports and Proposals",
+            "Writing Business Messages"
+          ]
+        },
+        {
+          "kode": "CSIE604262",
+          "nama": "Manajemen Proses Bisnis (Business Process Management)",
+          "peran": "pilihan",
+          "alasan": "Pendalaman proses bisnis: dari identifikasi dan analisis kuantitatif hingga redesain dan otomasi proses. Menurut dataset, Analisis dan Perancangan Sistem Informasi menjadi prasyarat langsungnya.",
+          "bukti": [
+            "Process Redesign",
+            "Process Automation"
+          ]
+        },
+        {
+          "kode": "CSIE604180",
+          "nama": "Manajemen Pengetahuan (Knowledge Management)",
+          "peran": "pilihan",
+          "alasan": "Merancang sistem yang menangkap dan membagikan pengetahuan organisasi.",
+          "bukti": [
+            "Knowledge Capture Systems",
+            "Knowledge Sharing Systems"
+          ]
+        },
+        {
+          "kode": "CSCE6042780",
+          "nama": "Pengelolaan Produk Digital (Digital Product Management)",
+          "peran": "pilihan",
+          "alasan": "Mengelola produk digital dari riset pengguna sampai peta jalan produk, peran yang dekat dengan analis bisnis.",
+          "bukti": [
+            "Product Roadmapping",
+            "User Research Techniques"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sistem-perusahaan",
+      "nama": "Sistem Perusahaan & ERP",
+      "nama_en": "Enterprise Systems & ERP",
+      "ringkas": "Sistem yang menjalankan operasi perusahaan sehari-hari: ERP, akuntansi, rantai pasok, pelanggan, dan sumber daya manusia.",
+      "kompetensi": [
+        "Konsep ERP",
+        "Siklus akuntansi",
+        "Arsitektur aplikasi perusahaan",
+        "Integrasi proses lintas fungsi"
+      ],
+      "visual": {
+        "palet": "tembaga",
+        "pola": "logam",
+        "cincin": 3,
+        "miring": -12
+      },
+      "matkul": [
+        {
+          "kode": "CSIM602263",
+          "nama": "Sistem Informasi Perusahaan dan Akuntansi",
+          "peran": "inti",
+          "alasan": "Memperkenalkan sistem perusahaan dan implementasi ERP beserta siklus penjualan, pengadaan, dan akuntansi.",
+          "bukti": [
+            "Introduction to Enterprise Systems & ERP Implementation",
+            "Accounting in action"
+          ]
+        },
+        {
+          "kode": "CSIM603026",
+          "nama": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+          "peran": "inti",
+          "alasan": "Membangun aplikasi perusahaan berlapis, termasuk lapisan layanan dan pemetaan ke basis data relasional.",
+          "bukti": [
+            "Introduction to Enterprise Application",
+            "Organizing Domain Logic and Service Layer"
+          ]
+        },
+        {
+          "kode": "CSGE602070",
+          "nama": "Basis Data",
+          "peran": "fondasi",
+          "alasan": "Data transaksi perusahaan disimpan dan diambil lewat basis data relasional.",
+          "bukti": [
+            "Relational DB design",
+            "SQL Basic & Advanced Query"
+          ]
+        },
+        {
+          "kode": "CSIM601190",
+          "nama": "Manajemen Bisnis",
+          "peran": "fondasi",
+          "alasan": "Pemahaman akuntansi dan keuangan dasar membantu membaca data yang dikelola sistem perusahaan.",
+          "bukti": [
+            "Understanding accounting and financial information",
+            "Financial management"
+          ]
+        },
+        {
+          "kode": "CSIE604163",
+          "nama": "Manajemen Hubungan Pelanggan (Customer Relationship Management)",
+          "peran": "pilihan",
+          "alasan": "Sistem untuk mengelola hubungan pelanggan, dari otomasi penjualan hingga layanan. Menurut dataset, Sistem Informasi Perusahaan dan Akuntansi menjadi prasyarat langsungnya.",
+          "bukti": [
+            "Introduction to CRM",
+            "Sales Force Automation"
+          ]
+        },
+        {
+          "kode": "CSIE604165",
+          "nama": "Manajemen Rantai Suplai (Supply Chain Management)",
+          "peran": "pilihan",
+          "alasan": "Merencanakan distribusi dan permintaan di sepanjang rantai pasok.",
+          "bukti": [
+            "Introduction to Supply Chain",
+            "Demand Forecasting"
+          ]
+        },
+        {
+          "kode": "CSIE604285",
+          "nama": "Sistem Informasi Sumber Daya Manusia (Human Resource Information Systems)",
+          "peran": "pilihan",
+          "alasan": "Sistem informasi untuk proses SDM: rekrutmen, pelatihan, dan penilaian kinerja.",
+          "bukti": [
+            "Introduction to HRM",
+            "Performance Management Appraisal"
+          ]
+        },
+        {
+          "kode": "CSIE604161",
+          "nama": "Kesehatan Elektronik (E-health)",
+          "peran": "pilihan",
+          "alasan": "Sistem informasi di sektor kesehatan, termasuk arsitektur sistem informasi rumah sakit.",
+          "bukti": [
+            "Arsitektur Sistem Informasi Manajemen Rumah Sakit",
+            "Mobile Health Technologies and Applications"
+          ]
+        },
+        {
+          "kode": "CSIE604160",
+          "nama": "E-dagang (E-commerce)",
+          "peran": "pilihan",
+          "alasan": "Sistem perdagangan elektronik antarbisnis dan ke konsumen, termasuk sistem pembayaran.",
+          "bukti": [
+            "Business-to-Business Ecommerce",
+            "E-commerce Security & Payment System"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data-bisnis",
+      "nama": "Data & Inteligensi Bisnis",
+      "nama_en": "Data & Business Intelligence",
+      "ringkas": "Mengubah data organisasi menjadi keputusan: mengolah, menganalisis, dan menyajikan data untuk pimpinan.",
+      "kompetensi": [
+        "SQL dan pemodelan data",
+        "Statistika inferensial",
+        "Pembelajaran mesin dasar",
+        "Gudang data dan visualisasi"
+      ],
+      "visual": {
+        "palet": "biru",
+        "pola": "arus",
+        "cincin": 2,
+        "miring": -20
+      },
+      "matkul": [
+        {
+          "kode": "CSGE603130",
+          "nama": "Kecerdasan Artifisial & Sains Data Dasar",
+          "peran": "inti",
+          "alasan": "Siklus kerja sains data: eksplorasi data, klasterisasi, klasifikasi, dan evaluasi model.",
+          "bukti": [
+            "Exploratory Data Analysis (EDA)",
+            "Clustering (K-means, hierarchical)"
+          ]
+        },
+        {
+          "kode": "CSGE602070",
+          "nama": "Basis Data",
+          "peran": "inti",
+          "alasan": "Mengambil dan menggabungkan data dengan SQL, termasuk basis data non-relasional.",
+          "bukti": [
+            "SQL Basic & Advanced Query",
+            "Non-relational DB: No-SQL"
+          ]
+        },
+        {
+          "kode": "CSIM102113",
+          "nama": "Pengantar Statistika",
+          "peran": "fondasi",
+          "alasan": "Statistika inferensial dan regresi adalah cara utama menarik kesimpulan dari data.",
+          "bukti": [
+            "Foundation to Inferential Statistics",
+            "Multiple Regression"
+          ]
+        },
+        {
+          "kode": "CSGE602012",
+          "nama": "Aljabar Linier",
+          "peran": "fondasi",
+          "alasan": "Reduksi dimensi seperti PCA memakai diagonalisasi matriks.",
+          "bukti": [
+            "Aplikasi Diagonalisasi untuk PCA"
+          ]
+        },
+        {
+          "kode": "CSIE604271",
+          "nama": "Inteligensi Bisnis (Business Intelligence)",
+          "peran": "pilihan",
+          "alasan": "Inteligensi bisnis: pelaporan, analitik visual, gudang data, dan penambangan data untuk keputusan. Menurut dataset, Basis Data menjadi prasyarat langsungnya.",
+          "bukti": [
+            "Business Reporting and Visual Analytics",
+            "Data Warehouse"
+          ]
+        },
+        {
+          "kode": "CSIE604273",
+          "nama": "Pengelolaan Data Besar (Big Data Management)",
+          "peran": "pilihan",
+          "alasan": "Mengelola dan menganalisis data besar dengan ekosistem seperti HDFS dan Apache Spark.",
+          "bukti": [
+            "Introduction to HDFS",
+            "Apache Spark (Basic)"
+          ]
+        },
+        {
+          "kode": "CSCE604174",
+          "nama": "Basis Data Lanjut (Advanced Databases)",
+          "peran": "pilihan",
+          "alasan": "Pendalaman basis data: optimasi kueri, gudang data, dan basis data terdistribusi.",
+          "bukti": [
+            "Query Optimization",
+            "Distributed Databases"
+          ]
+        },
+        {
+          "kode": "CSIE604284",
+          "nama": "Analitika Media Sosial (Social Media Analytics)",
+          "peran": "pilihan",
+          "alasan": "Menganalisis teks dan jejaring media sosial. Menurut dataset, Kecerdasan Artifisial & Sains Data Dasar menjadi prasyarat langsungnya.",
+          "bukti": [
+            "social media text analytics",
+            "social network analysis"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tata-kelola",
+      "nama": "Tata Kelola & Manajemen TI",
+      "nama_en": "IT Governance & Management",
+      "ringkas": "Memastikan teknologi informasi selaras dengan tujuan organisasi: strategi, proyek, audit, dan kerangka tata kelola.",
+      "kompetensi": [
+        "Perencanaan strategis SI",
+        "Manajemen proyek TI",
+        "Kerangka COBIT dan ITIL",
+        "Audit sistem informasi"
+      ],
+      "visual": {
+        "palet": "nila",
+        "pola": "kisi",
+        "cincin": 1,
+        "miring": 22
+      },
+      "matkul": [
+        {
+          "kode": "CSIM603182",
+          "nama": "Manajemen Sistem Informasi",
+          "peran": "inti",
+          "alasan": "Peran strategis TI, perencanaan strategis sistem informasi, dan arsitektur TI korporasi.",
+          "bukti": [
+            "Perencanaan Strategis Sistem Informasi",
+            "Peran Strategis Teknologi Informasi"
+          ]
+        },
+        {
+          "kode": "CSIM602281",
+          "nama": "Manajemen Proyek Teknologi Informasi",
+          "peran": "inti",
+          "alasan": "Mengelola proyek TI dari lingkup, waktu, dan biaya sampai risiko dan pemangku kepentingan.",
+          "bukti": [
+            "Project Scope Management",
+            "Project Risk Management"
+          ]
+        },
+        {
+          "kode": "CSIM601280",
+          "nama": "Prinsip-prinsip Sistem Informasi",
+          "peran": "fondasi",
+          "alasan": "Dasar teori organisasi dan manajemen tempat sistem informasi bekerja.",
+          "bukti": [
+            "Pengantar teori organisasi dan manajemen"
+          ]
+        },
+        {
+          "kode": "CSIM601190",
+          "nama": "Manajemen Bisnis",
+          "peran": "fondasi",
+          "alasan": "Memahami peran manajer dan cara organisasi mengambil risiko serta membuat keputusan bisnis.",
+          "bukti": [
+            "Managers in the Workplace",
+            "Taking Risk and Making Profit"
+          ]
+        },
+        {
+          "kode": "CSIE604182",
+          "nama": "Tata Kelola SI/TI (IT Governance)",
+          "peran": "pilihan",
+          "alasan": "Konsep tata kelola TI dan penerapan kerangka COBIT. Menurut dataset, Manajemen Sistem Informasi menjadi prasyarat langsungnya.",
+          "bukti": [
+            "IT governance concepts",
+            "How COBIT meets the requirement for an IT Governance Framework"
+          ]
+        },
+        {
+          "kode": "CSIE604181",
+          "nama": "Dasar-dasar Audit SI (Introduction to IS Audit)",
+          "peran": "pilihan",
+          "alasan": "Proses audit sistem informasi menurut standar ISACA, termasuk audit tata kelola TI.",
+          "bukti": [
+            "IS Audit Process",
+            "COBIT 2019 and Auditing IT Governance"
+          ]
+        },
+        {
+          "kode": "CSIE604171",
+          "nama": "Arsitektur Perusahaan (Enterprise Architecture)",
+          "peran": "pilihan",
+          "alasan": "Menyelaraskan bisnis dan TI lewat arsitektur perusahaan dengan kerangka seperti TOGAF.",
+          "bukti": [
+            "Understanding Business IT Alignment",
+            "Introduction to TOGAF 9.1"
+          ]
+        },
+        {
+          "kode": "CSIE604378",
+          "nama": "Manajemen Layanan TI (IT Service Management)",
+          "peran": "pilihan",
+          "alasan": "Mengelola layanan TI dengan praktik terbaik ITIL.",
+          "bukti": [
+            "Introduction to ITIL",
+            "Service Strategy"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "keamanan-informasi",
+      "nama": "Keamanan Informasi",
+      "nama_en": "Information Security",
+      "ringkas": "Melindungi data dan sistem organisasi: dari kode yang aman dan jaringan sampai kriptografi, forensik, dan kebijakan keamanan.",
+      "kompetensi": [
+        "Pengembangan perangkat lunak yang aman",
+        "Keamanan jaringan",
+        "Kriptografi",
+        "Strategi dan regulasi keamanan"
+      ],
+      "visual": {
+        "palet": "magenta",
+        "pola": "perisai",
+        "cincin": 2,
+        "miring": -8
+      },
+      "matkul": [
+        {
+          "kode": "CSGE602023",
+          "nama": "Pengantar Keamanan Perangkat Lunak",
+          "peran": "inti",
+          "alasan": "Celah keamanan umum, praktik pengodean aman, dan pemodelan ancaman.",
+          "bukti": [
+            "Common Security Vulnerabilities",
+            "Threat Modeling"
+          ]
+        },
+        {
+          "kode": "CSIM603154",
+          "nama": "Jaringan Komunikasi dan Data",
+          "peran": "inti",
+          "alasan": "Lapisan jaringan dari aplikasi sampai tautan, ditutup dengan keamanan jaringan komputer.",
+          "bukti": [
+            "Security in computer networks",
+            "Transport layer"
+          ]
+        },
+        {
+          "kode": "CSIM602155",
+          "nama": "Pengantar Sistem Operasi",
+          "peran": "fondasi",
+          "alasan": "Proses, sinkronisasi, dan proteksi sistem operasi adalah wilayah yang diserang sekaligus dilindungi.",
+          "bukti": [
+            "Security & Protection",
+            "Thread & Synchronization"
+          ]
+        },
+        {
+          "kode": "CSGE601011",
+          "nama": "Matematika Diskret 2",
+          "peran": "fondasi",
+          "alasan": "Teori bilangan dan aritmetika modular adalah dasar kriptografi. Menurut dataset, mata kuliah ini prasyarat langsung Kriptografi dan Keamanan Informasi.",
+          "bukti": [
+            "Modular Arithmetic",
+            "Primes"
+          ]
+        },
+        {
+          "kode": "CSIM601251",
+          "nama": "Dasar-Dasar Arsitektur Komputer",
+          "peran": "fondasi",
+          "alasan": "Representasi data, register, dan memori diperlukan untuk memahami celah tingkat rendah.",
+          "bukti": [
+            "Data representations",
+            "Register and memory"
+          ]
+        },
+        {
+          "kode": "CSCE604243",
+          "nama": "Kriptografi dan Keamanan Informasi (Cryptography & Information Security)",
+          "peran": "pilihan",
+          "alasan": "Kriptografi klasik dan modern: AES, RSA, tanda tangan digital, dan fungsi hash.",
+          "bukti": [
+            "Advanced Encryption Standard",
+            "Public Key Cryptography and RSA"
+          ]
+        },
+        {
+          "kode": "CSCE604258",
+          "nama": "Peretasan secara Etis (Ethical Hacking)",
+          "peran": "pilihan",
+          "alasan": "Menganalisis dan mengeksploitasi celah memori secara etis, lalu memahami penangkalnya.",
+          "bukti": [
+            "Stack Overflows",
+            "Return Oriented Programming"
+          ]
+        },
+        {
+          "kode": "CSCE604156",
+          "nama": "Forensik Digital (Digital Forensics)",
+          "peran": "pilihan",
+          "alasan": "Forensik digital: analisis sistem berkas, log, dan malware. Menurut dataset, Jaringan Komunikasi dan Data menjadi prasyarat langsungnya.",
+          "bukti": [
+            "File system forensic analysis",
+            "Malware analysis"
+          ]
+        },
+        {
+          "kode": "CSIE604183",
+          "nama": "Keamanan Siber Level Strategis Perusahaan (Strategic Cybersecurity)",
+          "peran": "pilihan",
+          "alasan": "Keamanan siber dari sudut pandang strategis perusahaan: kerangka, kebijakan, dan intelijen ancaman.",
+          "bukti": [
+            "Security Frameworks and Standards",
+            "Cyber Threat Intelligence"
+          ]
+        },
+        {
+          "kode": "CSIE604186",
+          "nama": "Aspek Legal Keamanan Informasi dan SI/TI (Legal Aspects of Information Security and Information Technology)",
+          "peran": "pilihan",
+          "alasan": "Aspek hukum keamanan informasi, perlindungan data, dan kejahatan siber.",
+          "bukti": [
+            "Data Protection and Privacy",
+            "Cybercrimes and Security"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rekayasa-aplikasi",
+      "nama": "Rekayasa Aplikasi & Pengalaman Pengguna",
+      "nama_en": "Application Engineering & UX",
+      "ringkas": "Membangun aplikasi web, mobile, dan perusahaan yang dipakai orang: dari kebutuhan dan desain antarmuka sampai pengujian.",
+      "kompetensi": [
+        "Pemrograman berorientasi objek",
+        "Pengembangan web dan mobile",
+        "Desain interaksi",
+        "Pengujian dan arsitektur aplikasi"
+      ],
+      "visual": {
+        "palet": "zamrud",
+        "pola": "pita",
+        "cincin": 2,
+        "miring": 10
+      },
+      "matkul": [
+        {
+          "kode": "CSGE602022",
+          "nama": "Pemrograman Berbasis Platform",
+          "peran": "inti",
+          "alasan": "Membangun aplikasi web dan mobile dengan framework, termasuk autentikasi dan tata letak antarmuka.",
+          "bukti": [
+            "Web Platform Development Framework",
+            "Mobile platform development framework using Flutter"
+          ]
+        },
+        {
+          "kode": "CSIM603026",
+          "nama": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+          "peran": "inti",
+          "alasan": "Arsitektur aplikasi berlapis, REST API, pengujian unit, dan clean code.",
+          "bukti": [
+            "REST API",
+            "Unit Testing & UAT"
+          ]
+        },
+        {
+          "kode": "CSGE602024",
+          "nama": "Sistem Interaksi",
+          "peran": "inti",
+          "alasan": "Merancang antarmuka berpusat pada pengguna, membuat purwarupa, dan menguji kegunaannya.",
+          "bukti": [
+            "User-centered design",
+            "Evaluation & usability testing"
+          ]
+        },
+        {
+          "kode": "CSIM603183",
+          "nama": "Analisis dan Perancangan Sistem Informasi",
+          "peran": "inti",
+          "alasan": "Menurunkan kebutuhan menjadi use case, diagram kelas, dan desain antarmuka.",
+          "bukti": [
+            "Use Case Analysis",
+            "User Interface Design"
+          ]
+        },
+        {
+          "kode": "CSIM603229",
+          "nama": "Proyek Pengembangan Sistem Informasi",
+          "peran": "inti",
+          "alasan": "Menerapkannya dalam proyek pengembangan sistem informasi, dari kebutuhan sampai pengujian dan penyerahan.",
+          "bukti": [
+            "System Requirement Process",
+            "Software Testing"
+          ]
+        },
+        {
+          "kode": "CSGE601021",
+          "nama": "Dasar-Dasar Pemrograman 2",
+          "peran": "fondasi",
+          "alasan": "Pemikiran berorientasi objek, pewarisan, dan polimorfisme adalah dasar kode aplikasi.",
+          "bukti": [
+            "Object-Oriented Thinking",
+            "Inheritance and Polymorphism"
+          ]
+        },
+        {
+          "kode": "CSGE602040",
+          "nama": "Struktur Data & Algoritma",
+          "peran": "fondasi",
+          "alasan": "Memilih struktur data dan menganalisis algoritma menentukan kinerja aplikasi. Menurut dataset, mata kuliah ini prasyarat langsung Arsitektur dan Pemrograman Aplikasi Perusahaan.",
+          "bukti": [
+            "Analisis Algoritma",
+            "Hash Table"
+          ]
+        },
+        {
+          "kode": "CSCE6042780",
+          "nama": "Pengelolaan Produk Digital (Digital Product Management)",
+          "peran": "pilihan",
+          "alasan": "Mengelola produk digital secara agile, termasuk eksperimen A/B dan metrik.",
+          "bukti": [
+            "Agile Methodologies",
+            "A/B Testing Fundamentals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "infrastruktur",
+      "nama": "Infrastruktur & Layanan TI",
+      "nama_en": "IT Infrastructure & Services",
+      "ringkas": "Menjaga server, jaringan, dan pusat data agar layanan organisasi berjalan andal.",
+      "kompetensi": [
+        "Sistem operasi dan Linux",
+        "Jaringan komputer",
+        "Pusat data dan cloud",
+        "Operasi layanan TI"
+      ],
+      "visual": {
+        "palet": "es",
+        "pola": "awan",
+        "cincin": 1,
+        "miring": -26
+      },
+      "matkul": [
+        {
+          "kode": "CSIM603154",
+          "nama": "Jaringan Komunikasi dan Data",
+          "peran": "inti",
+          "alasan": "Jaringan dari lapisan aplikasi sampai lapisan tautan; dasar setiap layanan TI. Menurut dataset, mata kuliah ini prasyarat langsung Administrasi Sistem dan Manajemen Infrastruktur.",
+          "bukti": [
+            "Application layer",
+            "Network layer: data plane"
+          ]
+        },
+        {
+          "kode": "CSIM602155",
+          "nama": "Pengantar Sistem Operasi",
+          "peran": "inti",
+          "alasan": "Virtualisasi, sistem berkas, dan manajemen memori adalah dasar setiap server.",
+          "bukti": [
+            "Virtualization, Shell Script & C Language",
+            "File system"
+          ]
+        },
+        {
+          "kode": "CSIM603026",
+          "nama": "Arsitektur dan Pemrograman Aplikasi Perusahaan",
+          "peran": "inti",
+          "alasan": "Aplikasi perusahaan dijalankan sebagai kontainer di belakang load balancer.",
+          "bukti": [
+            "Containerized WebApp with Docker",
+            "Load Balancing"
+          ]
+        },
+        {
+          "kode": "CSIM601251",
+          "nama": "Dasar-Dasar Arsitektur Komputer",
+          "peran": "fondasi",
+          "alasan": "Arsitektur komputer, register, dan memori menentukan kapasitas mesin yang menjalankan layanan.",
+          "bukti": [
+            "Intro to computer architecture",
+            "Register and memory"
+          ]
+        },
+        {
+          "kode": "CSIE604274",
+          "nama": "Administrasi Sistem (System Administration)",
+          "peran": "pilihan",
+          "alasan": "Administrasi sistem Linux: shell, pengguna, DNS dan DHCP, layanan web, firewall, dan pemantauan.",
+          "bukti": [
+            "Introduction to Linux",
+            "DNS and DHCP"
+          ]
+        },
+        {
+          "kode": "CSIE604276",
+          "nama": "Manajemen Infrastruktur (Infrastructure Management)",
+          "peran": "pilihan",
+          "alasan": "Merancang dan merawat pusat data, termasuk komputasi cloud dan DevOps.",
+          "bukti": [
+            "Desain Data Center",
+            "Cloud Computing & DevOps"
+          ]
+        },
+        {
+          "kode": "CSIE604378",
+          "nama": "Manajemen Layanan TI (IT Service Management)",
+          "peran": "pilihan",
+          "alasan": "Merancang dan menjalankan layanan TI dengan ITIL.",
+          "bukti": [
+            "Service Design",
+            "Service Operation"
+          ]
+        },
+        {
+          "kode": "CSCE604179",
+          "nama": "Teknologi Mobile",
+          "peran": "pilihan",
+          "alasan": "Teknologi jaringan seluler dari 1G sampai 5G dan akses IoT.",
+          "bukti": [
+            "Overview teknologi seluler 4G (LTE)",
+            "Overview teknologi seluler 5G"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bisnis-digital",
+      "nama": "Bisnis Digital & Kewirausahaan",
+      "nama_en": "Digital Business & Entrepreneurship",
+      "ringkas": "Membangun dan memasarkan bisnis berbasis teknologi: model bisnis, e-dagang, pemasaran digital, dan dampak sosialnya.",
+      "kompetensi": [
+        "Model bisnis",
+        "Kewirausahaan teknologi",
+        "Pemasaran digital",
+        "E-dagang"
+      ],
+      "visual": {
+        "palet": "lavender",
+        "pola": "pusaran",
+        "cincin": 3,
+        "miring": 18
+      },
+      "matkul": [
+        {
+          "kode": "CSIM601190",
+          "nama": "Manajemen Bisnis",
+          "peran": "inti",
+          "alasan": "Kewirausahaan, pemasaran, dan model bisnis adalah titik awal bisnis digital.",
+          "bukti": [
+            "Entrepreneurship and Starting a Small business",
+            "Marketing: Helping buyers buy"
+          ]
+        },
+        {
+          "kode": "CSIM601191",
+          "nama": "Komunikasi Bisnis dan Teknis",
+          "peran": "fondasi",
+          "alasan": "Komunikasi bisnis lewat media digital dan sosial, termasuk pesan persuasif.",
+          "bukti": [
+            "Social Media",
+            "Writing Persuasive Message"
+          ]
+        },
+        {
+          "kode": "CSIM601280",
+          "nama": "Prinsip-prinsip Sistem Informasi",
+          "peran": "fondasi",
+          "alasan": "Internet, intranet, dan ekstranet adalah infrastruktur bisnis digital.",
+          "bukti": [
+            "Internet, Intranet, dan Ekstranet"
+          ]
+        },
+        {
+          "kode": "CSGE614093",
+          "nama": "Komputer dan Masyarakat",
+          "peran": "fondasi",
+          "alasan": "Dampak sosial teknologi dan isu kekayaan intelektual ikut menentukan arah bisnis digital.",
+          "bukti": [
+            "Social Impact",
+            "intellectual property issues"
+          ]
+        },
+        {
+          "kode": "CSIE604290",
+          "nama": "Kewirausahaan SI/TI (Technopreneurship)",
+          "peran": "pilihan",
+          "alasan": "Kewirausahaan teknologi: pola pikir, peluang, pola model bisnis, dan lean startup.",
+          "bukti": [
+            "The entrepreneurial mind set",
+            "Business model patterns"
+          ]
+        },
+        {
+          "kode": "CSIE604160",
+          "nama": "E-dagang (E-commerce)",
+          "peran": "pilihan",
+          "alasan": "E-dagang, perdagangan sosial, dan strateginya.",
+          "bukti": [
+            "Social Commerce",
+            "E-commerce Strategies"
+          ]
+        },
+        {
+          "kode": "CSCE604180",
+          "nama": "Pemasaran Media Digital (Digital Media Marketing)",
+          "peran": "pilihan",
+          "alasan": "Pemasaran lewat mesin pencari, konten, dan media sosial.",
+          "bukti": [
+            "Search Engine Optimization (SEO)",
+            "Content Marketing"
+          ]
+        },
+        {
+          "kode": "CSCE6042780",
+          "nama": "Pengelolaan Produk Digital (Digital Product Management)",
+          "peran": "pilihan",
+          "alasan": "Strategi monetisasi dan peluncuran produk digital ke pasar.",
+          "bukti": [
+            "Monetization Strategies",
+            "Go-to-Market Strategy"
+          ]
+        },
+        {
+          "kode": "CSIE604279",
+          "nama": "Pembangunan TIK untuk Negara Berkembang (ICT for Development)",
+          "peran": "pilihan",
+          "alasan": "Peran TIK dalam pembangunan, inklusi sosial, dan ekonomi pengetahuan.",
+          "bukti": [
+            "Social Inclusion",
+            "Digital Labour and Development"
+          ]
+        }
+      ]
+    }
+  ]
+}

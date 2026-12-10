@@ -66,21 +66,22 @@ python roadmap_import.py --katalog jalur\ke\katalog-IS.json --prodi IS  # -> ins
 
 ### Distribusi data
 
-Keputusan v2.3: katalog bidang untuk dataset asli **tidak** di-commit sampai izin redistribusi dataset dan label topik turunannya jelas. Ia diperlakukan sama seperti datasetnya.
+Keputusan finalisasi (Desember 2026, menggantikan keputusan v2.3): kurikulum keempat prodi (AI, CS, CS_KKI, IS) dan katalog Galaksi Karier-nya **ikut Git** di `instance/roadmap/`, agar `git clone` + `python app.py` langsung bekerja. Sumbernya hasil tangkapan course.csui.dev, tidak diverifikasi terhadap kurikulum resmi; lihat `instance/roadmap/programs/SUMBER_README.md`.
 
 | Berkas | Lokasi | Ikut Git | Asal |
 |---|---|---|---|
 | Kurikulum sintetis | `data/roadmap/demo_curriculum.json` | ya | ditulis tangan, kode `DEMO…` |
 | Katalog bidang sintetis | `data/roadmap/demo_specializations.json` | ya | ditulis tangan, `"sintetis": true` |
 | Singkatan pencarian | `data/roadmap/aliases.json` | ya | kode + singkatan umum |
-| Dataset kurikulum asli | `instance/roadmap/curriculum.json` (+ `import.json`) | tidak | `python roadmap_import.py <dataset>` |
-| Kurikulum asli per program studi | `instance/roadmap/programs/<KODE>.json` (+ `<KODE>.import.json`) | tidak | `python roadmap_import.py <dataset> --prodi <KODE>` |
-| Katalog bidang asli per program | `instance/roadmap/specializations/<KODE>.json` | tidak | `python roadmap_import.py --katalog <katalog> --prodi <KODE>` |
-| Katalog bidang asli (8 bidang, kurasi Orbit) | `instance/roadmap/specializations.json` (+ `specializations-import.json`) | tidak | `python roadmap_import.py --katalog <katalog>` |
+| Kurikulum per program studi | `instance/roadmap/programs/{AI,CS,CS_KKI,IS}.json` (+ `SUMBER_README.md`, `validation_report.md`) | **ya** | hasil tangkapan course.csui.dev |
+| Katalog bidang per program | `instance/roadmap/specializations/{AI,CS_KKI,IS}.json` | **ya** | kurasi Orbit |
+| Katalog bidang IK (8 bidang, kurasi Orbit) | `instance/roadmap/specializations.json` | **ya** | kurasi Orbit (lokasi lama, dibaca `catalogue_path()`) |
+| Dataset tunggal lama, catatan impor (`*.import.json`, `import.json`) | `instance/roadmap/` | tidak | `roadmap_import.py` (prodi tambahan) |
+| Basis data pengguna (`*.sqlite3`) | `instance/` | **tidak pernah** | dibuat aplikasi |
 
-`instance/` diabaikan Git. `.gitignore` juga menolak `data/roadmap/specializations.json` (lokasi lama katalog sebelum keputusan ini) dan `csui_curriculum_complete.json` di folder mana pun, agar data terbatas tidak ikut `git add` tanpa sengaja. Uji `UjiBatasDistribusi` memeriksa aturan ini.
+`.gitignore` mengabaikan seluruh `instance/` kecuali daftar berkas di atas (pengecualian per berkas), serta `*.sqlite3`, `*.db`, `.env*`, dan venv di mana pun. Uji `UjiBatasDistribusi` memeriksa bahwa berkas yang didistribusikan tidak diabaikan, data pribadi dan rahasia diabaikan, isi `instance/` yang tercatat hanya daftar izin, dan dataset tidak memuat identitas pengguna.
 
-Memasang katalog bidang (berkasnya dibagikan langsung antaranggota tim, bukan lewat repositori):
+Memasang prodi atau katalog **tambahan** (yang belum ada di repositori):
 
 ```bat
 python roadmap_import.py --katalog jalur\ke\specializations.json --periksa
@@ -97,7 +98,8 @@ Keadaan aplikasi:
 
 | Keadaan | Roadmap, Simulasi, Analisis | Galaksi Karier |
 |---|---|---|
-| Salinan baru (tanpa `instance/`) | petunjuk impor dataset; `?kurikulum=demo` lengkap | petunjuk impor dataset; `?kurikulum=demo` lengkap dengan katalog sintetis |
+| Salinan baru dari Git | lengkap untuk AI, CS, CS_KKI, IS (pilih prodi) | lengkap untuk keempat prodi |
+| Folder kurikulum kosong | petunjuk impor dataset; `?kurikulum=demo` lengkap | petunjuk impor dataset; `?kurikulum=demo` lengkap dengan katalog sintetis |
 | Dataset asli terpasang, katalog belum | lengkap; detail mata kuliah tanpa bagian "Bidang terkait" | halaman `galaxy_setup.html`: katalog belum dipasang + cara memasangnya. Tidak ada kanvas kosong atau bidang tebakan. `/galaksi/data` menjawab 404 dengan pesan yang sama. |
 | Katalog rusak, untuk program lain, atau tanpa bidang yang lolos | lengkap | halaman yang sama dengan alasannya (tanpa lokasi berkas) |
 | Dataset dan katalog terpasang | lengkap | lengkap |

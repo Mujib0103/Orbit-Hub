@@ -1,0 +1,182 @@
+{
+  "_catatan": "Katalog bidang minat Orbit Career Galaxy untuk program Ilmu Komputer (CS). Disusun oleh Orbit Hub sebagai jalur EKSPLORASI, bukan peminatan resmi universitas. Berkas ini hanya memuat kode mata kuliah, nama untuk pemeriksaan, penjelasan yang ditulis sendiri, dan istilah bukti pendek (label topik) yang diperiksa terhadap dataset lokal saat dimuat. Deskripsi, topik lengkap, dan capaian pembelajaran tidak disalin ke sini; dataset sumber tetap di luar Git.",
+  "versi": 1,
+  "program": "CS",
+  "bidang": [
+    {
+      "id": "ai",
+      "nama": "Kecerdasan Artifisial",
+      "nama_en": "Artificial Intelligence",
+      "ringkas": "Mesin yang mencari solusi, menalar, dan belajar dari data: dari pencarian dan logika hingga jaringan saraf, bahasa, dan penglihatan komputer.",
+      "kompetensi": ["Pencarian dan penalaran", "Pembelajaran mesin", "Jaringan saraf dalam", "Bahasa dan penglihatan"],
+      "visual": {"palet": "lavender", "pola": "pita", "cincin": 2, "miring": -18},
+      "matkul": [
+        {"kode": "CSGE603130", "nama": "Kecerdasan Artifisial dan Sains Data Dasar", "peran": "inti", "alasan": "Mata kuliah wajib yang pertama kali membahas pencarian, penalaran, dan pembelajaran mesin. Semua pilihan AI di kurikulum ini mensyaratkannya, langsung atau lewat rantai.", "bukti": ["Problem Solving: Search & CSP", "Knowledge, Reasoning, and Planning"]},
+        {"kode": "CSGE602012", "nama": "Aljabar Linier", "peran": "fondasi", "alasan": "Data dan parameter model diolah sebagai vektor dan matriks; nilai eigen muncul lagi saat mereduksi dimensi.", "bukti": ["Vector spaces", "Eigen value and Eigen vector"]},
+        {"kode": "CSCM602013", "nama": "Statistika dan Probabilitas", "peran": "fondasi", "alasan": "Probabilitas bersyarat dan estimasi kemungkinan maksimum menjadi bahasa banyak metode pembelajaran mesin.", "bukti": ["Conditional probability", "Maximum Likelihood Estimation"]},
+        {"kode": "CSGE602040", "nama": "Struktur Data dan Algoritma", "peran": "fondasi", "alasan": "Pencarian dalam ruang solusi bertumpu pada representasi graf dan struktur data yang efisien.", "bukti": ["Graph representation and algorithms", "Hash table"]},
+        {"kode": "CSGE601010", "nama": "Matematika Diskret 1", "peran": "fondasi", "alasan": "Logika proposisi dan predikat adalah dasar representasi pengetahuan dan penalaran otomatis.", "bukti": ["Propositional logic", "First-order predicate logic"]},
+        {"kode": "CSCE604235", "nama": "Pemelajaran Mesin", "peran": "pilihan", "alasan": "Mendalami teori di balik klasifikasi: kernel, pemilihan model, dan model probabilistik berurutan.", "bukti": ["Kernel regression", "Hidden Markov models"]},
+        {"kode": "CSCE604038", "nama": "Deep Learning", "peran": "pilihan", "alasan": "Jaringan saraf dalam untuk gambar dan urutan, sampai mekanisme attention dan transformer.", "bukti": ["Modern Convolutional Neural Networks", "Attention Mechanisms and Transformers"]},
+        {"kode": "CSCE604133", "nama": "Computer Vision", "peran": "pilihan", "alasan": "Mengolah dan memahami citra digital, dari filter dan deteksi tepi hingga penglihatan stereo.", "bukti": ["edge detection", "stereo vision"]},
+        {"kode": "CSCE604031", "nama": "Pengolahan Bahasa Manusia", "peran": "pilihan", "alasan": "Memproses teks bahasa alami: model bahasa, penguraian kalimat, hingga terjemahan mesin.", "bukti": ["N-gram language model", "Machine Translation"]},
+        {"kode": "CSCE604032", "nama": "Pemrosesan Bahasa Lisan", "peran": "pilihan", "alasan": "Mengubah ucapan menjadi teks dan sebaliknya, lalu memakainya dalam sistem dialog.", "bukti": ["Automatic Speech Recognition", "Speech Synthesis"]},
+        {"kode": "CSCE604036", "nama": "Representasi Pengetahuan dan Penalaran", "peran": "pilihan", "alasan": "Cabang AI simbolik: menyimpan pengetahuan secara formal dan menarik kesimpulan darinya, termasuk saat informasinya tidak pasti.", "bukti": ["First-Order Logic", "Probabilistic reasoning"]},
+        {"kode": "CSCE604232", "nama": "Robotika", "peran": "pilihan", "alasan": "Menerapkan perencanaan jalur dan deteksi objek pada agen yang bergerak di dunia nyata.", "bukti": ["Path Planning", "Aplikasi pendeteksi objek pada robot"]},
+        {"kode": "CSCE604131", "nama": "Graf Pengetahuan", "peran": "pilihan", "alasan": "Ontologi dan penalaran berbasis aturan untuk pengetahuan yang saling terhubung.", "bukti": ["Ontology and Vocabularies", "Reasoning: Rules, Description Logics"]}
+      ]
+    },
+    {
+      "id": "sains-data",
+      "nama": "Sains Data",
+      "nama_en": "Data Science",
+      "ringkas": "Mengumpulkan, menyimpan, menelaah, dan memodelkan data untuk menjawab pertanyaan dengan bukti.",
+      "kompetensi": ["Statistika dan inferensi", "Pengelolaan data", "Penambangan data", "Pemodelan prediktif"],
+      "visual": {"palet": "zamrud", "pola": "arus", "cincin": 1, "miring": 12},
+      "matkul": [
+        {"kode": "CSGE603130", "nama": "Kecerdasan Artifisial dan Sains Data Dasar", "peran": "inti", "alasan": "Memperkenalkan siklus kerja sains data: eksplorasi, persiapan data, pemodelan, dan evaluasi model.", "bukti": ["Exploratory Data Analysis (EDA)", "Data Preparation and Dimensionality Reduction"]},
+        {"kode": "CSGE602070", "nama": "Basis Data", "peran": "inti", "alasan": "Sebagian besar data disimpan dan diambil lewat basis data relasional; SQL adalah alat kerja harian.", "bukti": ["Relational DB design", "SQL Basic & Advanced Query"]},
+        {"kode": "CSCM602013", "nama": "Statistika dan Probabilitas", "peran": "fondasi", "alasan": "Statistika deskriptif dan inferensi adalah cara utama membaca data dan menilai seberapa yakin sebuah kesimpulan.", "bukti": ["Descriptive Statistics", "Statistical inference"]},
+        {"kode": "CSGE602012", "nama": "Aljabar Linier", "peran": "fondasi", "alasan": "Data tabular diolah sebagai matriks; reduksi dimensi memakai konsep ruang vektor.", "bukti": ["Matrices", "Vector spaces"]},
+        {"kode": "CSGE601012", "nama": "Kalkulus 1", "peran": "fondasi", "alasan": "Turunan dipakai saat model dilatih dengan meminimalkan galat.", "bukti": ["Derivative and its applications"]},
+        {"kode": "CSCE604037", "nama": "Penambangan Data", "peran": "pilihan", "alasan": "Proses penambangan data lengkap, termasuk uji signifikansi dan penjelasan model.", "bukti": ["Data Preprocessing", "Explainability: LIME & SHAP"]},
+        {"kode": "CSCE604235", "nama": "Pemelajaran Mesin", "peran": "pilihan", "alasan": "Memilih model dan fitur secara berprinsip, bukan coba-coba.", "bukti": ["Model selection", "Feature selection"]},
+        {"kode": "CSCE604174", "nama": "Basis Data Lanjut", "peran": "pilihan", "alasan": "Gudang data, basis data terdistribusi, dan data berskala besar.", "bukti": ["Data Warehouse", "Big Data"]},
+        {"kode": "CSCE604135", "nama": "Temu-balik Informasi", "peran": "pilihan", "alasan": "Mengindeks dan memeringkat koleksi teks yang sangat besar.", "bukti": ["Inverted Index", "Ranked Retrieval"]},
+        {"kode": "CSCE604111", "nama": "Simulasi dan Pemodelan", "peran": "pilihan", "alasan": "Pemodelan kuantitatif dan simulasi stokastik untuk memahami sistem yang sulit diukur langsung.", "bukti": ["simulasi Monte Carlo", "Output Analysis"]},
+        {"kode": "CSCE604230", "nama": "Bioinformatika", "peran": "pilihan", "alasan": "Contoh penerapan analisis data pada genom dan urutan DNA.", "bukti": ["How Do We Compare Genes?", "How Do We Assemble Genomes?"]},
+        {"kode": "CSCE604131", "nama": "Graf Pengetahuan", "peran": "pilihan", "alasan": "Data sebagai graf yang saling terhubung dan dapat dikueri.", "bukti": ["SPARQL", "Linked data publishing"]}
+      ]
+    },
+    {
+      "id": "rekayasa-pl",
+      "nama": "Rekayasa Perangkat Lunak",
+      "nama_en": "Software Engineering",
+      "ringkas": "Membangun perangkat lunak yang benar, mudah dirawat, dan dikerjakan bersama: dari kebutuhan, desain, dan pengujian hingga rilis.",
+      "kompetensi": ["Desain dan arsitektur", "Pengujian dan mutu", "Proses dan kolaborasi", "Aplikasi web dan mobile"],
+      "visual": {"palet": "biru", "pola": "kisi", "cincin": 1, "miring": -8},
+      "matkul": [
+        {"kode": "CSCM603125", "nama": "Rekayasa Perangkat Lunak", "peran": "inti", "alasan": "Proses rekayasa dari analisis kebutuhan, pemodelan, dan desain sampai manajemen mutu.", "bukti": ["Requirement Analysis", "Agile Development"]},
+        {"kode": "CSCM602223", "nama": "Pemrograman Lanjut", "peran": "inti", "alasan": "Pola desain, pengembangan berbasis tes, dan integrasi berkelanjutan untuk kode yang dirawat lama.", "bukti": ["Design Patterns", "Continuous Integration & DevOps"]},
+        {"kode": "CSCM603228", "nama": "Proyek Perangkat Lunak", "peran": "inti", "alasan": "Menerapkan semuanya dalam proyek tim dengan Scrum, pengujian, dan deployment otomatis.", "bukti": ["Scrum", "continuous integration"]},
+        {"kode": "CSGE602022", "nama": "Pemrograman Berbasis Platform", "peran": "inti", "alasan": "Membangun aplikasi web dan mobile dengan framework, termasuk aspek keamanannya.", "bukti": ["Web Platform Development Framework", "Mobile platform development framework using Flutter"]},
+        {"kode": "CSGE602070", "nama": "Basis Data", "peran": "inti", "alasan": "Merancang skema data yang konsisten dan ternormalisasi untuk aplikasi.", "bukti": ["Functional Dependency and Normalization"]},
+        {"kode": "CSGE602024", "nama": "Sistem Interaksi", "peran": "inti", "alasan": "Merancang, membuat purwarupa, dan mengevaluasi antarmuka bersama penggunanya.", "bukti": ["Prototyping and System Construction", "System Evaluation"]},
+        {"kode": "CSGE601021", "nama": "Dasar-Dasar Pemrograman 2", "peran": "fondasi", "alasan": "Pemrograman berorientasi objek dan pengujian unit adalah keterampilan harian rekayasa perangkat lunak.", "bukti": ["Inheritance", "Unit Testing"]},
+        {"kode": "CSGE602040", "nama": "Struktur Data dan Algoritma", "peran": "fondasi", "alasan": "Memilih struktur data yang tepat menentukan kinerja dan kejelasan kode.", "bukti": ["Abstract Data Types"]},
+        {"kode": "CSCE604126", "nama": "Penjaminan Mutu Perangkat Lunak", "peran": "pilihan", "alasan": "Mutu sebagai disiplin: rencana penjaminan mutu, BDD, dan otomasi pengujian.", "bukti": ["Behaviour Driven Development (BDD)", "Test Automation"]},
+        {"kode": "CSCE604271", "nama": "Arsitektur Aplikasi Web", "peran": "pilihan", "alasan": "Membandingkan gaya arsitektur, dari monolit sampai microservices dan event-driven.", "bukti": ["Microservices Architecture", "Event-Driven Architecture Style"]},
+        {"kode": "CSCE604028", "nama": "Software Product Line Engineering", "peran": "pilihan", "alasan": "Merancang keluarga produk perangkat lunak yang berbagi inti dan berbeda pada variasinya.", "bukti": ["Commonalities & Variabilities", "Arsitektur Produk Line"]},
+        {"kode": "CSCE604123", "nama": "Pemrograman Fungsional", "peran": "pilihan", "alasan": "Paradigma fungsional dan penerapannya pada komponen antarmuka modern.", "bukti": ["Higher Order Function and Lazy Evaluation", "React: Functional Component"]}
+      ]
+    },
+    {
+      "id": "keamanan",
+      "nama": "Keamanan Siber",
+      "nama_en": "Cybersecurity",
+      "ringkas": "Memahami cara sistem diserang dan dipertahankan: dari kriptografi dan keamanan aplikasi hingga eksploitasi tingkat rendah dan forensik.",
+      "kompetensi": ["Keamanan aplikasi", "Kriptografi", "Keamanan jaringan", "Analisis celah dan forensik"],
+      "visual": {"palet": "tembaga", "pola": "perisai", "cincin": 1, "miring": 22},
+      "matkul": [
+        {"kode": "CSGE602023", "nama": "Pengantar Keamanan Perangkat Lunak", "peran": "inti", "alasan": "Mata kuliah wajib tentang prinsip keamanan, pemodelan ancaman, dan celah aplikasi web.", "bukti": ["Threat Modelling", "Standard Web Application Vulnerabilities"]},
+        {"kode": "CSCM603154", "nama": "Jaringan Komputer", "peran": "inti", "alasan": "Separuh akhir materinya membahas keamanan jaringan: kriptografi, autentikasi, TLS, dan firewall.", "bukti": ["principles of cryptography", "operational security (firewall)"]},
+        {"kode": "CSGE601011", "nama": "Matematika Diskret 2", "peran": "fondasi", "alasan": "Teori bilangan bulat adalah dasar aritmetika modular dalam kriptografi; juga prasyarat langsung Kriptografi dan Keamanan Informasi.", "bukti": ["Theory of Integers"]},
+        {"kode": "CSCM601252", "nama": "Pengantar Organisasi Komputer", "peran": "fondasi", "alasan": "Bahasa rakitan dan organisasi memori diperlukan untuk menganalisis celah tingkat rendah; prasyarat langsung Ethical Hacking.", "bukti": ["MIPS Assembly Language", "Memory System"]},
+        {"kode": "CSCM602055", "nama": "Sistem Operasi", "peran": "fondasi", "alasan": "Proses, sinkronisasi, dan memori virtual adalah wilayah yang diserang sekaligus dilindungi.", "bukti": ["process synchronization", "Virtual memory"]},
+        {"kode": "CSCE604243", "nama": "Kriptografi dan Keamanan Informasi", "peran": "pilihan", "alasan": "Kriptografi kunci simetris dan publik, fungsi hash, dan tanda tangan digital secara mendalam.", "bukti": ["Public-key cryptography", "Digital signatures"]},
+        {"kode": "CSCE604258", "nama": "Ethical Hacking", "peran": "pilihan", "alasan": "Mempelajari eksploitasi memori dan perlindungannya secara etis.", "bukti": ["Stack Overflows", "Return Oriented Programming"]},
+        {"kode": "CSCE604156", "nama": "Forensik Digital", "peran": "pilihan", "alasan": "Mengumpulkan dan menganalisis bukti digital, termasuk analisis malware.", "bukti": ["Metoda akuisisi data", "analisa malware"]},
+        {"kode": "CSIE604274", "nama": "Administrasi Sistem", "peran": "pilihan", "alasan": "Mengamankan jaringan dan server sehari-hari lewat daftar kendali akses dan firewall.", "bukti": ["Access Control List", "Firewall"]},
+        {"kode": "CSCE604172", "nama": "Komputasi Awan", "peran": "pilihan", "alasan": "Keamanan menjadi tanggung jawab bersama saat layanan dijalankan di cloud.", "bukti": ["Cloud Security"]}
+      ]
+    },
+    {
+      "id": "game",
+      "nama": "Game & Interaksi",
+      "nama_en": "Game Development & Interaction",
+      "ringkas": "Merancang pengalaman interaktif: proses produksi game, interaksi manusia–komputer, dan matematika ruang yang menggerakkan objek.",
+      "kompetensi": ["Produksi game", "Desain interaksi", "Geometri dan transformasi", "Antarmuka"],
+      "catatan": "Kurikulum ini hanya memuat satu mata kuliah pilihan yang khusus membahas game (Game Development). Bidang ini sengaja digabung dengan interaksi manusia–komputer dan geometri agar jalurnya tidak dibuat-buat. Tidak ada mata kuliah grafika komputer di dataset.",
+      "visual": {"palet": "magenta", "pola": "pusaran", "cincin": 2, "miring": 26},
+      "matkul": [
+        {"kode": "CSGE602024", "nama": "Sistem Interaksi", "peran": "inti", "alasan": "Merancang pengalaman yang dipahami pemain berawal dari proses desain interaksi dan prinsip kognisi manusia.", "bukti": ["Interaction Design Process", "Basic principles of psychology (cognition)"]},
+        {"kode": "CSGE602022", "nama": "Pemrograman Berbasis Platform", "peran": "inti", "alasan": "Membangun antarmuka web dan mobile, tempat banyak aplikasi interaktif dijalankan.", "bukti": ["User Interfaces", "Mobile platform development framework using Flutter"]},
+        {"kode": "CSGE601021", "nama": "Dasar-Dasar Pemrograman 2", "peran": "fondasi", "alasan": "Kelas, pewarisan, dan antarmuka grafis adalah cara umum menyusun objek dan layar dalam program interaktif.", "bukti": ["Polymorphism", "Graphical User Interfaces"]},
+        {"kode": "CSGE602040", "nama": "Struktur Data dan Algoritma", "peran": "fondasi", "alasan": "Graf dan struktur data efisien dipakai untuk peta level, pencarian jalur, dan pengelolaan banyak objek; juga prasyarat langsung Game Development.", "bukti": ["Graph representation and algorithms"]},
+        {"kode": "CSGE602012", "nama": "Aljabar Linier", "peran": "fondasi", "alasan": "Transformasi linear adalah matematika di balik menggeser, memutar, dan menskalakan objek di ruang 2D dan 3D.", "bukti": ["Linear transformation"]},
+        {"kode": "CSCE604021", "nama": "Game Development", "peran": "pilihan", "alasan": "Satu-satunya mata kuliah khusus game: dari konsep dan produksi sampai penyeimbangan dan pemolesan.", "bukti": ["Game Production Pipeline", "Game Balancing"]},
+        {"kode": "CSCE604045", "nama": "Geometri Komputasional", "peran": "pilihan", "alasan": "Poligon, triangulasi, dan ruang konfigurasi muncul dalam grafis dan gerak objek.", "bukti": ["Triangulations", "Configuration Spaces"]},
+        {"kode": "CSCE604133", "nama": "Computer Vision", "peran": "pilihan", "alasan": "Pembentukan citra dan transformasi 2D ke 3D bersinggungan dengan cara dunia virtual digambar.", "bukti": ["2D to 3D transformation"]},
+        {"kode": "CSCE604183", "nama": "Pengajaran Berbantuan Komputer", "peran": "pilihan", "alasan": "Merancang pengalaman belajar interaktif dan multimedia berdasarkan teori belajar.", "bukti": ["Multimedia Learning"]}
+      ]
+    },
+    {
+      "id": "cloud",
+      "nama": "Cloud & Infrastruktur",
+      "nama_en": "Cloud & Infrastructure",
+      "ringkas": "Menjalankan layanan yang andal dan berskala: sistem operasi, jaringan, virtualisasi, sistem terdistribusi, dan operasi.",
+      "kompetensi": ["Sistem operasi dan jaringan", "Virtualisasi dan cloud", "Sistem terdistribusi", "Operasi dan deployment"],
+      "visual": {"palet": "es", "pola": "awan", "cincin": 2, "miring": -24},
+      "matkul": [
+        {"kode": "CSCM602055", "nama": "Sistem Operasi", "peran": "inti", "alasan": "Penjadwalan proses, memori, dan mesin virtual adalah dasar setiap server dan layanan cloud.", "bukti": ["virtual machines", "CPU scheduling"]},
+        {"kode": "CSCM603154", "nama": "Jaringan Komputer", "peran": "inti", "alasan": "Layanan cloud adalah layanan jaringan; lapisan transport dan jaringan menentukan cara layanan saling terhubung.", "bukti": ["Transport layer", "Network layer: data plane"]},
+        {"kode": "CSCM602223", "nama": "Pemrograman Lanjut", "peran": "inti", "alasan": "Integrasi berkelanjutan, deployment, dan pemantauan adalah praktik operasi sehari-hari.", "bukti": ["Continuous Integration & DevOps", "Deployment & Monitoring"]},
+        {"kode": "CSCM601252", "nama": "Pengantar Organisasi Komputer", "peran": "fondasi", "alasan": "Kinerja prosesor dan memori menentukan kapasitas mesin yang menjalankan layanan.", "bukti": ["Performance", "Processor: Pipeline"]},
+        {"kode": "CSCE604172", "nama": "Komputasi Awan", "peran": "pilihan", "alasan": "Virtualisasi, kontainer, dan model layanan IaaS, PaaS, dan SaaS.", "bukti": ["Virtualisasi dan Container", "Infrastructure as a Service (IaaS)"]},
+        {"kode": "CSCE604254", "nama": "Sistem Terdistribusi", "peran": "pilihan", "alasan": "Replikasi, konsensus, dan konsistensi saat satu layanan berjalan di banyak mesin.", "bukti": ["Replication", "Consensus"]},
+        {"kode": "CSIE604274", "nama": "Administrasi Sistem", "peran": "pilihan", "alasan": "Mengelola jaringan dan server Linux: routing, DNS, layanan, dan pencadangan.", "bukti": ["Routing Vlan", "DNS & Linux DHCP"]},
+        {"kode": "CSCE604271", "nama": "Arsitektur Aplikasi Web", "peran": "pilihan", "alasan": "Arsitektur layanan dan microservices beserta deployment dan pemantauannya.", "bukti": ["Microservices Architecture", "Service Deployment & Monitoring"]},
+        {"kode": "CSCE604227", "nama": "Pemrograman Sistem", "peran": "pilihan", "alasan": "Bekerja dekat dengan sistem operasi: system call, daemon, dan modul kernel.", "bukti": ["System Call", "Kernel Compilation & Kernel Module"]},
+        {"kode": "CSCE604229", "nama": "Pemrograman Paralel", "peran": "pilihan", "alasan": "Komputasi kinerja tinggi pada klaster dan pemrograman berbasis pesan.", "bukti": ["cluster computing", "message passing"]},
+        {"kode": "CSCE604174", "nama": "Basis Data Lanjut", "peran": "pilihan", "alasan": "Basis data terdistribusi dan pemrosesan transaksi untuk layanan berskala besar.", "bukti": ["Distributed Databases", "Transaction Processing"]}
+      ]
+    },
+    {
+      "id": "robotika-iot",
+      "nama": "Robotika & IoT",
+      "nama_en": "Robotics & Internet of Things",
+      "ringkas": "Perangkat lunak yang menyentuh dunia fisik: mikrokontroler, sensor, jaringan perangkat, dan robot yang bergerak.",
+      "kompetensi": ["Sistem digital dan mikrokontroler", "Sensor dan aktuator", "Jaringan perangkat", "Gerak dan persepsi"],
+      "visual": {"palet": "emas", "pola": "logam", "cincin": 1, "miring": 16},
+      "matkul": [
+        {"kode": "CSCM601252", "nama": "Pengantar Organisasi Komputer", "peran": "inti", "alasan": "Memprogram mikrokontroler AVR dengan bahasa rakitan; prasyarat langsung Sistem Tertanam dan Robotika.", "bukti": ["Introduction to AVR", "Assembly Language Based on AVR"]},
+        {"kode": "CSCM603154", "nama": "Jaringan Komputer", "peran": "inti", "alasan": "Perangkat IoT berkomunikasi lewat protokol jaringan; prasyarat langsung Internet of Things.", "bukti": ["Link layer and LAN", "Application layer"]},
+        {"kode": "CSCM602055", "nama": "Sistem Operasi", "peran": "inti", "alasan": "Interupsi dan penjadwalan proses mendasari sistem yang harus bereaksi tepat waktu.", "bukti": ["interrupts", "CPU scheduling"]},
+        {"kode": "CSCM601150", "nama": "Pengantar Sistem Digital", "peran": "fondasi", "alasan": "Gerbang logika, register, dan memori adalah bahan penyusun setiap perangkat keras.", "bukti": ["Digital logic gates", "Registers"]},
+        {"kode": "CSGE602012", "nama": "Aljabar Linier", "peran": "fondasi", "alasan": "Kinematika robot memakai transformasi linear untuk menyatakan posisi dan orientasi.", "bukti": ["Linear transformation"]},
+        {"kode": "CSCM601213", "nama": "Kalkulus 2", "peran": "fondasi", "alasan": "Gerak dan sistem dinamis dimodelkan dengan persamaan diferensial biasa.", "bukti": ["Ordinary Differential Equations"]},
+        {"kode": "CSCE604151", "nama": "Sistem Tertanam", "peran": "pilihan", "alasan": "Mikrokontroler, sensor, aktuator, dan sistem operasi waktu-nyata.", "bukti": ["Mikrokontroller", "Introduction to Real Time Operating System"]},
+        {"kode": "CSCE604078", "nama": "Internet of Things", "peran": "pilihan", "alasan": "Ekosistem IoT dari node sensor dan edge computing sampai protokol komunikasinya.", "bukti": ["Sensor nodes, edge computing, and cloud infrastructure", "Communication protocols"]},
+        {"kode": "CSCE604232", "nama": "Robotika", "peran": "pilihan", "alasan": "Lokomosi, kinematika, sensor, dan lokalisasi robot.", "bukti": ["Kinematika robot", "Lokalisasi dan representasi peta pada robot"]},
+        {"kode": "CSCE604179", "nama": "Teknologi Mobile", "peran": "pilihan", "alasan": "Transmisi nirkabel dan jaringan ad-hoc yang menghubungkan perangkat bergerak.", "bukti": ["Wireless Transmission", "Mobile Ad-hoc Networks (MANET)"]},
+        {"kode": "CSCE604133", "nama": "Computer Vision", "peran": "pilihan", "alasan": "Persepsi visual: memahami lingkungan lewat kamera, termasuk penglihatan stereo.", "bukti": ["stereo vision"]},
+        {"kode": "CSCE604212", "nama": "Persamaan Differensial", "peran": "pilihan", "alasan": "Memodelkan sistem yang berubah terhadap waktu, seperti gerak dan kendali.", "bukti": ["Modeling with 1st order Differential Equation"]}
+      ]
+    },
+    {
+      "id": "algoritma",
+      "nama": "Algoritma & Komputasi",
+      "nama_en": "Algorithms & Computing",
+      "ringkas": "Inti teoretis ilmu komputer: merancang dan menganalisis algoritma, bahasa formal, dan metode numerik.",
+      "kompetensi": ["Desain dan analisis algoritma", "Matematika diskret", "Teori bahasa dan kompilator", "Komputasi numerik"],
+      "visual": {"palet": "nila", "pola": "segi", "cincin": 2, "miring": -12},
+      "matkul": [
+        {"kode": "CSGE602040", "nama": "Struktur Data dan Algoritma", "peran": "inti", "alasan": "Struktur data hierarkis dan tabel hash beserta algoritma yang memakainya.", "bukti": ["B-Tree", "Hash table"]},
+        {"kode": "CSCM603142", "nama": "Desain dan Analisis Algoritma", "peran": "inti", "alasan": "Paradigma desain algoritma dan cara membuktikan efisiensinya.", "bukti": ["Divide and conquer", "Dynamic programming"]},
+        {"kode": "CSCM602241", "nama": "Teori Bahasa & Automata", "peran": "inti", "alasan": "Model komputasi formal: bahasa reguler dan automata hingga.", "bukti": ["Regular languages", "Deterministic Finite automata"]},
+        {"kode": "CSCM603117", "nama": "Analisis Numerik", "peran": "inti", "alasan": "Komputasi dengan presisi terbatas: kestabilan numerik dan integrasi numerik.", "bukti": ["numerical stability", "Numerical Integration"]},
+        {"kode": "CSGE601010", "nama": "Matematika Diskret 1", "peran": "fondasi", "alasan": "Pembuktian dengan induksi dan kombinatorika dipakai untuk menganalisis algoritma.", "bukti": ["Mathematical induction", "Permutations"]},
+        {"kode": "CSGE601011", "nama": "Matematika Diskret 2", "peran": "fondasi", "alasan": "Relasi rekurens dan teori graf adalah alat utama analisis algoritma.", "bukti": ["Recurrence Relations", "Graphs"]},
+        {"kode": "CSCE604226", "nama": "Pemrograman Kompetitif", "peran": "pilihan", "alasan": "Algoritma lanjut dalam tekanan waktu: aliran maksimum, segment tree, dan pencocokan.", "bukti": ["Max Flow", "Segment tree"]},
+        {"kode": "CSCE604225", "nama": "Praktikum Pemrograman Kompetitif", "peran": "pilihan", "alasan": "Latihan terstruktur pendamping Pemrograman Kompetitif.", "bukti": ["Pemrograman Kompetitif"]},
+        {"kode": "CSCE604045", "nama": "Geometri Komputasional", "peran": "pilihan", "alasan": "Algoritma geometri seperti selubung cembung dan diagram Voronoi.", "bukti": ["Convex Hulls", "Voronoi Diagrams"]},
+        {"kode": "CSCE604128", "nama": "Teknik Kompilator", "peran": "pilihan", "alasan": "Menerapkan teori bahasa formal untuk menerjemahkan program.", "bukti": ["Analisis Leksikal", "Tabel Simbol"]},
+        {"kode": "CSCE604123", "nama": "Pemrograman Fungsional", "peran": "pilihan", "alasan": "Kalkulus lambda dan sistem tipe sebagai dasar teori bahasa pemrograman.", "bukti": ["Lambda Calculus"]},
+        {"kode": "CSCE604222", "nama": "Pemrograman Logika", "peran": "pilihan", "alasan": "Komputasi sebagai pembuktian logika lewat resolusi.", "bukti": ["logical entailment"]},
+        {"kode": "CSCE604243", "nama": "Kriptografi dan Keamanan Informasi", "peran": "pilihan", "alasan": "Teori bilangan dan medan hingga diterapkan sebagai algoritma kriptografi.", "bukti": ["Number theory", "Finite fields"]},
+        {"kode": "CSCE604229", "nama": "Pemrograman Paralel", "peran": "pilihan", "alasan": "Merancang dan menganalisis algoritma yang berjalan paralel.", "bukti": ["Parallel programming models"]},
+        {"kode": "CSCE604111", "nama": "Simulasi dan Pemodelan", "peran": "pilihan", "alasan": "Algoritma simulasi stokastik dan model antrean.", "bukti": ["Stochastic Algebra", "Queuing Networks"]}
+      ]
+    }
+  ]
+}

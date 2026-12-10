@@ -118,7 +118,7 @@ def dataset_path():
 
 
 def programs_dir():
-    """Folder kurikulum per program studi: ``instance/roadmap/programs/<KODE>.json`` (di luar Git).
+    """Folder kurikulum per program studi: ``instance/roadmap/programs/<KODE>.json`` (ikut Git untuk AI, CS, CS_KKI, IS).
 
     Bila ``ORBIT_ROADMAP_DATA`` diatur (uji, QA) tanpa ``ORBIT_ROADMAP_PROGRAMS``, aplikasi memakai
     berkas tunggal itu saja, sehingga data asli di ``instance/`` tidak pernah ikut terbaca.
@@ -737,7 +737,7 @@ def grouped_codes(curriculum, codes):
 
 # --------------------------------------------------------------------------- Career Galaxy (v2.3)
 def catalogue_path(demo, program=None):
-    """Demo: katalog sintetis di repositori. Asli (di luar Git, dipasang dengan ``roadmap_import.py``):
+    """Demo: katalog sintetis di repositori. Asli (ikut Git untuk keempat prodi; prodi baru dipasang dengan ``roadmap_import.py``):
     ``instance/roadmap/specializations/<PROGRAM>.json`` per program studi, atau berkas bersama lama
     ``instance/roadmap/specializations.json``. ``ORBIT_ROADMAP_SPECIALIZATIONS`` mengganti keduanya."""
     if demo:
